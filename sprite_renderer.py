@@ -13,8 +13,11 @@ class DemoSprites:
         from basic_combo_visual import ROOT
         self.basic_combo = p2d.load_image(str(ROOT / 'hero_basic_combo.png'))
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
+        from giant_visual import ROOT as GIANT_ROOT
+        self.giant_hero = p2d.load_image(str(GIANT_ROOT / 'hero_giant.png'))
+        self.giant_fx = p2d.load_image(str(GIANT_ROOT / 'giant_fx.png'))
         import sdl2
-        for asset in (self.hero,self.basic_combo,self.basic_fx):
+        for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
@@ -140,11 +143,22 @@ class DemoSprites:
                   player.dash_direction if player.dash_remaining > 1e-9 else player.facing)
         tint = (255, 120, 120) if player.hit_flash > 0 else (255, 255, 255)
         detailed = detailed_attack(player)
-        image = self.basic_combo if detailed else self.hero
+        giant = player.weapon == 'giant'
+        image = self.giant_hero if giant else self.basic_combo if detailed else self.hero
         sdl2.SDL_SetTextureColorMod(image.texture, *tint)
         image.opacify(0.65 if player.invulnerable else 1.0)
         try:
-            if detailed:
+            if giant:
+                from giant_visual import geometry, frame, source_rect as giant_rect, hop
+                from pico2d import pico2d as p2d
+                if hop(player) > 0:
+                    cx = player.x+player.width/2
+                    p2d.draw_rectangle(*camera.screen_rect(cx-15,player.y,cx+15,player.y+2),35,28,35,filled=True)
+                x,y,w,h = geometry(player,animation)
+                image.clip_composite_draw(*giant_rect('hero_giant',frame(player,animation)),0,
+                                          'h' if facing < 0 else '',*camera.screen_point(x,y),
+                                          w*camera.zoom,h*camera.zoom)
+            elif detailed:
                 x,y,w,h = hero_geometry(player)
                 image.clip_composite_draw(*detail_rect('hero_basic_combo',frame_index(player.attack)),0,
                                           'h' if facing < 0 else '',*camera.screen_point(x,y),
@@ -158,6 +172,33 @@ class DemoSprites:
         finally:
             image.opacify(1.0)
             sdl2.SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+
+    def draw_giant_effect(self, player, camera, world):
+        if player.weapon != 'giant':
+            return
+        from giant_visual import effect, source_rect, ground_impact
+        cue = effect(player)
+        if cue is None:
+            return
+        index,opacity,b = cue
+        contact = ground_impact(player,world)
+        if index >= 3 and contact is None:
+            index = 3  # 파편이 없는 공중 궤적
+        self.giant_fx.opacify(opacity)
+        try:
+            bottom = max(b.bottom,contact[1]) if contact is not None else b.bottom
+            self.giant_fx.clip_composite_draw(*source_rect('giant_fx',index,True),0,
+                'h' if player.attack.facing < 0 else '',
+                *camera.screen_point((b.left+b.right)/2,(bottom+b.top)/2),
+                (b.right-b.left)*camera.zoom,(b.top-bottom)*camera.zoom)
+            if contact is not None:
+                x,y = contact
+                height = 24*player.body_scale
+                self.giant_fx.clip_draw(*source_rect('giant_fx',6+index%3,True),
+                    *camera.screen_point(x,y+height/2),
+                    (b.right-b.left)*camera.zoom,height*camera.zoom)
+        finally:
+            self.giant_fx.opacify(1)
 
     def draw_basic_effect(self, player, camera):
         from basic_combo_visual import effect, source_rect

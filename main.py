@@ -313,6 +313,7 @@ class Game:
                 draw_icon(drop.kind, *self.camera.screen_point(drop.x+6,drop.y+6), 16*self.camera.zoom)
         self.visuals.draw_hero(player, self.hero_animation, self.camera)
         self.visuals.draw_basic_effect(player,self.camera)
+        self.visuals.draw_giant_effect(player,self.camera,self.world)
         # 데모 포즈와 독립적인 기존 충돌/무적 상태를 확인할 수 있다.
         draw_world(player.x, player.y - 3, player.x + player.width,
                    player.y - 1, *color, filled=True)

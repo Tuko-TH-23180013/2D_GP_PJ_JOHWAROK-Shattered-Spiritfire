@@ -1,8 +1,10 @@
+param([string]$Directory = '../Sprite_sheet/Hero_basic_combo_demo_v2',
+      [string[]]$Names = @('hero_basic_combo', 'basic_combo_fx'))
 # PNG를 수정하지 않고 런타임 클리핑/발 피벗용 메타데이터만 추출한다.
 Add-Type -AssemblyName System.Drawing
-$assetRoot = Join-Path $PSScriptRoot '../Sprite_sheet/Hero_basic_combo_demo_v2'
+$assetRoot = Join-Path $PSScriptRoot $Directory
 $sheets = @{}
-foreach ($name in @('hero_basic_combo', 'basic_combo_fx')) {
+foreach ($name in $Names) {
     $bitmap = [System.Drawing.Bitmap]::new((Join-Path $assetRoot ($name + '.png')))
     try {
         $frames = @()
