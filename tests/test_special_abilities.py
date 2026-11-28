@@ -87,7 +87,7 @@ class AbilityTests(unittest.TestCase):
         grant(game.player, 'blink')
         self.assertTrue(game.abilities.use(game.player, game.world))
         self.assertEqual(game.abilities.cooldowns, {'enlarge': 15, 'blink': 5})
-        game.enter_room(1)
+        game.enter_room(2)
         self.assertEqual(game.abilities.cooldowns, {'enlarge': 15, 'blink': 5})
         self.assertEqual(game.player.body_scale, cfg.GIANT_SCALE)
         game.restart()

@@ -1,4 +1,4 @@
-"""사용자 요청에 따른 9개 임시 맵. 배치/적 수는 밸런스 조정 전 데이터."""
+"""4전투→상점→중간보스→4전투→메인보스. 배치는 시험값."""
 from dataclasses import dataclass
 from world import World, Rect
 from monsters import Monster
@@ -79,7 +79,7 @@ def load_room(filename):
 
 
 ROOMS = tuple(load_room(name) for name in (
-    '01_village_roofs.json','02_pottery_steps.json','08_market_courtyard.json',
+    '01_village_roofs.json','10_pottery_workshop.json','02_pottery_steps.json','08_market_courtyard.json',
     '04_sanctuary.json','03_hahoe_courtyard.json',
-    '05_granary_lofts.json','06_forest_canopy.json','09_shrine_approach.json',
+    '05_granary_lofts.json','11_ruined_cloister.json','06_forest_canopy.json','09_shrine_approach.json',
     '07_guardian_shrine.json'))

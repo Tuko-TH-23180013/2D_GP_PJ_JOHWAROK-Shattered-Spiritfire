@@ -46,19 +46,7 @@ def main():
          [(510,640),(1380,280),(710,460),(930,460),(1220,280),(1480,280),(1770,190),
           (2050,190),(2360,100),(2570,100),(230,190),(500,280),(380,370),(620,460)],
          'Collapsed granary: enter in the loft and drop through galleries; left recovery ladder.')
-    # Centre hub with two unequal branches, rejoin at the hub portal.
-    save('06_forest_canopy.json',2800,[1360,280],[1410,280],
-         [(1160,1600,280),(1000,1300,190),(1600,1900,190),
-          (800,1130,370),(450,790,460),(180,500,370),
-          (1510,1740,370),(1680,2000,460),(2040,2390,550),(2400,2740,370),
-          (2100,2410,190),(440,770,190)],
-         [[1360,280],[900,370],[550,460],[280,370],[550,190],[1080,190],
-          [1360,280],[1570,370],[1780,460],[2160,550],[2520,370],[2200,190],
-          [1740,190],[1420,280]],
-         ['jige','jangseung','mask','sotdae'],
-         [(860,370),(520,460),(230,370),(490,190),(750,100),(1040,190),(800,100),
-          (1740,460),(2110,550),(2460,370),(2160,190),(1690,190),(1920,100),(2600,100)],
-         'Twin grove hub: explore low west and high east branches, return to the central shrine.')
+    # Forest expansion is maintained by build_expanded_route.py.
 
 def overview():
     from html import escape

@@ -14,7 +14,7 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 620
         game.player.y = 100
         for facing in (1, -1):
@@ -31,7 +31,7 @@ def main():
                         capture(f'johwarok-combo-{game.camera.zoom}-{facing}-{index+1}.png')
                     present()
                     p2d.delay(.016)
-        for room in (2,6):
+        for room in (5,10):
             game.enter_room(room)
             game.player.x = 800
             game.camera.follow(game.player)

@@ -16,7 +16,7 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 220
         game.player.y = 100
         game.player.grounded = True
@@ -48,7 +48,7 @@ def main():
                     capture(f'johwarok-normal-detail-{pose}.png')
                 present()
                 p2d.delay(.016)
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 500
         m = Monster('jangseung',550)
         m.hp = m.max_hp = 1000  # 연속 피격 관찰용 fixture
@@ -69,7 +69,7 @@ def main():
             present()
             p2d.delay(.016)
         assert hit_seen and m.stagger_limit is None
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 400
         game.enemies = [Monster('ember',700,120)]
         shot_seen = False

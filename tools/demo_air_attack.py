@@ -14,7 +14,7 @@ def main():
     p2d.open_canvas(1280,720,sync=True)
     g=MapGame()
     try:
-        g.enter_room(3)
+        g.enter_room(4)
         for facing in (1,-1):
             g.player.x,g.player.y=620,100
             g.player.facing=facing

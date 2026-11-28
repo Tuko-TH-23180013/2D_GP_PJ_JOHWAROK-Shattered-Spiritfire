@@ -1,132 +1,16 @@
 {
   "name": "Sacred tree root altar",
   "category": "normal",
-  "width": 2200,
+  "art_theme": "shrine",
+  "width": 3400,
   "height": 1000,
-  "theme": [
-    129,
-    120,
-    164
-  ],
-  "exit_position": [
-    1100,
+  "start_position": [
+    100,
     100
   ],
-  "platforms": [
-    [
-      300,
-      172,
-      640,
-      190,
-      true
-    ],
-    [
-      600,
-      262,
-      900,
-      280,
-      true
-    ],
-    [
-      340,
-      442,
-      700,
-      460,
-      true
-    ],
-    [
-      1560,
-      172,
-      1900,
-      190,
-      true
-    ],
-    [
-      1300,
-      262,
-      1600,
-      280,
-      true
-    ],
-    [
-      1500,
-      442,
-      1860,
-      460,
-      true
-    ]
-  ],
-  "encounters": [
-    {
-      "reward_x": 0,
-      "spawns": [
-        [
-          "jangseung",
-          480,
-          190
-        ],
-        [
-          "ember",
-          420,
-          482
-        ],
-        [
-          "jige",
-          740,
-          280
-        ],
-        [
-          "mask",
-          1040,
-          100
-        ],
-        [
-          "onggi",
-          820,
-          100
-        ],
-        [
-          "mask",
-          650,
-          100
-        ]
-      ]
-    },
-    {
-      "reward_x": 0,
-      "spawns": [
-        [
-          "jangseung",
-          1360,
-          280
-        ],
-        [
-          "ember",
-          1620,
-          482
-        ],
-        [
-          "jige",
-          1740,
-          190
-        ],
-        [
-          "mask",
-          1450,
-          100
-        ],
-        [
-          "rice_chest",
-          1930,
-          100
-        ],
-        [
-          "mask",
-          1250,
-          100
-        ]
-      ]
-    }
+  "exit_position": [
+    1700,
+    100
   ],
   "route": [
     [
@@ -154,26 +38,142 @@
       100
     ],
     [
-      1450,
+      2200,
+      100
+    ],
+    [
+      2450,
       280
     ],
     [
-      1660,
+      2660,
       460
     ],
     [
-      1740,
+      2740,
       190
     ],
     [
-      1120,
+      1700,
       100
     ]
   ],
-  "start_position": [
-    100,
-    100
+  "platforms": [
+    [
+      300,
+      172,
+      640,
+      190,
+      true
+    ],
+    [
+      600,
+      262,
+      900,
+      280,
+      true
+    ],
+    [
+      340,
+      442,
+      700,
+      460,
+      true
+    ],
+    [
+      2560,
+      172,
+      2900,
+      190,
+      true
+    ],
+    [
+      2300,
+      262,
+      2600,
+      280,
+      true
+    ],
+    [
+      2500,
+      442,
+      2860,
+      460,
+      true
+    ]
   ],
-  "layout_concept": "Broad low ritual basin beneath colossal trunk; two short root shoulders, central ground portal.",
-  "art_theme": "shrine"
+  "structures": [],
+  "encounters": [
+    {
+      "reward_x": 0,
+      "spawns": [
+        [
+          "jangseung",
+          480,
+          190
+        ],
+        [
+          "ember",
+          420,
+          482
+        ],
+        [
+          "jige",
+          740,
+          280
+        ],
+        [
+          "mask",
+          1440,
+          100
+        ],
+        [
+          "onggi",
+          1000,
+          100
+        ],
+        [
+          "mask",
+          650,
+          100
+        ]
+      ]
+    },
+    {
+      "reward_x": 0,
+      "spawns": [
+        [
+          "jangseung",
+          2360,
+          280
+        ],
+        [
+          "ember",
+          2620,
+          482
+        ],
+        [
+          "jige",
+          2740,
+          190
+        ],
+        [
+          "mask",
+          2050,
+          100
+        ],
+        [
+          "rice_chest",
+          2930,
+          100
+        ],
+        [
+          "mask",
+          1750,
+          100
+        ]
+      ]
+    }
+  ],
+  "layout_concept": "Authored enclosed-to-open transition; trial layout, no combat locks."
 }

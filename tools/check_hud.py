@@ -29,7 +29,7 @@ def main():
         game.restart()
         game.draw()
         assert resource is game.visuals.hud
-        for index in (4, 8):
+        for index in (5, 10):
             game.enter_room(index)
             game.player.x = game.boss.x - 180
             game.camera.follow(game.player)
@@ -38,21 +38,21 @@ def main():
             game.draw()
             capture(f'johwarok-hud-boss-{index}.png')
             present()
-        game.enter_room(1)
+        game.enter_room(2)
         game.player.x, game.player.y = 1000, 580
         game.camera.follow(game.player)
         game.show_hitboxes = True
         game.draw()
         capture('johwarok-camera-high-platform.png')
         present()
-        game.enter_room(8)
+        game.enter_room(10)
         game.player.x = game.boss.x - 180
         game.camera.zoom = .75
         game.camera.follow(game.player)
         game.draw()
         capture('johwarok-camera-boss-wide.png')
         present()
-        game.enter_room(3)
+        game.enter_room(4)
         game.draw()
         capture('johwarok-hud-save.png')
         present()

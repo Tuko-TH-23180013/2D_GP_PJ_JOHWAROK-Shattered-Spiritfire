@@ -71,7 +71,7 @@ def main():
         click(game, 300, 490)
         assert drop.consumed and game.gear.equipment.slots[0] == 'stone'
         assert game.gear.drops[-1].item_id == 'fang'
-        game.enter_room(3, hp=70)
+        game.enter_room(4, hp=70)
         game.gear.open = True
         click(game, 940, 390)
         assert game.player.weapon == 'giant'

@@ -12,7 +12,7 @@ def main():
     p2d.open_canvas(1280,720,sync=True)
     game = MapGame()
     try:
-        for index in (0,1,2,5,6,7):
+        for index in (0,1,2,3,6,7,8,9):
             game.enter_room(index)
             assert len(game.enemies) == len(game.stage.spawns)
             game.player.x,game.player.y = 1050,100

@@ -35,5 +35,5 @@ class AbilityEffectTests(unittest.TestCase):
         g.abilities.update(1)
         self.assertFalse(g.abilities.effects)
         g.abilities.effects.append(e)
-        g.enter_room(1)
+        g.enter_room(2)
         self.assertFalse(g.abilities.effects)

@@ -11,7 +11,7 @@ def main():
     p2d.open_canvas(1280,720,sync=True)
     g=MapGame()
     try:
-        for i in (0,1,2,5,6,7):
+        for i in (0,1,2,3,6,7,8,9):
             g.enter_room(i)
             for e in g.enemies:
                 e.hp=0

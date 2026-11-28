@@ -64,7 +64,7 @@ class FieldTests(unittest.TestCase):
         self.assertFalse(game.gear.select_form(game, 'giant'))
         game.enemies.clear()
         self.assertFalse(game.gear.can_change_form(game))
-        game.enter_room(3)
+        game.enter_room(4)
         game.gear.open = True
         self.assertTrue(game.gear.select_form(game, 'giant'))
         self.assertEqual(game.player.weapon, 'giant')
@@ -73,7 +73,7 @@ class FieldTests(unittest.TestCase):
         game = MapGame()
         game.gear.equipment.equip(0, 'red_knot')
         game.player.refresh_stats()
-        game.enter_room(1, hp=80)
+        game.enter_room(2, hp=80)
         self.assertEqual((game.player.hp, game.player.max_hp), (80, 110))
         game.rewards.gold = 20
         game.player.hp = 0

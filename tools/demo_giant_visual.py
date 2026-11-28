@@ -14,7 +14,7 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 600
         seen = set()
         for tick in range(660):

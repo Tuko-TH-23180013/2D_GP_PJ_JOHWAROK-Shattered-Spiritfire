@@ -31,7 +31,7 @@ class HUDTests(unittest.TestCase):
         from main import MapGame
         game = MapGame()
         self.assertFalse(boss_visible(game))
-        game.enter_room(4)
+        game.enter_room(5)
         self.assertTrue(boss_visible(game))
         game.boss.hp = 0
         self.assertFalse(boss_visible(game))
@@ -66,7 +66,7 @@ class HUDTests(unittest.TestCase):
         hud.asset, hud.text, hud.meter = Mock(), Mock(), Mock()
         hud.small, hud.title = Mock(), Mock()
         game = MapGame()
-        for index in (4, 8):
+        for index in (5, 10):
             game.enter_room(index)
             game.boss.hp = game.boss.max_hp / 2
             game.boss.stagger = game.boss.stagger_limit / 4
@@ -90,7 +90,7 @@ class HUDTests(unittest.TestCase):
         with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
             hud.draw_location(game)
             self.assertTrue(any('장승마을 움푹마당' in call.args for call in hud.text.call_args_list))
-            game.enter_room(3)
+            game.enter_room(4)
             game.checkpoint.active = True
             before = vars(game).copy()
             hud.text.reset_mock()

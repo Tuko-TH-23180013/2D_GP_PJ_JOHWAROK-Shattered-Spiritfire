@@ -5,7 +5,7 @@ from reward_system import REWARD_CURRENCY, REWARD_JADE
 
 class CurrencyDropTests(unittest.TestCase):
     def test_all_tiers_burst_then_credit_exactly_once(self):
-        for room,tier,count in ((0,'normal',2),(4,'mid',6),(8,'main',10)):
+        for room,tier,count in ((0,'normal',2),(5,'mid',6),(10,'main',10)):
             game = MapGame()
             game.enter_room(room)
             actor = game.boss or game.enemies[0]
@@ -39,7 +39,7 @@ class CurrencyDropTests(unittest.TestCase):
         game.rewards.jade = 10
         game.enemies[0].hp = 0
         game.update(.01)
-        game.enter_room(1)
+        game.enter_room(2)
         self.assertEqual((game.rewards.gold,game.rewards.jade),(5,11))
         game.enemies[0].hp = 0
         game.update(.01)
@@ -50,7 +50,7 @@ class CurrencyDropTests(unittest.TestCase):
 
     def test_victory_continues_collection_without_world_combat(self):
         game = MapGame()
-        game.enter_room(8)
+        game.enter_room(10)
         game.boss.hp = 0
         game.boss.on_combat_hit()
         for _ in range(120): game.update(1/60)

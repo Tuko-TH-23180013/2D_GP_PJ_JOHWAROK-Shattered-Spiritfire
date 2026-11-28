@@ -29,7 +29,7 @@ def main():
         game.player.x, game.player.y = orb.x, orb.y
         game.update(.02)
         assert game.player.hp == 50 and len(game.rewards.orbs) == 1
-        for room, hp, money in ((2, 70, 60), (6, 100, 210)):
+        for room, hp, money in ((5, 70, 60), (10, 100, 210)):
             game.enter_room(room, hp=30)
             game.boss.hp = 0
             game.boss.on_combat_hit()

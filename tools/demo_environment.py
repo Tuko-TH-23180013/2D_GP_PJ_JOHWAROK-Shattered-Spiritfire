@@ -27,7 +27,7 @@ def main():
                 timings.append((perf_counter()-start)/12)
                 capture(f'johwarok-environment-{index}-{view}.png')
                 p2d.delay(.15)
-        print(f'PASS: all 9 rooms, boss fallback, spawn/mid/exit; max render+present {max(timings)*1000:.1f}ms',flush=True)
+        print(f'PASS: all 11 rooms, boss fallback, spawn/mid/exit; max render+present {max(timings)*1000:.1f}ms',flush=True)
     finally:
         g.release_assets()
         p2d.close_canvas()

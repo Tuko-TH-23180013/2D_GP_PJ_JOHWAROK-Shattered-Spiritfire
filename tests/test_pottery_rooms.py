@@ -8,7 +8,7 @@ from tests.test_special_abilities import grant
 
 class PotteryRoomsTests(unittest.TestCase):
     def test_open_doorways_pass_enlarged_body_and_dash(self):
-        world=ROOMS[1].create_world()
+        world=ROOMS[2].create_world()
         for x in (840,1140,2240):
             p=Player(x,100)
             grant(p)
@@ -21,7 +21,7 @@ class PotteryRoomsTests(unittest.TestCase):
             self.assertGreater(p.x,x+90)
 
     def test_blink_stops_at_door_header_and_ceiling(self):
-        world=ROOMS[1].create_world()
+        world=ROOMS[2].create_world()
         p=Player(800,320)
         x,y=world.sweep_position(p,220,0)
         self.assertAlmostEqual(x+p.width,880)
@@ -30,7 +30,7 @@ class PotteryRoomsTests(unittest.TestCase):
         self.assertAlmostEqual(y+p.height,460)
 
     def test_sight_and_projectile_blocked_by_real_header(self):
-        world=ROOMS[1].create_world()
+        world=ROOMS[2].create_world()
         enemy=Monster('ember',810,310)
         player=Player(970,300)
         self.assertFalse(enemy.detects_player(player,world))

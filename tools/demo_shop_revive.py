@@ -17,12 +17,12 @@ def main():
             game.draw()
         capture(name)
     try:
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 640
         game.camera.follow(game.player)
         assert game.revive_available
         show('johwarok-shop-revive-ready.png')
-        game.enter_room(5)
+        game.enter_room(6)
         game.gear.equipment.equip(0,'guard_knot')
         game.player.refresh_stats()
         for attempt in range(2):
@@ -35,11 +35,11 @@ def main():
                 game.player.hp = 0
                 game.update(.02)
                 finish_life(game)
-                assert game.room_index == 3 and game.player.hp == 115
+                assert game.room_index == 4 and game.player.hp == 115
                 assert not game.revive_available and game.rewards.gold == 5
                 show('johwarok-shop-revived.png')
                 exit_shop(game)
-                assert game.room_index == 5
+                assert game.room_index == 6
         show('johwarok-shop-retry-reward.png')
         game.player.hp = 0
         game.update(.02)

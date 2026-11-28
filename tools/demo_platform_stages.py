@@ -15,7 +15,7 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        for index in ((1,) if '--pottery' in sys.argv else (2,7) if '--route-v2' in sys.argv else (0,) if '--first' in sys.argv else (0,1,2,5,6,7)):
+        for index in ((1,7,8,9) if '--expanded' in sys.argv else (2,) if '--pottery' in sys.argv else (3,9) if '--route-v2' in sys.argv else (0,) if '--first' in sys.argv else (0,1,2,3,6,7,8,9)):
             game.enter_room(index)
             if '--giant' in sys.argv:
                 game.player.abilities.giant_remaining=1000

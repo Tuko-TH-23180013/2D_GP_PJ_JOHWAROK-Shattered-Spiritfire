@@ -14,8 +14,8 @@ def main():
     try:
         for weapon,facing in (('basic',1),('giant',-1)):
             g.restart()
-            g.enter_room(3)
-            g.enter_room(5,weapon=weapon)
+            g.enter_room(4)
+            g.enter_room(6,weapon=weapon)
             g.player.x,g.player.y=720,310
             g.player.facing=facing
             g.player.hp=0
@@ -31,9 +31,9 @@ def main():
                         capture(f'johwarok-life-{weapon}-{key[0]}-{key[1]}.png')
                         captured.add(key)
                 p2d.delay(.01)
-            assert g.room_index==3 and g.life is None and not g.revive_available
+            assert g.room_index==4 and g.life is None and not g.revive_available
             exit_shop(g)
-            assert g.room_index==5
+            assert g.room_index==6
             g.player.hp=0
             g.update(.01)
             for _ in range(100):

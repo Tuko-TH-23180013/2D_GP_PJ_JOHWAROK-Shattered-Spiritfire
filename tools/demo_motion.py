@@ -16,7 +16,7 @@ def main():
     try:
         p2d.update_canvas = lambda: None
         for weapon in ('basic','giant'):
-            game.enter_room(3)
+            game.enter_room(4)
             game.player.weapon = weapon  # 시작 폼/위치 fixture
             game.player.x = 380
             seen = set()

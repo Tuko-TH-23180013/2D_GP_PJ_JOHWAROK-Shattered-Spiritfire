@@ -32,16 +32,16 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        for i in range(9):
+        for i in range(11):
             game.enter_room(i)
             game.player.x = 450
             game.update(.02)
             for actor in game.enemies + ([game.boss] if game.boss else []):
-                data = actor.spec.attack if hasattr(actor, 'spec') else SLASH if i == 4 else RUSH
+                data = actor.spec.attack if hasattr(actor, 'spec') else SLASH if i == 5 else RUSH
                 actor.attack = Attack(actor, data)
                 actor.attack.elapsed = data.startup * .65
                 actor.state = 'STARTUP'
-                if i == 8:
+                if i == 10:
                     actor.pattern, actor.sheet = 'RUSH', 'guardian'
                 if getattr(actor, 'kind', '') == 'sotdae':
                     actor.dive_velocity = (-400, -150)
@@ -67,7 +67,7 @@ def main():
                 present()
                 p2d.get_events()
             del image
-        game.enter_room(4)
+        game.enter_room(5)
         game.player.x = 850
         game.camera.follow(game.player)
         game.boss.stagger_remaining = 2
@@ -75,7 +75,7 @@ def main():
         game.draw()
         capture('johwarok-mid-down.png')
         present()
-        game.enter_room(8)
+        game.enter_room(10)
         game.player.x = 950
         game.camera.follow(game.player)
         game.boss.attack = Attack(game.boss, SWING)
@@ -84,13 +84,13 @@ def main():
         game.draw()
         capture('johwarok-main-attack.png')
         present()
-        game.enter_room(3)
+        game.enter_room(4)
         game.player.x = 640
         game.inputs.pressed = {sdl2.SDLK_f}
         game.update(.02)
-        assert game.saved_room == 3
+        assert game.saved_room == 4
         resources = game.visuals
-        game.enter_room(5)
+        game.enter_room(6)
         game.player.hp = 0
         game.inputs.pressed = {sdl2.SDLK_r}
         game.update(.02)

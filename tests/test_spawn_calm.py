@@ -34,5 +34,5 @@ class SpawnCalmTests(unittest.TestCase):
             self.assertFalse(g.player.spawn_protected)
             g.restart()
             self.assertTrue(g.player.spawn_protected)
-        g.enter_room(4)
+        g.enter_room(5)
         self.assertFalse(g.player.spawn_protected)

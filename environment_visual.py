@@ -8,6 +8,7 @@ ROOT=Path(__file__).resolve().parent/'Sprite_sheet'/'Environment'/'village_demo_
 PROPS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))['props']
 ROUTE_ROOT=ROOT.parent/'route_demo_v2'
 POTTERY_ROOT=ROOT.parent/'pottery_rooms_demo_v1'
+EXPANDED_ROOT=ROOT.parent/'expanded_route_demo_v1'
 ROUTE_PROPS=json.loads((ROUTE_ROOT/'atlas.json').read_text(encoding='utf-8'))['props']
 
 
@@ -21,6 +22,8 @@ class Style:
 
 
 STYLES={
+    'workshop':Style(1,3,(0,5),(235,214,207),(172,157,138)),
+    'cloister':Style(1,8,(13,14,15),(195,205,220),(140,159,149)),
     'courtyard':Style(0,3,(9,10,5),(205,220,245),(146,167,169)),
     'pottery':Style(0,3,(0,5),(235,214,207),(172,157,138)),
     'market':Style(1,4,(11,12,11),(232,208,224),(175,145,115)),
@@ -76,15 +79,22 @@ class EnvironmentVisual:
         import sdl2
         from pico2d import pico2d as p2d
         if room.art_theme not in self.backgrounds:
-            path=POTTERY_ROOT/'background.png' if room.art_theme=='pottery' else ROUTE_ROOT/(room.art_theme+'.png')
+            path=(POTTERY_ROOT/'background.png' if room.art_theme=='workshop' else
+                  EXPANDED_ROOT/(room.art_theme+'.png') if room.art_theme in ('pottery','cloister') else
+                  ROUTE_ROOT/(room.art_theme+'.png'))
             image=p2d.load_image(str(path))
             sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
             self.backgrounds[room.art_theme]=image
         image=self.backgrounds[room.art_theme]
-        if room.art_theme=='pottery':
+        if room.art_theme in ('pottery','workshop','cloister'):
             # Fixed to collision space, not a sliding parallax backdrop.
             p2d.draw_rectangle(0,0,1280,720,12,15,23,filled=True)
-            image.draw(*camera.screen_point(room.width/2,328),room.width*camera.zoom,600*camera.zoom)
+            if room.art_theme=='workshop':
+                image.clip_draw(0,0,round(image.w*.35),image.h,
+                    *camera.screen_point(room.width/2,328),room.width*camera.zoom,600*camera.zoom)
+            else:
+                height=780 if room.art_theme=='cloister' else 600
+                image.draw(*camera.screen_point(room.width/2,28+height/2),room.width*camera.zoom,height*camera.zoom)
             return
         width=1600
         height=max(900,width*image.h/image.w)
@@ -130,6 +140,14 @@ class EnvironmentVisual:
                 for col in range(max(0,ceil((end-start)/96))):
                     x=start+col*96
                     self.tile(4,x,s.bottom,min(96,s.right-x),32,camera)
+                if s.right-s.left<=80:
+                    # Exposed doorway posts must read as timber, not a black hanging rectangle.
+                    y=max(s.bottom,100+camera.y-camera.ground_screen_y/camera.zoom)
+                    top=min(s.top,100+camera.y+(720-camera.ground_screen_y)/camera.zoom)
+                    while y<top:
+                        h=min(96,top-y)
+                        self.tile(4,s.left,y,s.right-s.left,h,camera)
+                        y+=h
                 p2d.draw_rectangle(*camera.screen_rect(s.left,s.bottom,s.right,s.bottom+2),104,86,71,filled=True)
                 continue
             # Room boundaries remain physical; trim is only on reachable surfaces.

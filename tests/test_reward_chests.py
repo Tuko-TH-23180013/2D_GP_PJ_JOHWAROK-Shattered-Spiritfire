@@ -8,7 +8,7 @@ from reward_chest_ui import handle_clicks, details
 class ChestTests(unittest.TestCase):
     def test_cancelled_replacement_and_duplicate_conversion_gate_portal(self):
         game = MapGame()
-        game.enter_room(1)
+        game.enter_room(2)
         game.enemies.clear()
         game.encounters.completed = len(game.stage.encounters)
         game.gear.award(game)
@@ -44,7 +44,7 @@ class ChestTests(unittest.TestCase):
         self.assertGreater(game.rewards.gold, before)
 
     def test_portal_reward_is_supported_and_required(self):
-        for index in (0,1,2,5,6,7):
+        for index in (0,1,2,3,6,7,8,9):
             game = MapGame()
             game.enter_room(index)
             for enemy in game.enemies:

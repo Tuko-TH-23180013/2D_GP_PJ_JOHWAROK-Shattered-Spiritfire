@@ -17,7 +17,7 @@ class PortalTests(unittest.TestCase):
         g.gear.open=True
         g.update(1)
         self.assertEqual(g.portal_visual.progress,before)
-        g.enter_room(1)
+        g.enter_room(2)
         self.assertEqual(g.portal_visual.progress,0)
 
     def test_tall_stage_keeps_player_below_hud(self):

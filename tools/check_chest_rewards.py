@@ -54,7 +54,7 @@ def main():
             click(game,640,200)
             assert chest.claimed
         assert game.abilities.equipped == 'blink' and any(game.gear.equipment.slots)
-        for room,gold,jade in ((2,60,12),(6,210,42)):
+        for room,gold,jade in ((5,60,12),(10,210,42)):
             game.enter_room(room)
             game.player.x = game.boss.x-180
             game.camera.follow(game.player)
