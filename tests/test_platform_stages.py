@@ -22,7 +22,7 @@ class PlatformStagesTests(unittest.TestCase):
             self.assertGreaterEqual(room.boss_entrance.bottom,370)
             for zone in room.encounters:
                 for kind,x,y in zone.spawns:
-                    self.assertLess(x+SPECS[kind].size[0],zone.gate_x)
+                    self.assertLess(x+SPECS[kind].size[0],room.width)
                     if kind in ('ember','sotdae'): continue
                     self.assertTrue(any(s.left<=x and x+SPECS[kind].size[0]<=s.right and s.top==y
                                         for s in room.create_world().solids),(room.name,kind,x,y))

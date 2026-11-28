@@ -203,12 +203,6 @@ class Game:
                           24, 28, 36, filled=True)
         self.visuals.draw_background(self.camera)
         for solid in self.world.solids:
-            if solid is getattr(getattr(self, 'encounters', None), 'gate', None):
-                # 전투 봉쇄는 일반 지형과 구분되는 임시 혼불 장벽으로 표시한다.
-                draw_world(solid.left, solid.bottom, solid.right, solid.top, 35, 115, 155, filled=True)
-                for y in range(110, int(solid.top), 35):
-                    draw_world(solid.left - 4, y, solid.right + 4, y + 10, 110, 235, 250, filled=True)
-                continue
             color = getattr(self.stage,'theme',(110,170,140)) if solid.one_way else (95,110,125)
             draw_world(solid.left, solid.bottom, solid.right, solid.top,
                               *color, filled=True)
@@ -220,7 +214,7 @@ class Game:
         gate = self.stage.boss_entrance
         if hasattr(self,'room_index'):
             from stage_portal import draw_portal
-            draw_portal(gate,self.camera,self.room_clear,self.elapsed)
+            draw_portal(gate,self.camera,self.portal_open,self.elapsed)
         else:
             draw_world(gate.left, gate.bottom, gate.right, gate.top, 170, 95, 180)
         cx, cy = self.checkpoint.spawn
@@ -367,6 +361,10 @@ class MapGame(Game):
         return (self.encounters.finished and not self.enemies
                 and (self.boss is None or self.boss.death_done))
 
+    @property
+    def portal_open(self):
+        return self.stage.category in ('normal', 'save') or self.room_clear
+
     def enter_room(self, index, hp=None, weapon='basic'):
         from map_route import ROOMS
         from encounter_flow import EncounterFlow
@@ -389,7 +387,7 @@ class MapGame(Game):
             self.player.hp = min(hp, self.player.max_hp)
         self.hero_animation = HeroAnimation()
         self.enemies = self.stage.create_enemies()
-        self.encounters = EncounterFlow(self.stage.encounters, self.world)
+        self.encounters = EncounterFlow(self.stage.encounters, self.enemies)
         self.boss = self.stage.create_boss()
         self.boss_active = self.boss is not None
         self.dummy = TrainingDummy()
@@ -516,7 +514,7 @@ class MapGame(Game):
         if sdl2.SDLK_f in self.inputs.pressed and not item_interaction and self.player.hp > 0 and not self.victory:
             if self.stage.category == 'save' and self.checkpoint.activate(self.player):
                 self.saved_room = self.room_index
-            if self.at_boss_gate and self.room_clear:
+            if self.at_boss_gate and self.portal_open:
                 self.enter_room(self.room_index + 1, self.player.hp, self.player.weapon)
 
 

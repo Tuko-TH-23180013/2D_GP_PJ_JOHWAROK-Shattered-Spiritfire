@@ -7,8 +7,7 @@ from demo_bosses import Hahoe, Guardian
 
 @dataclass(frozen=True)
 class Encounter:
-    trigger_x: float
-    gate_x: float
+    reward_x: float
     spawns: tuple
 
 
@@ -61,11 +60,11 @@ def load_room(filename):
     import json
     from pathlib import Path
     data = json.loads((Path(__file__).resolve().parent / 'stages' / filename).read_text(encoding='utf-8'))
-    zones = tuple(Encounter(z['trigger_x'],z['gate_x'],tuple(tuple(s) for s in z['spawns']))
+    zones = tuple(Encounter(z['reward_x'],tuple(tuple(s) for s in z['spawns']))
                   for z in data.get('encounters',()))
     return Room(name=data['name'],category=data['category'],width=data['width'],
                 height=data.get('height',720),camera_zoom=data.get('camera_zoom',1.5),
-                spawns=zones[0].spawns if zones else (),
+                spawns=tuple(s for z in zones for s in z.spawns),
                 platforms=tuple(Rect(*p) for p in data.get('platforms',())),
                 encounters=zones,exit_position=tuple(data['exit_position']),
                 route=tuple(tuple(p) for p in data.get('route',())),

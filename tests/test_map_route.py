@@ -20,10 +20,6 @@ class MapRouteTests(unittest.TestCase):
             self.step(game, 2)
             if game.room_clear:
                 return
-            if game.encounters.active_index is None:
-                zone = game.encounters.zones[game.encounters.next_index]
-                game.player.x, game.player.y = zone.trigger_x, 100
-                self.step(game, .1)
         self.fail('room did not finish')
 
     def exit_room(self, game):
@@ -36,11 +32,8 @@ class MapRouteTests(unittest.TestCase):
         self.assertEqual([r.category for r in ROOMS], ['normal', 'normal', 'mid', 'save', 'normal', 'normal', 'main'])
         self.assertEqual({kind for r in ROOMS for kind, x, y in r.spawns}, set(SPECS))
 
-    def test_exit_requires_clear_and_preserves_hp_weapon(self):
+    def test_exit_with_live_enemies_preserves_hp_weapon(self):
         game = MapGame()
-        self.exit_room(game)
-        self.assertEqual(game.room_index, 0)
-        self.defeat_room(game)
         game.player.hp = 65
         game.player.weapon = 'giant'
         self.exit_room(game)
@@ -62,18 +55,14 @@ class MapRouteTests(unittest.TestCase):
                 self.exit_room(game)
         self.assertEqual(game.cleared_rooms, set(range(7)))
 
-    def test_death_animation_gates_exit(self):
+    def test_boss_exit_requires_defeat(self):
         game = MapGame()
-        for actor in game.enemies:
-            actor.hp = 0
-            actor.on_combat_hit()
+        game.enter_room(2)
         self.exit_room(game)
-        self.assertEqual(game.room_index, 0)
-        self.assertFalse(game.room_clear)
-        self.step(game, 2)
+        self.assertEqual(game.room_index, 2)
         self.defeat_room(game)
         self.exit_room(game)
-        self.assertEqual(game.room_index, 1)
+        self.assertEqual(game.room_index, 3)
 
     def test_restart_cleans_run_even_after_old_checkpoint(self):
         game = MapGame()
@@ -110,8 +99,6 @@ class MapRouteTests(unittest.TestCase):
             game = MapGame()
             game.enter_room(index)
             game.enemies.clear()
-            if game.encounters.gate is not None:
-                game.world.solids.remove(game.encounters.gate)
             from encounter_flow import EncounterFlow
             game.encounters = EncounterFlow((), game.world)
             game.boss = None

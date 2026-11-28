@@ -139,6 +139,7 @@ class AbilityTests(unittest.TestCase):
         from reward_chest_ui import handle_clicks
         game = MapGame()
         game.encounters.completed = 1
+        game.encounters.cleared = {0}
         game.gear.award(game)
         chest = next(c for c in game.gear.chests if c.kind == 'ability')
         game.gear.chest_open = chest

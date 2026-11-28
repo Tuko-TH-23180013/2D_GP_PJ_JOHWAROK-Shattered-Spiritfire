@@ -83,10 +83,10 @@ class GiantRouteTests(unittest.TestCase):
         self.assertEqual(p.y, 100)
         self.assertEqual(p.body_scale, 1)
 
-    def test_blink_and_giant_dash_cannot_cross_encounter_gate(self):
+    def test_blink_and_giant_dash_cannot_cross_map_boundary(self):
         from main import MapGame
         game = MapGame()
-        gate = game.encounters.gate
+        gate = next(s for s in game.world.solids if s.left == game.stage.width)
         game.player.x = gate.left-50
         grant(game.player, 'blink')
         game.abilities.use(game.player, game.world)

@@ -116,7 +116,7 @@ class HUDTests(unittest.TestCase):
         game = MapGame()
         with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
             hud.draw_location(game)
-            self.assertTrue(any(f'전투 1/2 · 남은 적 {len(game.enemies)}' in c.args for c in hud.text.call_args_list))
+            self.assertTrue(any(f'남은 적 {len(game.enemies)} · 포탈 F 이동' in c.args for c in hud.text.call_args_list))
             for enemy in game.enemies:
                 enemy.hp = 0
                 enemy.on_combat_hit()
@@ -124,5 +124,5 @@ class HUDTests(unittest.TestCase):
                 game.update(1 / 60)
             hud.text.reset_mock()
             hud.draw_location(game)
-            self.assertFalse(game.room_clear)
-            self.assertTrue(any('구역 정리 · 오른쪽으로 이동' in c.args for c in hud.text.call_args_list))
+            self.assertTrue(game.room_clear)
+            self.assertTrue(any('출구 열림 · F 이동' in c.args for c in hud.text.call_args_list))

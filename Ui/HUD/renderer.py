@@ -144,14 +144,7 @@ class HUD:
             ko, en = ('전투 완료', 'Battle complete') if game.victory else ('출구 열림 · F 이동', 'Exit open / F to enter')
         else:
             alive = sum(e.hp > 0 for e in game.enemies) + int(game.boss is not None and game.boss.hp > 0)
-            flow = getattr(game, 'encounters', None)
-            if flow is not None and flow.zones and flow.active_index is None:
-                ko, en = '구역 정리 · 오른쪽으로 이동', 'Area clear / Continue right'
-            elif flow is not None and flow.zones:
-                number, total = flow.active_index + 1, len(flow.zones)
-                ko, en = f'전투 {number}/{total} · 남은 적 {alive}', f'Battle {number}/{total} / Enemies {alive}'
-            else:
-                ko, en = f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked'
+            ko, en = (f'남은 적 {alive} · 포탈 F 이동', f'Enemies {alive} / F at portal') if game.portal_open else (f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked')
         self.text(1145, 581, ko, en, centered=True, font=self.small, color=GOLD)
         self.draw_stage_progress(game)
 
@@ -171,12 +164,9 @@ class HUD:
             if enemy.hp > 0:
                 x,y = point(enemy.x+enemy.width/2,enemy.y+enemy.height/2)
                 p2d.draw_rectangle(x-1,y-1,x+1,y+1,245,75,75,filled=True)
-        if flow.gate is not None:
-            x,y = point(flow.gate.left,100)
-            p2d.draw_rectangle(x,y,x+1,bottom+height,100,160,200,filled=True)
         portal = game.stage.boss_entrance
         x,y = point((portal.left+portal.right)/2,portal.bottom)
-        color = CYAN if game.room_clear else (150,95,175)
+        color = CYAN if game.portal_open else (150,95,175)
         p2d.draw_rectangle(x-2,y-1,x+2,y+4,*color,filled=True)
         x,y = point(game.player.x+game.player.width/2,game.player.y)
         p2d.draw_rectangle(x-2,y-2,x+2,y+2,*PALE,filled=True)
@@ -191,17 +181,12 @@ class HUD:
             self.text(640, 405, '혼불이 꺼졌습니다', 'YOU DIED', centered=True, color=(255, 170, 180))
             self.text(640, 316, 'R 새 판 시작', 'R new run', centered=True, font=self.small)
         elif hasattr(game, 'room_index'):
-            flow = getattr(game, 'encounters', None)
-            if flow is not None and flow.gate is not None:
-                gx, gy = game.camera.screen_point(flow.gate.left, 310)
-                if 60 < gx < 1220:
-                    self.text(gx, gy, '적을 처치하면 개방', 'Defeat enemies to open', centered=True, font=self.small, color=CYAN)
             gate = game.stage.boss_entrance
             x, y = game.camera.screen_point((gate.left + gate.right) / 2, gate.top + 24)
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
-                self.text(x, y, 'F 다음 맵' if game.room_clear else '잠김',
-                          'F: next map' if game.room_clear else 'Locked', centered=True, color=GOLD)
+                self.text(x, y, 'F 다음 맵' if game.portal_open else '잠김',
+                          'F: next map' if game.portal_open else 'Locked', centered=True, color=GOLD)
         elif game.checkpoint.can_activate(game.player):
             self.text(640, 565, '체크포인트 활성' if game.checkpoint.active else '↑ 체크포인트 활성화',
                       'Checkpoint active' if game.checkpoint.active else 'UP: activate checkpoint', centered=True)

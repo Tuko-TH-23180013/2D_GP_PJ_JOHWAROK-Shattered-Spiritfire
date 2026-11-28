@@ -29,9 +29,10 @@ class PortalTests(unittest.TestCase):
             g.update(.01)
             self.assertEqual(g.room_index,1)
 
-    def test_tall_room_gate_reaches_ceiling(self):
-        from encounter_flow import EncounterFlow
-        room = replace(ROOMS[0],height=1200)
+    def test_no_collision_barrier_in_tall_room(self):
+        room = replace(ROOMS[0], height=1200)
         world = room.create_world()
-        flow = EncounterFlow(room.encounters,world)
-        self.assertEqual(flow.gate.top,1200)
+        from encounter_flow import EncounterFlow
+        before = list(world.solids)
+        EncounterFlow(room.encounters, room.create_enemies())
+        self.assertEqual(world.solids, before)

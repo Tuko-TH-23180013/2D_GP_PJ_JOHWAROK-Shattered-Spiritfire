@@ -9,6 +9,7 @@ class ChestTests(unittest.TestCase):
     def test_spawn_once_and_reopen_keeps_choices_and_pauses(self):
         game = MapGame()
         game.encounters.completed = 1
+        game.encounters.cleared = {0}
         game.gear.award(game)
         game.gear.award(game)
         self.assertEqual(len(game.gear.chests),2)
@@ -70,6 +71,7 @@ class ChestTests(unittest.TestCase):
     def test_chests_reset_on_new_run(self):
         game = MapGame()
         game.encounters.completed = 1
+        game.encounters.cleared = {0}
         game.gear.award(game)
         game.restart()
         self.assertFalse(game.gear.chests)

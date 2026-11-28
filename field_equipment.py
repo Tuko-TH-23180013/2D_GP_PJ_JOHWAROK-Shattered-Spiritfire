@@ -138,11 +138,11 @@ class FieldEquipment:
         return target is not None
 
     def award(self, game):
-        for index in range(game.encounters.completed):
+        for index in sorted(game.encounters.cleared):
             if index not in self.rewarded:
                 self.rewarded.add(index)
                 from reward_chest import RewardChest
-                x = game.encounters.zones[index].gate_x
+                x = game.encounters.zones[index].reward_x
                 self.chests.append(RewardChest('item', (self.rng.choice(tuple(ITEMS)),), x-180))
                 if game.room_index == 0 and index == 0 and not self.special_claimed:
                     self.chests.append(RewardChest('ability', ('enlarge', 'blink'), x-70))

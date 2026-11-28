@@ -74,9 +74,9 @@ class DirectionalBlinkTests(unittest.TestCase):
         p.abilities.use(p, World([]), (1,1))
         self.assertEqual((p.vy,p.jumps_used,p.grounded), (-250,2,False))
 
-    def test_boundary_and_barrier_in_actual_map(self):
+    def test_map_boundaries_in_actual_map(self):
         game = MapGame()
-        p, gate = game.player, game.encounters.gate
+        p, gate = game.player, next(s for s in game.world.solids if s.left == game.stage.width)
         p.x, p.y = gate.left-60, 450
         grant(p,'blink')
         p.abilities.use(p,game.world,(1,1))

@@ -93,8 +93,6 @@
   ],
   "encounters": [
     {
-      "trigger_x": 0,
-      "gate_x": 1100,
       "spawns": [
         [
           "onggi",
@@ -126,11 +124,10 @@
           635,
           460
         ]
-      ]
+      ],
+      "reward_x": 1100
     },
     {
-      "trigger_x": 1200,
-      "gate_x": 2360,
       "spawns": [
         [
           "onggi",
@@ -162,7 +159,8 @@
           1645,
           460
         ]
-      ]
+      ],
+      "reward_x": 2360
     }
   ],
   "route": [

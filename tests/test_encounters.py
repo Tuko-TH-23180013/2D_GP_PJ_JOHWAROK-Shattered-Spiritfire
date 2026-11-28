@@ -12,17 +12,8 @@ class EncounterLayoutTests(unittest.TestCase):
                 continue
             self.assertGreaterEqual(room.height, 1080)
             self.assertEqual(len(room.encounters), 2)
-            self.assertEqual(room.spawns, room.encounters[0].spawns)
-            previous_gate = -1
-            for zone in room.encounters:
-                self.assertGreater(zone.trigger_x, previous_gate)
-                self.assertLess(zone.trigger_x, zone.gate_x)
-                self.assertLess(zone.gate_x, room.width)
-                for kind, x, y in zone.spawns:
-                    self.assertGreater(x, zone.trigger_x + 150)
-                    self.assertLess(x + 60, zone.gate_x)
-                    self.assertGreaterEqual(y, 100)
-                previous_gate = zone.gate_x
+            self.assertEqual(room.spawns, tuple(s for z in room.encounters for s in z.spawns))
+            self.assertEqual(len(room.create_enemies()), len(room.spawns))
 
     def test_traversal_platforms_are_reachable_and_allow_drop(self):
         for room in ROOMS:
@@ -56,65 +47,35 @@ class EncounterFlowTests(unittest.TestCase):
             enemy.on_combat_hit()
         self.step(game, 2)
 
-    def test_gate_blocks_dash_and_high_jump_until_death_animation_finishes(self):
+    def test_no_barrier_and_all_monsters_present(self):
         game = MapGame()
-        gate = game.encounters.gate
-        for y in (100, 500):
-            player = Player(gate.left - 50, y)
-            player.update(.2, 1, False, game.world, dash_pressed=True)
-            self.assertLessEqual(player.x + player.width, gate.left)
-        for enemy in game.enemies:
+        self.assertEqual(game.world.solids, game.stage.create_world().solids)
+        self.assertEqual(len(game.enemies), len(game.stage.spawns))
+        for y in (100, 700):
+            p = Player(1050, y)
+            p.update(.2, 1, False, game.world, dash_pressed=True)
+            self.assertGreater(p.x, 1100)
+
+    def test_groups_reward_independently_once(self):
+        game = MapGame()
+        for enemy in game.encounters.groups[1]:
             enemy.hp = 0
             enemy.on_combat_hit()
-        game.update(.02)
-        self.assertIn(gate, game.world.solids)
         self.step(game, 2)
-        self.assertNotIn(gate, game.world.solids)
-        self.assertFalse(game.room_clear)
-
-    def test_second_group_spawns_once_on_entry_then_opens_final_exit(self):
-        game = MapGame()
-        self.clear_active(game)
-        zone = game.stage.encounters[1]
-        game.player.x = zone.trigger_x - game.player.width - 1
-        game.update(.01)
-        self.assertFalse(game.enemies)
-        self.assertFalse(game.room_clear)
-        game.player.x += 2
-        game.update(.01)
-        group = list(game.enemies)
-        self.assertEqual(len(group), len(zone.spawns))
-        self.assertEqual(game.encounters.active_index, 1)
-        self.step(game, .2)
-        self.assertEqual(game.enemies, group)
+        self.assertEqual(game.encounters.cleared, {1})
+        self.assertEqual(game.gear.rewarded, {1})
+        self.assertEqual(len(game.gear.chests), 1)
         self.clear_active(game)
         self.assertTrue(game.room_clear)
-        self.assertEqual(game.encounters.completed, 2)
-        game.player.x = 0
-        game.update(.02)
-        game.player.x = zone.trigger_x
-        game.update(.02)
-        self.assertFalse(game.enemies)
+        self.assertEqual(game.gear.rewarded, {0, 1})
+        self.assertEqual(len(game.gear.chests), 3)
+        self.step(game, .2)
+        self.assertEqual(len(game.gear.chests), 3)
 
-    def test_restart_resets_groups_and_barriers(self):
+    def test_restart_restores_all_groups(self):
         game = MapGame()
         self.clear_active(game)
-        game.player.x = game.stage.encounters[1].trigger_x
-        game.update(.02)
-        old_gate = game.encounters.gate
-        game.inputs.pressed = {sdl2.SDLK_r}
-        game.update(.02)
-        self.assertEqual(game.encounters.active_index, 0)
-        self.assertEqual(game.encounters.completed, 0)
-        self.assertNotIn(old_gate, game.world.solids)
-        self.assertIn(game.encounters.gate, game.world.solids)
+        game.restart()
+        self.assertEqual(game.encounters.cleared, set())
         self.assertEqual(len(game.enemies), len(ROOMS[0].spawns))
-
-    def test_dead_player_cannot_activate_next_group(self):
-        game = MapGame()
-        self.clear_active(game)
-        game.player.hp = 0
-        game.player.x = game.stage.encounters[1].trigger_x
-        game.update(.02)
-        self.assertFalse(game.enemies)
-        self.assertIsNone(game.encounters.active_index)
+        self.assertFalse(game.gear.chests)
