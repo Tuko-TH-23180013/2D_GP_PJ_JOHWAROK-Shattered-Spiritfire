@@ -204,6 +204,30 @@ class DemoSprites:
                     shade = tuple(int(v*(.3+alpha)) for v in color)
                     p2d.draw_rectangle(*camera.screen_rect(left,y,right,y+ghost.scale),*shade,filled=True)
 
+    def draw_blink_ghosts(self,effects,camera):
+        import sdl2
+        from motion_visual import ATLAS, BODY_HEIGHT, source_rect
+        for e in effects:
+            if e.kind!='blink': continue
+            t=e.age/e.lifetime
+            image=self.motion_images[e.weapon]
+            f=ATLAS[e.weapon+'_motion']['frames'][5]
+            x,y,w,h=f['cell']
+            px,py=f['foot'][0]-x,f['foot'][1]-y
+            if e.facing<0: px=w-px
+            scale=82/BODY_HEIGHT[e.weapon]*e.scale
+            image.opacify(.55*(1-t)**2)
+            sdl2.SDL_SetTextureColorMod(image.texture,110,235,255)
+            try:
+                cx=e.start[0]+(w/2-px)*scale
+                cy=e.start[1]+(py-h/2)*scale
+                image.clip_composite_draw(*source_rect(e.weapon,5),0,
+                    'h' if e.facing<0 else '',*camera.screen_point(cx,cy),
+                    w*scale*camera.zoom*(1-.65*t),h*scale*camera.zoom)
+            finally:
+                image.opacify(1)
+                sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
+
     def draw_hero(self, player, animation, camera):
         import sdl2
         from basic_combo_visual import detailed_attack, frame_index, hero_geometry, source_rect as detail_rect

@@ -310,6 +310,7 @@ class Game:
             for drop in self.rewards.currency_drops:
                 draw_icon(drop.kind, *self.camera.screen_point(drop.x+6,drop.y+6), 16*self.camera.zoom)
         self.visuals.draw_dash_effect(player,self.hero_animation,self.camera)
+        self.visuals.draw_blink_ghosts(player.abilities.effects,self.camera)
         self.visuals.draw_hero(player, self.hero_animation, self.camera)
         self.visuals.draw_basic_effect(player,self.camera)
         self.visuals.draw_giant_effect(player,self.camera,self.world)

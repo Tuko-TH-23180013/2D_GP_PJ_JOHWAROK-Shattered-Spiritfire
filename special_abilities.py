@@ -45,6 +45,7 @@ class Abilities:
     def use(self, player, world, direction=(0, 0)):
         if not self.available(player, world, direction):
             return False
+        origin=(player.x+player.width/2,player.y)
         if self.equipped == 'enlarge':
             self.giant_remaining = cfg.GIANT_DURATION
             self.cooldowns['enlarge'] = cfg.GIANT_COOLDOWN
@@ -66,11 +67,10 @@ class Abilities:
                     player.vy = 0
             self.cooldowns['blink'] = cfg.BLINK_COOLDOWN
         player.refresh_stats()
-        if self.equipped == 'enlarge':
-            from ability_visual import CastEffect
-            pos=(player.x+player.width/2,player.y)
-            self.effects.append(CastEffect('enlarge',pos,pos,player.body_scale,
-                                           player.weapon,player.facing))
+        from ability_visual import CastEffect
+        pos=(player.x+player.width/2,player.y)
+        self.effects.append(CastEffect(self.equipped,origin,pos,player.body_scale,
+                                       player.weapon,player.facing))
         return True
 
     def update(self, dt):

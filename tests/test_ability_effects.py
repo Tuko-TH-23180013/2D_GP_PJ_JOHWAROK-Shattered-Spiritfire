@@ -3,6 +3,21 @@ import sdl2
 from main import MapGame
 
 class AbilityEffectTests(unittest.TestCase):
+    def test_blink_effect_uses_clipped_destination_and_failed_cast_emits_nothing(self):
+        from world import World,Rect
+        from player import Player
+        p=Player(100,100)
+        a=p.abilities
+        a.owned.add('blink')
+        a.equip('blink')
+        world=World([Rect(200,0,230,500)])
+        self.assertTrue(a.use(p,world,(1,0)))
+        self.assertEqual(a.effects[0].start,(118,100))
+        self.assertEqual(a.effects[0].end,(200-p.width/2,100))
+        a.cooldowns['blink']=0
+        self.assertFalse(a.use(p,world,(1,0)))
+        self.assertEqual(len(a.effects),1)
+
     def test_success_only_pause_expiry_and_room_reset(self):
         g=MapGame()
         g.abilities.owned.add('enlarge')

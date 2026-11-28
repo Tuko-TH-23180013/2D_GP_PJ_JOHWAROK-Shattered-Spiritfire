@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from math import sin, cos, pi
 
 ENLARGE_LIFETIME = .72
+BLINK_LIFETIME = .42
 
 @dataclass
 class CastEffect:
@@ -16,7 +17,7 @@ class CastEffect:
 
     @property
     def lifetime(self):
-        return ENLARGE_LIFETIME
+        return ENLARGE_LIFETIME if self.kind=='enlarge' else BLINK_LIFETIME
 
 def draw_effects(effects,camera):
     import sdl2
@@ -32,6 +33,26 @@ def draw_effects(effects,camera):
         for e in effects:
             t=e.age/e.lifetime
             x,y=e.end
+            if e.kind=='blink':
+                fade=(1-t)**2
+                for endpoint,(cx,cy) in enumerate((e.start,e.end)):
+                    radius=(26*(1-t) if endpoint==0 else 12+40*t)*e.scale
+                    for i in range(32):
+                        a=i*pi/16+t*2
+                        color=(108,235,250) if i%3 else (182,137,255)
+                        block(cx+cos(a)*radius,cy+38*e.scale+sin(a)*radius*1.6,
+                              3*e.scale,5*e.scale,color,fade)
+                    for i in range(12):
+                        a=i*2.39996
+                        r=(15+75*t)*e.scale
+                        block(cx+cos(a)*r,cy+38*e.scale+sin(a)*r,
+                              2*e.scale,6*e.scale,(183,250,255),fade*.8)
+                # Only the actual collision-clipped segment emits connecting motes.
+                for i in range(1,24):
+                    u=i/24
+                    sx=e.start[0]+(e.end[0]-e.start[0])*u
+                    sy=e.start[1]+(e.end[1]-e.start[1])*u+38*e.scale
+                    block(sx,sy+sin(i*1.8)*6,5,2,(111,207,240),max(0,1-4*t)*.5)
             if e.kind=='enlarge':
                 # Layered stepped puffs rise and expand from the enlarged body.
                 for i in range(24):
