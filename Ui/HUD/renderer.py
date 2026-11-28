@@ -189,6 +189,11 @@ class HUD:
                   f'Areas cleared {flow.completed}/{len(flow.zones)}', centered=True, font=self.small, color=GOLD)
 
     def draw_notifications(self, game):
+        life=getattr(game,'life',None)
+        if life is not None and life.state!='dead':
+            if life.state=='reviving':
+                self.text(640,405,'혼불이 돌아옵니다','Spirit returning',centered=True,color=CYAN)
+            return
         if game.victory:
             self.text(640, 380, '수호신 격파', 'VICTORY', centered=True, font=self.title, color=CYAN)
             self.text(640, 335, 'R 다시 도전 · Esc 종료', 'R retry / Esc quit', centered=True)

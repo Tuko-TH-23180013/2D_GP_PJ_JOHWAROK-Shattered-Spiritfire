@@ -6,11 +6,21 @@ from monsters import Monster, Spiritfire
 
 
 def exit_shop(game):
+    finish_life(game)
     gate = game.stage.boss_entrance
     game.player.x, game.player.y = gate.left+10, gate.bottom
     game.player.grounded = True
     game.inputs.pressed = {sdl2.SDLK_f}
     game.update(.02)
+
+
+def finish_life(game):
+    for _ in range(360):
+        if game.life is None or game.life.state=='dead':
+            return
+        game.inputs.pressed.clear()
+        game.update(1/60)
+    raise AssertionError('life animation did not finish')
 
 
 class ShopReviveTests(unittest.TestCase):
@@ -24,6 +34,7 @@ class ShopReviveTests(unittest.TestCase):
         self.assertEqual(g.room_index, 4)
         g.player.hp = 0
         g.update(.01)
+        finish_life(g)
         self.assertEqual(g.room_index, 3)
         self.assertFalse(g.revive_available)
         self.assertEqual(g.retry_room, 4)
@@ -49,6 +60,7 @@ class ShopReviveTests(unittest.TestCase):
                 g.projectiles.append(Spiritfire(Monster('ember',800,120)))
                 g.player.hp = 0
                 g.update(.02)
+                finish_life(g)
                 self.assertEqual(g.room_index, 3)
                 self.assertEqual(g.player.hp, 115)
                 self.assertEqual(g.player.weapon, 'giant')
@@ -67,7 +79,7 @@ class ShopReviveTests(unittest.TestCase):
                 self.assertEqual((g.rewards.gold,g.rewards.jade),(0,12))
                 self.assertEqual(g.gear.equipment.slots,[None]*4)
 
-    def test_real_combat_death_revives_in_same_update(self):
+    def test_real_combat_death_starts_animation_then_revives(self):
         g = MapGame()
         g.enter_room(3)
         g.enter_room(5)
@@ -78,6 +90,9 @@ class ShopReviveTests(unittest.TestCase):
         actor.attack = Attack(actor,actor.spec.attack)
         actor.attack.elapsed = actor.spec.attack.startup
         g.update(.02)
+        self.assertEqual(g.life.state,'dying')
+        self.assertEqual(g.room_index,5)
+        finish_life(g)
         self.assertEqual(g.room_index,3)
         self.assertEqual(g.player.hp,g.player.max_hp)
 

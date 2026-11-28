@@ -312,16 +312,22 @@ class Game:
             from currency_visuals import draw_icon
             for drop in self.rewards.currency_drops:
                 draw_icon(drop.kind, *self.camera.screen_point(drop.x+6,drop.y+6), 16*self.camera.zoom)
-        self.visuals.draw_dash_effect(player,self.hero_animation,self.camera)
-        self.visuals.draw_blink_ghosts(player.abilities.effects,self.camera)
-        self.visuals.draw_hero(player, self.hero_animation, self.camera)
+        life = getattr(self,'life',None)
+        if life is not None:
+            from life_visual import draw as draw_life
+            draw_life(self.visuals.life_images,life,self.camera)
+        else:
+            self.visuals.draw_dash_effect(player,self.hero_animation,self.camera)
+            self.visuals.draw_blink_ghosts(player.abilities.effects,self.camera)
+            self.visuals.draw_hero(player, self.hero_animation, self.camera)
         self.visuals.draw_basic_effect(player,self.camera)
         self.visuals.draw_giant_effect(player,self.camera,self.world)
         from ability_visual import draw_effects
         draw_effects(player.abilities.effects,self.camera)
         # 데모 포즈와 독립적인 기존 충돌/무적 상태를 확인할 수 있다.
-        draw_world(player.x, player.y - 3, player.x + player.width,
-                   player.y - 1, *color, filled=True)
+        if life is None:
+            draw_world(player.x, player.y - 3, player.x + player.width,
+                       player.y - 1, *color, filled=True)
         if self.show_hitboxes:
             draw_world(player.x, player.y, player.x + player.width,
                        player.y + player.height, 255, 215, 90)
@@ -336,7 +342,7 @@ class Game:
         if self.victory:
             p2d.draw_rectangle(410, 290, 870, 430, 20, 65, 50, filled=True)
             p2d.draw_rectangle(410, 290, 870, 430, 100, 245, 180)
-        elif player.hp <= 0:
+        elif player.hp <= 0 and not hasattr(self,'room_index'):
             # 제목 표시줄에 재시작 안내, 화면에는 사망 상태를 나타내는 붉은 패널.
             p2d.draw_rectangle(450, 300, 830, 420, 65, 20, 30, filled=True)
             p2d.draw_rectangle(450, 300, 830, 420, 230, 70, 90)
@@ -381,6 +387,7 @@ class MapGame(Game):
         from map_route import ROOMS
         from encounter_flow import EncounterFlow
         self.room_index = index
+        self.life = None
         self.gear.reset_room()
         if self.player.hp > 0:
             self.rewards.bank_pending()
@@ -442,25 +449,66 @@ class MapGame(Game):
         self.run_dead = True
 
     def handle_death(self):
+        from life_visual import LifeVisual
+        if self.life is not None:
+            return
+        cue = LifeVisual('dying',self.player.weapon,self.player.facing,
+                         self.player.x,self.player.y,
+                         self.revive_available and self.saved_room is not None and not self.victory)
+        self.player.attack = None
+        self.player.attack_queued = self.player.switch_queued = False
+        self.player.dash_remaining = self.player.switch_remaining = 0
+        self.abilities.effects.clear()
+        self.projectiles.clear()
+        for actor in self.enemies+([self.boss] if self.boss else []):
+            actor.attack = None
+        self.gear.open = False
+        self.gear.chest_open = None
+        self.inputs = InputState()
+        if not cue.can_revive:
+            self.clear_run()
+        self.life = cue
+
+    def finish_death(self):
         """One regional retry: keep collected growth, replay the failed room fresh."""
         if self.revive_available and self.saved_room is not None and not self.victory:
             self.revive_available = False
             self.retry_room = self.room_index if self.stage.category != 'save' else None
             self.cleared_rooms.discard(self.room_index)
             weapon = self.player.weapon
+            facing = self.life.facing
             self.abilities.giant_remaining = 0
             self.abilities.cooldowns = dict.fromkeys(self.abilities.cooldowns, 0.0)
             self.enter_room(self.saved_room, weapon=weapon)
             self.player.hp = self.player.max_hp
             self.player.x, self.player.y = self.checkpoint.spawn
             self.player.grounded = True
+            self.player.facing = facing
             self.camera.follow(self.player)
+            from life_visual import LifeVisual
+            self.life = LifeVisual('reviving',weapon,self.player.facing,
+                                   self.player.x,self.player.y)
         else:
-            self.clear_run()
+            self.life.state = 'dead'
+
+    def update_life(self,dt):
+        from life_visual import DEATH_SECONDS,REVIVE_SECONDS
+        cue=self.life
+        cue.update(dt,self.world)
+        self.player.x,self.player.y=cue.x,cue.y
+        self.camera.follow(self.player)
+        if cue.state=='dying' and cue.age>=DEATH_SECONDS and cue.vy==0:
+            self.finish_death()
+        elif cue.state=='reviving' and cue.age>=REVIVE_SECONDS:
+            self.life=None
+            self.inputs=InputState()
 
     def update(self, dt):
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
+            return
+        if self.life is not None:
+            self.update_life(dt)
             return
         if self.player.hp <= 0 and not self.run_dead:
             self.handle_death()

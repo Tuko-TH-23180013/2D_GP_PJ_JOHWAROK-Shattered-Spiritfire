@@ -17,6 +17,9 @@ class DemoSprites:
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
         from air_attack_visual import ROOT as AIR_ROOT
         self.air_hero = p2d.load_image(str(AIR_ROOT / 'hero_air.png'))
+        from life_visual import ROOT as LIFE_ROOT
+        self.life_images = {name:p2d.load_image(str(LIFE_ROOT/(name+'_life.png')))
+                            for name in ('basic','giant')}
         from giant_visual import ROOT as GIANT_ROOT
         self.giant_hero = p2d.load_image(str(GIANT_ROOT / 'hero_giant.png'))
         self.giant_fx = p2d.load_image(str(GIANT_ROOT / 'giant_fx.png'))
@@ -28,7 +31,7 @@ class DemoSprites:
                            for name in ('basic','giant')}
         import sdl2
         sdl2.SDL_SetTextureScaleMode(self.portal_image.texture,sdl2.SDL_ScaleModeNearest)
-        for asset in (self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values()):
+        for asset in (self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values(),*self.life_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()

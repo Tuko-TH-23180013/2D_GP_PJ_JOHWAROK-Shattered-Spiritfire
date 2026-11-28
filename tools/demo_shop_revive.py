@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pico2d import pico2d as p2d
 from main import MapGame
-from tests.test_shop_revive import exit_shop
+from tests.test_shop_revive import exit_shop,finish_life
 from tools.check_monster_maps import capture
 
 
@@ -34,6 +34,7 @@ def main():
             if attempt == 0:
                 game.player.hp = 0
                 game.update(.02)
+                finish_life(game)
                 assert game.room_index == 3 and game.player.hp == 115
                 assert not game.revive_available and game.rewards.gold == 5
                 show('johwarok-shop-revived.png')
