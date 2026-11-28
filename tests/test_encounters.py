@@ -21,7 +21,9 @@ class EncounterLayoutTests(unittest.TestCase):
                 continue
             world = room.create_world()
             platform = next(p for p in room.platforms if p.left >= 1300 and p.top == 190)
-            player = Player(platform.left + 20, 100)
+            # Use the open outer end, away from the new inner gallery above it.
+            x=platform.right-60 if room in (ROOMS[2],ROOMS[7]) else platform.left+20
+            player = Player(x, 100)
             player.update(.01, 0, True, world)
             highest = player.y
             for step in range(120):

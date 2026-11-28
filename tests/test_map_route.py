@@ -119,7 +119,7 @@ class MapRouteTests(unittest.TestCase):
             for _ in range(round(game.stage.width / 300 * 60) + 60):
                 game.victory = False
                 game.update(1 / 60)
-            if index in (0, 2):
+            if index == 0:
                 self.assertAlmostEqual(game.player.x+game.player.width,1540)
             else:
                 self.assertGreaterEqual(game.player.x + game.player.width, game.stage.boss_entrance.left)

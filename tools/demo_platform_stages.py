@@ -15,7 +15,7 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        for index in ((0,) if '--first' in sys.argv else (0,1,2,5,6,7)):
+        for index in ((2,7) if '--route-v2' in sys.argv else (0,) if '--first' in sys.argv else (0,1,2,5,6,7)):
             game.enter_room(index)
             game.draw()
             capture(f'johwarok-platform-{index}-entry.png')

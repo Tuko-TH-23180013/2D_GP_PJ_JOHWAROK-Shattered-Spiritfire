@@ -25,6 +25,8 @@ Python/Pico2D 기반 1인 대학 게임 프로젝트입니다. 일반 몬스터 
 
 ## 데모 HUD
 
+최신 환경v2는 **생활마을→물레방앗간→탈놀이 거리→쉼터→침식 곡간→장승 숲→신수목 제단**의 고유 밤 배경7장과 추가소품9종을 사용합니다. 리소스·정확한 생성 프롬프트: `Sprite_sheet/Environment/route_demo_v2`. 탈놀이 거리와 신수목 제단은 지형도 새로 구성했습니다. `tools/demo_platform_stages.py --route-v2`로 실제 경로/보상/F포탈 시연을 재현합니다. 중간·메인보스의 새로운 형태와 패턴은 아직 미구현입니다.
+
 일반6맵과 임시상점은 공통 밤마을 배경에 돌·목재·뿌리 지형과 옹기/좌판/곡물/숲/석등 장식을 적용했습니다. 중간·메인 보스 맵은 기존 화면입니다. 리소스·프롬프트: `Sprite_sheet/Environment/village_demo_v1`, [맵별 아트 방향](docs/STAGE_ART_DIRECTION.md), 시연: `tools/demo_environment.py`.
 
 사망·부활은 기본/거대별 전용 데모 시트를 사용합니다. 사망하면 청염으로 사라져 **방망이만 남고**, 부활 기회가 있으면 사망 연출/착지 후 상점에서 몸을 되찾습니다. 사망1초·부활1.2초 시험값이며 연출 동안 일반 조작이 잠깁니다. R 새 판은 가능합니다. 시트/생성 프롬프트: `Sprite_sheet/Hero_life_demo_v1`, 실제 시연: `tools/demo_life_cycle.py`.

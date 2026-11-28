@@ -5,6 +5,13 @@ from monsters import SPECS
 
 
 class PlatformStagesTests(unittest.TestCase):
+    def test_theatre_and_altar_have_distinct_routes_and_clear_altar_sky(self):
+        self.assertNotEqual(ROOMS[2].platforms,ROOMS[0].platforms)
+        self.assertNotEqual(ROOMS[7].platforms,ROOMS[1].platforms)
+        self.assertEqual(ROOMS[7].exit_position,(1100,100))
+        gate=ROOMS[7].boss_entrance
+        self.assertFalse(any(s.left<gate.right and s.right>gate.left for s in ROOMS[7].platforms))
+
     def test_basin_returns_from_floor_to_both_firing_shelves(self):
         from dataclasses import replace
         routes=(((970,100),(510,190),(350,280),(300,460)),

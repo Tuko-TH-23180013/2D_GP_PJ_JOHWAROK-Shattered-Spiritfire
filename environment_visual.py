@@ -124,7 +124,8 @@ class EnvironmentVisual:
                 x=start+col*96
                 w=min(96,s.right-x)
                 if w<=0:continue
-                self.tile(style.cap,x,s.top-cap,w,cap,camera,True)
+                cap_tile=2 if room.art_theme=='shrine' and s.one_way else style.cap
+                self.tile(cap_tile,x,s.top-cap,w,cap,camera,True)
                 low=max(s.bottom,100+camera.y-camera.ground_screen_y/camera.zoom-96)
                 y=s.top-cap
                 while y>low:
