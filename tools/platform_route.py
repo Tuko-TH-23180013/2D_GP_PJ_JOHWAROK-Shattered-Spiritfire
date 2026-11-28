@@ -6,6 +6,8 @@ def controls(player,target):
     jump = player.grounded and y > player.y+5
     if not player.grounded and player.jumps_used < 2 and player.vy < 30:
         jump = y > player.y-25 and (abs(dx)>5 or player.y < y+5)
+    if abs(dx) <= 8 and player.y > y:
+        jump = False
     return direction,jump
 
 
@@ -23,7 +25,8 @@ def walk_route(room,scale=1,fps=60):
     for target in room.route[1:]:
         for _ in range(fps*8):
             d,j = controls(p,target)
-            p.update(1/fps,d,j,world)
+            drop = p.grounded and p.y > target[1]+5 and abs(p.x-target[0]) < 40
+            p.update(1/fps,d,j or drop,world,down_held=drop)
             if arrived(p,target):
                 break
         else:

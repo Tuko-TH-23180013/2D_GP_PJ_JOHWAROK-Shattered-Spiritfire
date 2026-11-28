@@ -56,21 +56,21 @@ class EncounterFlowTests(unittest.TestCase):
             p.update(.2, 1, False, game.world, dash_pressed=True)
             self.assertGreater(p.x, 1100)
 
-    def test_groups_reward_independently_once(self):
+    def test_stage_reward_waits_for_all_groups(self):
         game = MapGame()
         for enemy in game.encounters.groups[1]:
             enemy.hp = 0
             enemy.on_combat_hit()
         self.step(game, 2)
         self.assertEqual(game.encounters.cleared, {1})
-        self.assertEqual(game.gear.rewarded, {1})
-        self.assertEqual(len(game.gear.chests), 1)
+        self.assertEqual(game.gear.rewarded, set())
+        self.assertEqual(len(game.gear.chests), 0)
         self.clear_active(game)
         self.assertTrue(game.room_clear)
-        self.assertEqual(game.gear.rewarded, {0, 1})
-        self.assertEqual(len(game.gear.chests), 3)
+        self.assertEqual(game.gear.rewarded, {0})
+        self.assertEqual(len(game.gear.chests), 2)
         self.step(game, .2)
-        self.assertEqual(len(game.gear.chests), 3)
+        self.assertEqual(len(game.gear.chests), 2)
 
     def test_restart_restores_all_groups(self):
         game = MapGame()

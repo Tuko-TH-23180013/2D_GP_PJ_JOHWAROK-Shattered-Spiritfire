@@ -43,6 +43,9 @@ def main():
                     d,j = controls(game.player,target)
                     game.inputs.held = {sdl2.SDLK_RIGHT} if d>0 else {sdl2.SDLK_LEFT} if d<0 else set()
                     game.inputs.pressed = {sdl2.SDLK_c} if j else set()
+                    if game.player.grounded and game.player.y > target[1]+5 and abs(game.player.x-target[0]) < 40:
+                        game.inputs.held.add(sdl2.SDLK_DOWN)
+                        game.inputs.pressed.add(sdl2.SDLK_c)
                     game.update(1/60)
                     game.draw()
                     present()

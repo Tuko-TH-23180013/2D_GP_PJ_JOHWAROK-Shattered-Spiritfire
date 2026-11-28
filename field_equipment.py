@@ -138,14 +138,18 @@ class FieldEquipment:
         return target is not None
 
     def award(self, game):
-        for index in sorted(game.encounters.cleared):
-            if index not in self.rewarded:
-                self.rewarded.add(index)
-                from reward_chest import RewardChest
-                x = game.encounters.zones[index].reward_x
-                self.chests.append(RewardChest('item', (self.rng.choice(tuple(ITEMS)),), x-180))
-                if game.room_index == 0 and index == 0 and not self.special_claimed:
-                    self.chests.append(RewardChest('ability', ('enlarge', 'blink'), x-70))
+        # Stage reward, not individual group rewards. Boss drops remain separate.
+        if (game.stage.category != 'normal' or not game.room_clear
+                or game.player.hp <= 0 or game.room_index in self.rewarded):
+            return
+        self.rewarded.add(game.room_index)
+        from reward_chest import RewardChest
+        portal = game.stage.boss_entrance
+        self.chests.append(RewardChest('item', (self.rng.choice(tuple(ITEMS)),),
+                                       portal.left-180, portal.bottom))
+        if game.room_index == 0 and not self.special_claimed:
+            self.chests.append(RewardChest('ability', ('enlarge', 'blink'),
+                                           portal.left-90, portal.bottom))
 
     def can_change_form(self, game):
         return (game.player.hp > 0 and game.encounters.finished

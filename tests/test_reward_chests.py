@@ -6,15 +6,34 @@ from reward_chest_ui import handle_clicks, details
 
 
 class ChestTests(unittest.TestCase):
+    def test_portal_reward_is_supported_and_can_be_skipped(self):
+        for index in (0,1,4,5):
+            game = MapGame()
+            game.enter_room(index)
+            game.encounters.completed = len(game.stage.encounters)
+            game.enemies.clear()
+            game.gear.award(game)
+            self.assertEqual(len(game.gear.chests), 2 if index == 0 else 1)
+            for chest in game.gear.chests:
+                self.assertEqual(chest.y, game.stage.boss_entrance.bottom)
+                self.assertTrue(any(s.left <= chest.x and chest.x+30 <= s.right
+                                    and s.top == chest.y for s in game.world.solids))
+            game.player.x = game.stage.boss_entrance.left+50
+            game.player.y = game.stage.boss_entrance.bottom
+            game.inputs.pressed = {sdl2.SDLK_f}
+            game.update(.01)
+            self.assertEqual(game.room_index, index+1)
+            self.assertFalse(game.gear.chests)
+
     def test_spawn_once_and_reopen_keeps_choices_and_pauses(self):
         game = MapGame()
-        game.encounters.completed = 1
-        game.encounters.cleared = {0}
+        game.encounters.completed = len(game.stage.encounters)
+        game.enemies.clear()
         game.gear.award(game)
         game.gear.award(game)
         self.assertEqual(len(game.gear.chests),2)
         chest = game.gear.chests[0]
-        game.player.x = chest.x
+        game.player.x, game.player.y = chest.x, chest.y
         before = game.elapsed
         game.inputs.pressed = {sdl2.SDLK_f}
         game.update(.02)
@@ -70,8 +89,8 @@ class ChestTests(unittest.TestCase):
 
     def test_chests_reset_on_new_run(self):
         game = MapGame()
-        game.encounters.completed = 1
-        game.encounters.cleared = {0}
+        game.encounters.completed = len(game.stage.encounters)
+        game.enemies.clear()
         game.gear.award(game)
         game.restart()
         self.assertFalse(game.gear.chests)

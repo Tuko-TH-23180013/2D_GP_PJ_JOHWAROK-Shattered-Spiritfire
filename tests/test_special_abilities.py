@@ -138,8 +138,8 @@ class AbilityTests(unittest.TestCase):
     def test_first_reward_selects_only_one(self):
         from reward_chest_ui import handle_clicks
         game = MapGame()
-        game.encounters.completed = 1
-        game.encounters.cleared = {0}
+        game.encounters.completed = len(game.stage.encounters)
+        game.enemies.clear()
         game.gear.award(game)
         chest = next(c for c in game.gear.chests if c.kind == 'ability')
         game.gear.chest_open = chest
