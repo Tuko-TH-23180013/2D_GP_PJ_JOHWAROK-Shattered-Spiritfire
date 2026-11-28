@@ -94,9 +94,8 @@ class HUD:
         left, bottom, width, height = 30, 570, 210, 90
         def point(x,y):
             return left+width*x/game.stage.width,bottom+height*y/game.stage.height
-        from equipment_ui import frame
-        frame((left-7,bottom-7,left+width+7,bottom+height+22))
-        self.text(135,675,'주변 지도','Area map',centered=True,font=self.small,color=GOLD)
+        from .play import frame
+        frame((left-5,bottom-5,left+width+5,bottom+height+5))
         for platform in game.stage.platforms:
             x,y = point(platform.left,platform.top)
             right,_ = point(platform.right,platform.top)
@@ -112,8 +111,6 @@ class HUD:
         x,y = point(game.player.x+game.player.width/2,game.player.y)
         p2d.draw_rectangle(x-3,y-3,x+3,y+3,8,15,24,filled=True)
         p2d.draw_rectangle(x-2,y-2,x+2,y+2,*CYAN,filled=True)
-        self.text(135, 550, f'전투 구역 {flow.completed}/{len(flow.zones)} 완료',
-                  f'Areas cleared {flow.completed}/{len(flow.zones)}', centered=True, font=self.small, color=GOLD)
 
     def draw_notifications(self, game):
         life=getattr(game,'life',None)
