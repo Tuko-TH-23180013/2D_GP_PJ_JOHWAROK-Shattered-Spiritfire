@@ -213,8 +213,11 @@ class Game:
             draw_world(start - 12, 165, start + 32, 175, 160, 130, 70, filled=True)
         gate = self.stage.boss_entrance
         if hasattr(self,'room_index'):
-            from stage_portal import draw_portal
-            draw_portal(gate,self.camera,self.portal_open,self.elapsed)
+            if self.stage.category=='normal':
+                self.portal_visual.draw(self.visuals.portal_image,gate,self.camera)
+            else:
+                from stage_portal import draw_portal
+                draw_portal(gate,self.camera,self.portal_open,self.elapsed)
         else:
             draw_world(gate.left, gate.bottom, gate.right, gate.top, 170, 95, 180)
         cx, cy = self.checkpoint.spawn
@@ -381,6 +384,8 @@ class MapGame(Game):
             self.rewards.bank_pending()
         self.rewards.reset_room()
         self.stage = ROOMS[index]
+        from stage_portal import PortalVisual
+        self.portal_visual=PortalVisual()
         self.abilities.effects.clear()
         self.world = self.stage.create_world()
         self.combat.world = self.world
@@ -512,6 +517,11 @@ class MapGame(Game):
                 self.clear_run()
                 break
             first = False
+        if self.stage.category=='normal':
+            # Leave headroom for the physical portal near the exit, without zooming.
+            portal=self.stage.boss_entrance
+            distance=abs(self.player.x+self.player.width/2-(portal.left+portal.right)/2)
+            self.camera.follow_screen_y=440-70*max(0,1-distance/400)
         self.camera.follow(self.player)
         self.hero_animation.update(self.player, dt, previous_x)
         if self.room_clear:
@@ -521,6 +531,7 @@ class MapGame(Game):
                 self.player.attack = None
                 self.player.attack_queued = self.player.switch_queued = False
                 self.projectiles.clear()
+        self.portal_visual.update(dt,self.portal_open)
         gate = self.stage.boss_entrance
         self.at_boss_gate = (self.player.x + self.player.width > gate.left
                             and self.player.x < gate.right

@@ -8,6 +8,18 @@ from world import Rect
 
 
 class PortalTests(unittest.TestCase):
+    def test_visual_reveal_follows_rewards_and_pauses(self):
+        g=MapGame()
+        g.update(.1)
+        self.assertEqual(g.portal_visual.progress,0)
+        g.portal_visual.update(.2,True)
+        before=g.portal_visual.progress
+        g.gear.open=True
+        g.update(1)
+        self.assertEqual(g.portal_visual.progress,before)
+        g.enter_room(1)
+        self.assertEqual(g.portal_visual.progress,0)
+
     def test_tall_stage_keeps_player_below_hud(self):
         g = MapGame()
         g.player.y = 700

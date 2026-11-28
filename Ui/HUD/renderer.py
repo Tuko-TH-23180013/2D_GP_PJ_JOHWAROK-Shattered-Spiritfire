@@ -184,7 +184,8 @@ class HUD:
             self.text(640, 316, 'R 새 판 시작', 'R new run', centered=True, font=self.small)
         elif hasattr(game, 'room_index'):
             gate = game.stage.boss_entrance
-            x, y = game.camera.screen_point((gate.left + gate.right) / 2, gate.top + 24)
+            label_y=gate.bottom-24 if game.stage.category=='normal' else gate.top+24
+            x, y = game.camera.screen_point((gate.left + gate.right) / 2, label_y)
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
                 self.text(x, y, 'F 다음 맵' if game.portal_open else '보상 획득 필요' if game.room_clear else '전투 완료 필요',

@@ -10,6 +10,8 @@ class DemoSprites:
         self.dummy = p2d.load_image(str(ASSET_ROOT / "dummy.png"))
         self.font = p2d.load_font(str(ASSET_ROOT / "font.ttf"), 18)
         self.monster_images = {}
+        from stage_portal import ASSET_ROOT as PORTAL_ROOT
+        self.portal_image = p2d.load_image(str(PORTAL_ROOT/'portal_atlas.png'))
         from basic_combo_visual import ROOT
         self.basic_combo = p2d.load_image(str(ROOT / 'hero_basic_combo.png'))
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
@@ -23,6 +25,7 @@ class DemoSprites:
         self.run_images = {name:p2d.load_image(str(RUN_ROOT / (name+'_run.png')))
                            for name in ('basic','giant')}
         import sdl2
+        sdl2.SDL_SetTextureScaleMode(self.portal_image.texture,sdl2.SDL_ScaleModeNearest)
         for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD

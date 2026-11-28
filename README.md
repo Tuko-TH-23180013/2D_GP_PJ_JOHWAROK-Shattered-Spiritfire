@@ -25,6 +25,8 @@ Python/Pico2D 기반 1인 대학 게임 프로젝트입니다. 일반 몬스터 
 
 ## 데모 HUD
 
+일반 맵의 혼문 포탈은 보상 수령 전 금줄·매듭·부적의 문틀로 존재하며, 모든 보상 수령 후 청염과 남청색 통로가 열립니다. `Sprite_sheet/Portal/village_demo_v1`의 데모 아틀라스를 사용합니다. **볏짚 재질은 현재 장승마을용이며 향후 지역 포탈에서는 제외**합니다. 시연: `tools/demo_portal_art.py`.
+
 능력 시전 데모: 거대화는 회보라 연기와 금빛 파문, 축지는 출발 잔상과 청록·보랏빛 양끝 파문을 표시합니다. 발동 성공 시에만 재생하며 실제 축지 도착점에 맞춥니다. `ability_visual.py`에서 색상·수명·입자 배치를 조정합니다. 시연: `tools/demo_ability_effects.py` / `--blink`.
 
 `UI_DEMO/JOHWAROK_HUD_v0_3`의 분리 PNG를 사용해 콘셉트 이미지의 하단 플레이어/상단 보스 정보 배치를 적용했습니다. 작업 루트는 **`Ui/HUD`**이며 `player`, `weapons`, `dash`, `abilities`, `boss`, `currency`, `common`, `location`으로 나눴습니다. 현재 아트는 동봉된 저해상도 데모이며 고해상도 콘셉트의 픽셀 단위 재현은 아닙니다.
