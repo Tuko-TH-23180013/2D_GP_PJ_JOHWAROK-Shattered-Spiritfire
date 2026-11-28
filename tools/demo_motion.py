@@ -44,8 +44,8 @@ def main():
                     capture(f'johwarok-motion-{weapon}-{index}.png')
                 present()
                 p2d.delay(.016)
-            assert set(range(9)) <= seen, (weapon,seen)
-            print('PASS:',weapon,'idle/run/dash/rise/fall/double-jump, 9 poses')
+            assert {0,1,5,6,7,8,*range(9,18)} <= seen, (weapon,seen)
+            print('PASS:',weapon,'idle/dash/jump + all 9 running frames')
     finally:
         p2d.update_canvas = present
         game.release_assets()

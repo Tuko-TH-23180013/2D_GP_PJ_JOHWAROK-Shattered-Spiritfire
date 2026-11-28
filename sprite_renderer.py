@@ -19,8 +19,11 @@ class DemoSprites:
         from motion_visual import ROOT as MOTION_ROOT
         self.motion_images = {name:p2d.load_image(str(MOTION_ROOT / (name+'_motion.png')))
                               for name in ('basic','giant')}
+        from motion_visual import RUN_ROOT
+        self.run_images = {name:p2d.load_image(str(RUN_ROOT / (name+'_run.png')))
+                           for name in ('basic','giant')}
         import sdl2
-        for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx,*self.motion_images.values()):
+        for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
@@ -180,6 +183,8 @@ class DemoSprites:
         import motion_visual as motion
         moving = motion.enabled(player)
         image = self.motion_images[player.weapon] if moving else self.giant_hero if giant else self.basic_combo if detailed else self.hero
+        if moving and motion.frame(player,animation) >= 9:
+            image = self.run_images[player.weapon]
         sdl2.SDL_SetTextureColorMod(image.texture, *tint)
         image.opacify(0.65 if player.invulnerable else 1.0)
         try:

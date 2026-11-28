@@ -26,6 +26,7 @@ class HeroAnimation:
     def __init__(self):
         self.clock = 0.0
         self.walk_clock = 0.0
+        self.run_distance = 0.0
         self.frame = 0
         from dash_visual import DashTrail
         self.dash_trail = DashTrail()
@@ -47,8 +48,10 @@ class HeroAnimation:
         elif not player.grounded:
             self.frame = 6 if player.vy > 100 else 7 if player.vy > -90 else 8
         elif abs(player.x - previous_x) > 1e-7:
+            self.run_distance += abs(player.x-previous_x)
             self.walk_clock += dt
             self.frame = 2 + int(self.walk_clock * 12) % 4
         else:
             self.walk_clock = 0.0
+            self.run_distance = 0.0
             self.frame = int(self.clock * 3) % 2

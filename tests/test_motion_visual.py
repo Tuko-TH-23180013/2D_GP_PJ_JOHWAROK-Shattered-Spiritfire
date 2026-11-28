@@ -5,6 +5,19 @@ import motion_visual as m
 
 
 class MotionTests(unittest.TestCase):
+    def test_run_tracks_distance_and_stops_at_wall(self):
+        p = Player()
+        p.grounded = True
+        a = HeroAnimation()
+        a.update(p,.01,p.x-20)
+        self.assertEqual(a.run_distance,20)
+        a.update(p,.01,p.x)
+        self.assertEqual(a.run_distance,0)
+        self.assertLess(m.frame(p,a),2)
+        p.dash_remaining = .1
+        a.update(p,.01,p.x-20)
+        self.assertEqual(a.run_distance,0)
+
     def test_state_priority_and_double_jump(self):
         for weapon in ('basic','giant'):
             p = Player(weapon=weapon)
@@ -33,10 +46,10 @@ class MotionTests(unittest.TestCase):
             a = HeroAnimation()
             a.frame = 2
             frames = []
-            for i in range(4):
-                a.walk_clock = (i+.1)/m.RUN_RATE[weapon]
+            for i in range(9):
+                a.run_distance = (i+.1)/9*m.STRIDE_DISTANCE[weapon]
                 frames.append(m.frame(p,a))
-            self.assertEqual(frames,[2,3,4,3])
+            self.assertEqual(frames,list(range(9,18)))
 
     def test_geometry_does_not_change_physics_and_mirrors(self):
         for weapon in ('basic','giant'):
@@ -53,10 +66,10 @@ class MotionTests(unittest.TestCase):
 
     def test_atlas_cells(self):
         for weapon in ('basic','giant'):
-            for i in range(9):
+            for i in (*range(9),*range(9,18)):
                 x,y,w,h = m.source_rect(weapon,i)
                 self.assertGreaterEqual(min(x,y),0)
                 self.assertGreater(min(w,h),0)
-                size = m.ATLAS[weapon+'_motion']['size']
+                size = (m.RUN_ATLAS[weapon+'_run'] if i >= 9 else m.ATLAS[weapon+'_motion'])['size']
                 self.assertLessEqual(x+w,size[0])
                 self.assertLessEqual(y+h,size[1])

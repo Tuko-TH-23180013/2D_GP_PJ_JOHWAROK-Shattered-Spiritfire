@@ -5,7 +5,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent / 'Sprite_sheet' / 'Hero_motion_demo_v1'
 ATLAS = json.loads((ROOT / 'atlas.json').read_text(encoding='utf-8'))
 BODY_HEIGHT = {'basic':330, 'giant':280}
-RUN_RATE = {'basic':12, 'giant':9}  # 재생 속도만 다르며 실제 이동 속도는 유지.
+RUN_ROOT = ROOT.parent / 'Hero_run_demo_v2'
+RUN_ATLAS = json.loads((RUN_ROOT / 'atlas.json').read_text(encoding='utf-8'))
+STRIDE_DISTANCE = {'basic':160, 'giant':180}  # 한 주기의 실제 이동 거리 시험값.
+RUN_PIVOT_X = (220,230,245,240,240,245,225,230,240)
 
 
 def enabled(player):
@@ -20,12 +23,13 @@ def frame(player, animation):
             return 8 if player.jumps_used >= 2 else 6
         return 7
     if animation.frame in (2,3,4,5):
-        return (2,3,4,3)[int(animation.walk_clock*RUN_RATE[player.weapon])%4]
+        return 9 + int(animation.run_distance / STRIDE_DISTANCE[player.weapon]*9)%9
     return int(animation.clock*2)%2
 
 
 def source_rect(weapon,index):
-    sheet = ATLAS[weapon+'_motion']
+    sheet = RUN_ATLAS[weapon+'_run'] if index >= 9 else ATLAS[weapon+'_motion']
+    index = index-9 if index >= 9 else index
     x,y,w,h = sheet['frames'][index]['cell']
     return x,sheet['size'][1]-y-h,w,h
 
@@ -35,12 +39,18 @@ def facing(player):
 
 
 def geometry(player,animation):
-    f = ATLAS[player.weapon+'_motion']['frames'][frame(player,animation)]
+    index = frame(player,animation)
+    running = index >= 9
+    f = (RUN_ATLAS[player.weapon+'_run']['frames'][index-9] if running else
+         ATLAS[player.weapon+'_motion']['frames'][index])
     x,y,w,h = f['cell']
     px,py = f['foot']
     px,py = px-x,py-y
+    if running:
+        # 디딘 발이 교대할 때 발끝 기준점이 좌우로 튀지 않게 몸통 기준으로 고정.
+        px = RUN_PIVOT_X[index-9]
     if facing(player) < 0:
         px = w-px
-    scale = 82/BODY_HEIGHT[player.weapon]*player.body_scale
+    scale = 82/(330 if running else BODY_HEIGHT[player.weapon])*player.body_scale
     return (player.x+player.width/2+(w/2-px)*scale,
             player.y+(py-h/2)*scale,w*scale,h*scale)
