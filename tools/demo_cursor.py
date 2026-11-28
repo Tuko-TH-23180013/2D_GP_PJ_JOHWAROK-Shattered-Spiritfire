@@ -23,6 +23,7 @@ def main():
         g.inputs.pressed={sdl2.SDLK_TAB};g.update(.01)
         check('equipment',True)
         g.inputs.pressed={sdl2.SDLK_TAB};g.update(.01)
+        g.inputs.pressed=set();g.update(.2)
         check('closed equipment',False)
         g.inputs.pressed=set()
         g.gear.chest_open=RewardChest('ability',('enlarge','blink'),100)

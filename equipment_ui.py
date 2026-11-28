@@ -1,95 +1,218 @@
-"""데모 장비창. 표시와 클릭 판정은 동일한 버튼 좌표를 공유한다."""
-from equipment import ITEMS
+"""Three-column bronze equipment board using existing demo sprites."""
+from math import sin
+from equipment import ITEMS, BONUSES, Equipment
+from reward_chest_ui import inside
 import growth_settings as cfg
+
+GOLD=(188,151,104)
+CYAN=(97,224,235)
+PALE=(238,225,204)
+MUTED=(114,118,139)
 
 
 def buttons(game):
-    gear = game.gear
-    result = [('close', (1000, 590, 1090, 630), '닫기', 'Close')]
-    for i, item in enumerate(gear.equipment.slots):
-        label = ITEMS[item].name if item else '빈 칸'
-        result.append((f'slot:{i}', (190, 465-i*65, 660, 520-i*65),
-                       label, item or 'Empty'))
-    for i, form in enumerate(gear.unlocked_forms):
-        result.append((f'form:{form}', (710+i*180, 370, 875+i*180, 420),
-                       '기본 폼' if form == 'basic' else '거대 방망이 폼', form))
-    if hasattr(game, 'abilities'):
-        for i, (name, label) in enumerate((('enlarge', '거대화'), ('blink', '축지'))):
-            if name in game.abilities.owned:
-                result.append((f'ability:{name}', (710+i*180, 180, 875+i*180, 230), label, name))
+    result=[('close',(1100,618,1175,652),'닫기','Close')]
+    for i in range(len(game.gear.equipment.slots)):
+        x,y=425+i%2*145,435-i//2*145
+        result.append((f'slot:{i}',(x,y,x+125,y+125),'',''))
+    for i,form in enumerate(game.gear.unlocked_forms):
+        x=110+i*132
+        result.append((f'form:{form}',(x,280,x+120,365),
+                       '기본 방망이' if form=='basic' else '거대 방망이',form))
+    for i,name in enumerate(('enlarge','blink')):
+        if name in game.abilities.owned:
+            x=110+i*132
+            result.append((f'ability:{name}',(x,130,x+120,215),
+                           '거대화' if name=='enlarge' else '축지',name))
+    result.append(('apply',(835,112,1125,152),
+                   '선택 슬롯에 교체' if game.gear.pending else '선택 장비 해제',
+                   'Replace selected' if game.gear.pending else 'Unequip selected'))
     return result
 
 
+def pointer(game,point):
+    return point[0],point[1]-game.gear.menu.offset
+
+
 def handle_clicks(game):
-    # 닫기 클릭 뒤 나머지 입력이 월드/다른 버튼으로 새지 않는다.
-    for x, y in game.inputs.clicks:
-        for action, (left, bottom, right, top), _, _ in buttons(game):
-            if left <= x <= right and bottom <= y <= top:
-                if action == 'close':
-                    game.gear.toggle()
-                    return
-                if action.startswith('slot:'):
-                    game.gear.replace(int(action.split(':')[1]), game.player)
-                elif action.startswith('form:'):
-                    game.gear.select_form(game, action.split(':')[1])
-                elif action.startswith('ability:'):
-                    name = action.split(':')[1]
-                    if game.gear.can_change_form(game):
-                        game.abilities.equip(name)
-                break
-
-
-def draw(hud, game):
-    from pico2d import pico2d as p2d
-    gear, player = game.gear, game.player
-    for drop in gear.drops:
-        if drop.consumed:
-            continue
-        p2d.draw_rectangle(*game.camera.screen_rect(drop.x, drop.y, drop.x+24, drop.y+24),
-                           235, 190, 105, filled=True)
-    target = gear.nearest(player)
-    if target and not gear.open:
-        x, y = game.camera.screen_point(target.x+12, target.y+65)
-        x = max(200, min(1080, x))
-        hud.text(x, y, ITEMS[target.item_id].name, target.item_id, centered=True, font=hud.small)
-        duplicate = target.item_id in gear.equipment.slots
-        hud.text(x, y-20, 'F 획득 · 길게 1초: 골드 전환' if duplicate else 'F 획득 / 교체',
-                 'F take / hold 1s convert' if duplicate else 'F take / replace',
-                 centered=True, font=hud.small)
-        if gear.hold_target is target:
-            p2d.draw_rectangle(x-50, y-35, x-50+100*min(1, gear.hold_time/cfg.HOLD_SECONDS),
-                               y-30, 240, 200, 100, filled=True)
+    gear=game.gear
     if not gear.open:
         return
-    p2d.draw_rectangle(160, 165, 1120, 650, 18, 22, 36, filled=True)
-    p2d.draw_rectangle(160, 165, 1120, 650, 180, 150, 100)
-    hud.text(190, 610, '장비 · 게임 일시정지', 'Equipment / PAUSED', font=hud.title)
-    hud.text(190, 555, '슬롯 클릭: 대기 아이템 교체 / 없으면 장비 해제',
-             'Click slot: replace pending item / unequip', font=hud.small)
-    for action, rect, ko, en in buttons(game):
-        left, bottom, right, top = rect
-        locked = action.startswith('form:') and not gear.can_change_form(game)
-        p2d.draw_rectangle(*rect, *(70, 75, 85) if locked else (170, 150, 110))
-        hud.text(left+10, (bottom+top)/2+5, ko, en, font=hud.small)
+    for point in game.inputs.clicks:
+        for action,rect,_,_ in buttons(game):
+            if not inside(pointer(game,point),rect):
+                continue
+            if action=='close':
+                gear.toggle()
+                return
+            if action.startswith('slot:'):
+                gear.menu.selected=int(action.split(':')[1])
+            elif action=='apply':
+                if gear.menu.flash > 0:
+                    return
+                gear.replace(gear.menu.selected,game.player)
+                from equipment_presentation import CHANGE_SECONDS
+                gear.menu.flash=CHANGE_SECONDS
+                return
+            elif action.startswith('form:'):
+                gear.select_form(game,action.split(':')[1])
+            elif action.startswith('ability:') and gear.can_change_form(game):
+                game.abilities.equip(action.split(':')[1])
+            break
+
+
+def comparison(game):
+    gear=game.gear
+    clone=Equipment()
+    clone.slots=list(gear.equipment.slots)
+    clone.equip(gear.menu.selected,gear.pending.item_id if gear.pending else None)
+    before,after=gear.equipment.calculate(),clone.calculate()
+    return {key:getattr(after,key)-getattr(before,key) for key in before.__dataclass_fields__},clone.counts()
+
+
+def frame(rect,color=GOLD,fill=(19,23,39)):
+    from pico2d import pico2d as p2d
+    l,b,r,t=rect
+    p2d.draw_rectangle(l,b,r,t,*fill,filled=True)
+    p2d.draw_rectangle(l,b,r,t,*color)
+    p2d.draw_rectangle(l+3,b+3,r-3,t-3,*color,a=110)
+    for x,y in ((l,b),(r-9,b),(l,t-9),(r-9,t-9)):
+        p2d.draw_rectangle(x,y,x+9,y+9,*color)
+        p2d.draw_rectangle(x+3,y+3,x+6,y+6,*color,filled=True)
+
+
+def draw_portrait(game):
+    from motion_visual import ATLAS,BODY_HEIGHT,source_rect
+    form=game.player.weapon
+    index=int(game.gear.menu.clock*2)%2
+    data=ATLAS[form+'_motion']['frames'][index]
+    x,y,w,h=data['cell']
+    px,py=data['foot']
+    # Fit both idle frames including the giant club below the section title.
+    tallest=max(f['foot'][1]-f['content'][1] for f in ATLAS[form+'_motion']['frames'][:2])
+    scale=min(160/BODY_HEIGHT[form],175/tallest)
+    game.visuals.motion_images[form].clip_draw(*source_rect(form,index),
+        235+(w/2-(px-x))*scale,390+((py-y)-h/2)*scale,w*scale,h*scale)
+
+
+def draw_board(hud,game):
+    from pico2d import pico2d as p2d
+    from reward_icons import draw as icon
+    gear,p=game.gear,game.player
+    cue=gear.menu
+    frame((80,75,1200,665))
+    frame((95,615,1185,655),fill=(25,27,42))
+    hud.text(640,635,'장비','Equipment',font=hud.title,centered=True)
+    hud.text(115,635,'Ⅱ 일시정지','II PAUSED',font=hud.small,color=GOLD)
+    for rect in ((100,110,380,595),(405,110,715,595),(740,170,1180,595)):
+        frame(rect,color=(94,82,83),fill=(16,20,34))
+    for x,ko,en in ((240,'현재 폼','Current form'),(560,'장착 아이템','Equipment'),(960,'아이템 정보','Item details')):
+        hud.text(x,578,ko,en,centered=True,color=GOLD)
+    p2d.draw_rectangle(153,380,323,386,*GOLD,filled=True)
+    draw_portrait(game)
+    for i in range(7):
+        x,y=170+i*22,385+int(5*sin(cue.clock*2+i))
+        p2d.draw_rectangle(x,y,x+3,y+7,*CYAN,filled=True)
+    can_change=gear.can_change_form(game)
+    hud.text(240,260,'폼·능력 변경 가능' if can_change else '전투 중 폼·능력 변경 잠김',
+             'Form / ability ready' if can_change else 'Locked in combat',
+             centered=True,font=hud.small,color=CYAN if can_change else MUTED)
+    hud.text(240,236,'특수 능력','Special ability',centered=True,color=GOLD)
+    if not game.abilities.owned:
+        hud.asset('skill_locked',240,173,52,52)
+        hud.text(240,129,'혼법함에서 획득','Find ability chest',centered=True,font=hud.small)
+    preview=cue.selected
+    for action,rect,ko,en in buttons(game):
+        l,b,r,t=rect
+        hover=gear.open and inside(pointer(game,game.inputs.mouse),rect)
+        selected=action in (f'slot:{cue.selected}',f'form:{p.weapon}',f'ability:{game.abilities.equipped}')
+        locked=action.startswith(('form:','ability:')) and not can_change
+        color=CYAN if hover else GOLD if selected else MUTED
+        frame(rect,color,(29,32,47) if selected else (20,23,37))
         if action.startswith('slot:'):
-            item = gear.equipment.slots[int(action.split(':')[1])]
-            if item:
-                data = ITEMS[item]
-                st = data.stats
-                hud.text(left+10, bottom+10,
-                         f'{data.inscription} · 공격 {st.attack:.0%} HP +{st.hp} 방어 {st.reduction:.0%} 파쇄 {st.stagger:.0%}',
-                         f'ATK {st.attack:.0%} HP +{st.hp} DR {st.reduction:.0%} STG {st.stagger:.0%}', font=hud.small)
-    hud.text(710, 520, f'HP {player.hp}/{player.max_hp}', font=hud.small)
-    hud.text(710, 493, f'공격 ×{player.damage_multiplier:.2f} / 스태거 ×{player.stagger_multiplier:.2f}',
-             f'ATK x{player.damage_multiplier:.2f} / STG x{player.stagger_multiplier:.2f}', font=hud.small)
-    hud.text(710, 466, f'받는 피해 감소 {player.damage_reduction:.0%}',
-             f'Damage reduction {player.damage_reduction:.0%}', font=hud.small)
-    hud.text(710, 345, '폼 변경 가능' if gear.can_change_form(game) else '폼 잠김: 현재/예정 전투 또는 행동 중',
-             'Form selection ready' if gear.can_change_form(game) else 'Locked: combat / pending wave / action', font=hud.small)
-    counts = gear.equipment.counts()
-    hud.text(190, 225, '각인: ' + ' / '.join(f'{k} {counts[k]}/{cfg.INSCRIPTION_THRESHOLD}' for k in ('맹공','수호','파쇄')),
-             'Inscriptions: ' + str(list(counts.values())), font=hud.small)
+            i=int(action.split(':')[1])
+            key=gear.equipment.slots[i]
+            if hover:
+                preview=i
+            if key:
+                icon(game.visuals.reward_items,key,(l+r)/2,(b+t)/2,90)
+            else:
+                hud.text((l+r)/2,(b+t)/2,'빈 칸','Empty',centered=True,color=MUTED)
+            if selected:
+                hud.text(r-13,t-12,'◆','*',centered=True,font=hud.small,color=GOLD)
+        elif action.startswith('form:'):
+            hud.asset('weapon_basic' if action.endswith('basic') else 'weapon_heavy',(l+r)/2,b+50,50,50)
+            hud.text((l+r)/2,b+14,ko,en,centered=True,font=hud.small,color=MUTED if locked else PALE)
+        elif action.startswith('ability:'):
+            hud.asset('skill_slash' if action.endswith('enlarge') else 'skill_spirit',(l+r)/2,b+52,45,45)
+            hud.text((l+r)/2,b+14,ko,en,centered=True,font=hud.small,color=MUTED if locked else PALE)
+        else:
+            hud.text((l+r)/2,(b+t)/2,ko,en,centered=True,font=hud.small)
+    hud.text(560,267,'현재 능력치','Current stats',centered=True,color=GOLD)
+    lines=[(f'체력 {p.hp} / {p.max_hp}',f'HP {p.hp} / {p.max_hp}'),
+           (f'공격 ×{p.damage_multiplier:.2f}',f'ATK x{p.damage_multiplier:.2f}'),
+           (f'받는 피해 감소 {p.damage_reduction:.0%}',f'Damage reduction {p.damage_reduction:.0%}'),
+           (f'파쇄 ×{p.stagger_multiplier:.2f}',f'Stagger x{p.stagger_multiplier:.2f}')]
+    for i,(ko,en) in enumerate(lines):
+        hud.text(430,237-i*29,ko,en)
+    key=gear.equipment.slots[preview]
+    if key:
+        data=ITEMS[key]
+        icon(game.visuals.reward_items,key,802,523,70)
+        hud.text(850,544,data.name,key)
+        hud.text(850,517,'각인 · '+data.inscription,'Inscription: '+{'맹공':'Assault','수호':'Guard','파쇄':'Break'}[data.inscription],font=hud.small,color=CYAN)
+        s=data.stats
+        hud.text(765,472,f'공격 +{s.attack:.0%}   최대 체력 +{s.hp}',f'ATK +{s.attack:.0%} / Max HP +{s.hp}')
+        hud.text(765,446,f'피해 감소 +{s.reduction:.0%}   파쇄 +{s.stagger:.0%}',f'DR +{s.reduction:.0%} / Stagger +{s.stagger:.0%}')
+    else:
+        hud.text(960,523,'아이템을 장착할 빈 자리','An empty equipment slot',centered=True)
+    delta,future=comparison(game)
     if gear.pending:
-        hud.text(710, 300, '교체 대기: '+ITEMS[gear.pending.item_id].name,
-                 'Pending: '+gear.pending.item_id, font=hud.small)
-        hud.text(710, 275, '취소: 닫기 (바닥 아이템 유지)', 'Cancel: close (item stays)', font=hud.small)
+        name=gear.pending.item_id
+        icon(game.visuals.reward_items,name,790,405,36)
+        hud.text(820,414,'교체 후보: '+ITEMS[name].name,'Candidate: '+name,font=hud.small,color=GOLD)
+        hud.text(820,394,f'공격 {delta["attack"]:+.0%}  HP {delta["hp"]:+g}  감소 {delta["reduction"]:+.0%}  파쇄 {delta["stagger"]:+.0%}',
+                 f'ATK {delta["attack"]:+.0%} HP {delta["hp"]:+g} DR {delta["reduction"]:+.0%} STG {delta["stagger"]:+.0%}',font=hud.small)
+    else:
+        hud.text(960,409,'슬롯 선택 후 아래 버튼으로 해제','Select a slot, then Unequip',centered=True,font=hud.small,color=MUTED)
+    hud.text(960,369,'각인','Inscriptions',centered=True,color=GOLD)
+    counts=gear.equipment.counts()
+    for i,(name,en) in enumerate((('맹공','Assault'),('수호','Guard'),('파쇄','Break'))):
+        y=336-i*55
+        active=counts[name]>=cfg.INSCRIPTION_THRESHOLD
+        color=CYAN if active else MUTED
+        frame((758,y-30,1162,y+17),color if cue.flash>0 else (68,67,83))
+        label=f'{name}  {counts[name]}/{cfg.INSCRIPTION_THRESHOLD}'
+        eng=f'{en}  {counts[name]}/{cfg.INSCRIPTION_THRESHOLD}'
+        if gear.pending:
+            label+=f' → {future[name]}'
+            eng+=f' -> {future[name]}'
+        hud.text(774,y,label,eng,color=color)
+        bonus=BONUSES[name]
+        effect=f'공격 +{bonus.attack:.0%}' if name=='맹공' else f'피해 감소 +{bonus.reduction:.0%}' if name=='수호' else f'파쇄 +{bonus.stagger:.0%}'
+        hud.text(774,y-19,('활성 · ' if active else '미활성 · ')+effect,
+                 ('Active / ' if active else 'Inactive / ')+f'ATK {bonus.attack:.0%} DR {bonus.reduction:.0%} STG {bonus.stagger:.0%}',font=hud.small,color=color)
+        for n in range(cfg.INSCRIPTION_THRESHOLD):
+            hud.asset('dash_ready' if counts[name]>n else 'dash_empty',1105+n*26,y-4,21,27)
+    hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 닫으면 교체 취소',
+             'Tab close / Mouse select / Closing cancels pending replacement',centered=True,font=hud.small,color=GOLD)
+    if cue.progress<1:
+        x=100+1080*cue.progress
+        p2d.draw_rectangle(100,661,x,664,*CYAN,filled=True)
+        p2d.draw_rectangle(x-3,655,x+3,669,*CYAN,filled=True)
+
+
+def draw(hud,game):
+    from pico2d import pico2d as p2d
+    import sdl2
+    from Ui.HUD.Equipment.field_prompt import draw as draw_field
+    draw_field(hud,game)
+    cue=game.gear.menu
+    if not game.gear.open and cue.progress<=0:
+        return
+    if not hasattr(hud,'equipment_canvas'):
+        from Ui.HUD.Equipment.canvas import EquipmentCanvas
+        hud.equipment_canvas=EquipmentCanvas()
+    sdl2.SDL_SetRenderDrawBlendMode(p2d.renderer,sdl2.SDL_BLENDMODE_BLEND)
+    p2d.draw_rectangle(0,0,1279,719,4,6,14,a=round(175*cue.progress),filled=True)
+    hud.equipment_canvas.draw(lambda:draw_board(hud,game),cue.progress,cue.offset)

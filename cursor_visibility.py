@@ -7,7 +7,7 @@ def menu_needs_cursor(game):
         return False
     if gear.presentation.taking:
         return False
-    return bool(gear.open or gear.chest_open is not None)
+    return bool(gear.open or gear.menu.progress > 0 or gear.chest_open is not None)
 
 def sync_cursor(game,window):
     # Keep the desktop pointer usable after leaving the game window.

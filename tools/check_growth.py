@@ -31,21 +31,25 @@ def main():
         chest = RewardChest('ability', ('enlarge','blink'), game.player.x)
         game.gear.chests.append(chest)
         game.gear.open = True
+        game.inputs.collect([])
+        game.update(.3)
         game.draw()
         capture('johwarok-growth-equipment.png')
         present()
         game.gear.open = False
+        game.gear.menu.progress = 0
         game.gear.chest_open = chest
-        click(game, 400, 460)
+        click(game, 600, 460)
         click(game, 640, 200)
         assert game.abilities.equipped == 'enlarge'
         game.gear.open = True
         before = game.elapsed
         game.update(30)
         assert game.elapsed == before
-        click(game, 1040, 610)
+        click(game, 1135, 635)
         assert not game.gear.open
         game.inputs.collect([])
+        game.update(.2)
         game.player.x = 350
         game.inputs.pressed = {sdl2.SDLK_LSHIFT}
         game.update(.016)
@@ -68,17 +72,19 @@ def main():
         game.draw()
         capture('johwarok-growth-replace.png')
         present()
-        click(game, 300, 490)
+        click(game, 480, 490)
+        click(game, 970, 132)
         assert drop.consumed and game.gear.equipment.slots[0] == 'stone'
         assert game.gear.drops[-1].item_id == 'fang'
         game.enter_room(4, hp=70)
         game.gear.open = True
-        click(game, 940, 390)
+        click(game, 300, 320)
         assert game.player.weapon == 'giant'
         game.draw()
         capture('johwarok-growth-safe-form.png')
         present()
         game.gear.open = False
+        game.gear.menu.progress = 0
         game.abilities.owned.add('blink')  # 교체 HUD 검사용 fixture
         game.abilities.equip('blink')
         events = []

@@ -96,6 +96,10 @@ class Game:
 
     def release_assets(self):
         sdl2.SDL_ShowCursor(sdl2.SDL_ENABLE)
+        if self.visuals is not None:
+            canvas = getattr(self.visuals.hud, 'equipment_canvas', None)
+            if canvas is not None:
+                canvas.close()
         self.visuals = None
 
     def start_boss(self):
@@ -480,6 +484,7 @@ class MapGame(Game):
         for actor in self.enemies+([self.boss] if self.boss else []):
             actor.attack = None
         self.gear.open = False
+        self.gear.menu.progress = 0
         self.gear.chest_open = None
         self.inputs = InputState()
         if not cue.can_revive:
@@ -542,10 +547,12 @@ class MapGame(Game):
             return
         if sdl2.SDLK_TAB in self.inputs.pressed and self.player.hp > 0:
             self.gear.toggle()
+            self.gear.menu.tick(dt, self.gear.open)
             return
-        if self.gear.open:
+        if self.gear.menu.tick(dt, self.gear.open):
             from equipment_ui import handle_clicks
-            handle_clicks(self)
+            if self.gear.open:
+                handle_clicks(self)
             return
         if sdl2.SDLK_F2 in self.inputs.pressed:
             self.show_hitboxes = not self.show_hitboxes
