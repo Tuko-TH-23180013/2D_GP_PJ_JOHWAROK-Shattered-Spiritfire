@@ -116,7 +116,7 @@ class HUDTests(unittest.TestCase):
         game = MapGame()
         with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
             hud.draw_location(game)
-            self.assertTrue(any(f'남은 적 {len(game.enemies)} · 포탈 F 이동' in c.args for c in hud.text.call_args_list))
+            self.assertTrue(any(f'남은 적 {len(game.enemies)} · 출구 잠김' in c.args for c in hud.text.call_args_list))
             for enemy in game.enemies:
                 enemy.hp = 0
                 enemy.on_combat_hit()
@@ -125,4 +125,4 @@ class HUDTests(unittest.TestCase):
             hud.text.reset_mock()
             hud.draw_location(game)
             self.assertTrue(game.room_clear)
-            self.assertTrue(any('출구 열림 · F 이동' in c.args for c in hud.text.call_args_list))
+            self.assertTrue(any('포탈 앞 보상을 모두 획득하세요' in c.args for c in hud.text.call_args_list))

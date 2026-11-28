@@ -24,7 +24,7 @@ def main():
                 game.inputs.pressed.clear()
                 game.draw()
             assert game.player.x > 1100
-            assert not game.room_clear and game.portal_open
+            assert not game.room_clear and not game.portal_open
             game.inputs.held.clear()
             game.player.x = game.stage.boss_entrance.left+10
             game.player.y = game.stage.boss_entrance.bottom
@@ -35,8 +35,8 @@ def main():
             p2d.delay(.5)
             game.inputs.pressed = {sdl2.SDLK_f}
             game.update(.01)
-            assert game.room_index == index+1
-            print('PASS: barrier crossing and live-enemy portal', index, flush=True)
+            assert game.room_index == index
+            print('PASS: barrier crossing and locked unrewarded portal', index, flush=True)
     finally:
         game.release_assets()
         p2d.close_canvas()

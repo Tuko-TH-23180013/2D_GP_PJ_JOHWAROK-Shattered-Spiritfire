@@ -18,6 +18,11 @@ def main():
                 e.on_combat_hit()
             for _ in range(120): g.update(1/60)
             assert len(g.gear.chests)==(2 if i==0 else 1)
+            g.player.x,g.player.y = g.stage.boss_entrance.left+50,g.stage.boss_entrance.bottom
+            g.inputs.pressed={sdl2.SDLK_f}
+            g.update(.01)
+            g.inputs.pressed.clear()
+            assert g.room_index==i and not g.portal_open
             for chest in g.gear.chests:
                 assert any(s.left<=chest.x and chest.x+30<=s.right and s.top==chest.y for s in g.world.solids)
                 g.player.x,g.player.y=chest.x,chest.y
@@ -36,6 +41,14 @@ def main():
                 g.update(.01)
                 g.inputs.clicks.clear()
                 assert chest.claimed
+                if chest.delivered_drop and not chest.received:
+                    # Existing item: explicitly equip/replace the delivered reward.
+                    g.gear.open=True
+                    g.gear.pending=chest.delivered_drop
+                    g.gear.replace(0,g.player)
+                    g.gear.open=False
+                assert chest.received
+            assert g.portal_open
             g.player.x=g.stage.boss_entrance.left+50
             g.player.y=g.stage.boss_entrance.bottom
             g.inputs.pressed={sdl2.SDLK_f}

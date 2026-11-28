@@ -363,7 +363,11 @@ class MapGame(Game):
 
     @property
     def portal_open(self):
-        return self.stage.category in ('normal', 'save') or self.room_clear
+        if self.stage.category == 'normal':
+            return (self.room_clear and self.room_index in self.gear.rewarded
+                    and bool(self.gear.chests)
+                    and all(chest.received for chest in self.gear.chests))
+        return self.stage.category == 'save' or self.room_clear
 
     def enter_room(self, index, hp=None, weapon='basic'):
         from map_route import ROOMS

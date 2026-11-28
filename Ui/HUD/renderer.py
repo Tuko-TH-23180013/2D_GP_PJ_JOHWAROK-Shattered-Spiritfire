@@ -141,7 +141,9 @@ class HUD:
             ko, en = (('쉼터 활성 · R 새 판', 'Shrine active / R new run') if game.checkpoint.active
                       else ('장승 앞에서 F 상호작용', 'F at shrine'))
         elif game.room_clear:
-            ko, en = ('전투 완료', 'Battle complete') if game.victory else ('출구 열림 · F 이동', 'Exit open / F to enter')
+            ko, en = (('전투 완료', 'Battle complete') if game.victory else
+                      ('출구 열림 · F 이동', 'Exit open / F to enter') if game.portal_open else
+                      ('포탈 앞 보상을 모두 획득하세요', 'Collect all portal rewards'))
         else:
             alive = sum(e.hp > 0 for e in game.enemies) + int(game.boss is not None and game.boss.hp > 0)
             ko, en = (f'남은 적 {alive} · 포탈 F 이동', f'Enemies {alive} / F at portal') if game.portal_open else (f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked')
@@ -185,8 +187,8 @@ class HUD:
             x, y = game.camera.screen_point((gate.left + gate.right) / 2, gate.top + 24)
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
-                self.text(x, y, 'F 다음 맵' if game.portal_open else '잠김',
-                          'F: next map' if game.portal_open else 'Locked', centered=True, color=GOLD)
+                self.text(x, y, 'F 다음 맵' if game.portal_open else '보상 획득 필요' if game.room_clear else '전투 완료 필요',
+                          'F: next map' if game.portal_open else 'Collect rewards' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
         elif game.checkpoint.can_activate(game.player):
             self.text(640, 565, '체크포인트 활성' if game.checkpoint.active else '↑ 체크포인트 활성화',
                       'Checkpoint active' if game.checkpoint.active else 'UP: activate checkpoint', centered=True)

@@ -23,6 +23,16 @@ class MapRouteTests(unittest.TestCase):
         self.fail('room did not finish')
 
     def exit_room(self, game):
+        for chest in game.gear.chests:
+            game.gear.chest_open = chest
+            chest.selected = 0
+            chest.claim(game)
+            if chest.delivered_drop and not chest.delivered_drop.consumed:
+                game.gear.open = True
+                game.gear.pending = chest.delivered_drop
+                game.gear.replace(0,game.player)
+                game.gear.open = False
+        game.gear.drops = [d for d in game.gear.drops if d.consumed]
         game.player.x = game.stage.boss_entrance.left+10
         game.player.y = game.stage.boss_entrance.bottom
         game.inputs.pressed = {sdl2.SDLK_f}
@@ -32,8 +42,9 @@ class MapRouteTests(unittest.TestCase):
         self.assertEqual([r.category for r in ROOMS], ['normal', 'normal', 'mid', 'save', 'normal', 'normal', 'main'])
         self.assertEqual({kind for r in ROOMS for kind, x, y in r.spawns}, set(SPECS))
 
-    def test_exit_with_live_enemies_preserves_hp_weapon(self):
+    def test_exit_after_rewards_preserves_hp_weapon(self):
         game = MapGame()
+        self.defeat_room(game)
         game.player.hp = 65
         game.player.weapon = 'giant'
         self.exit_room(game)

@@ -6,12 +6,52 @@ from reward_chest_ui import handle_clicks, details
 
 
 class ChestTests(unittest.TestCase):
-    def test_portal_reward_is_supported_and_can_be_skipped(self):
+    def test_cancelled_replacement_and_duplicate_conversion_gate_portal(self):
+        game = MapGame()
+        game.enter_room(1)
+        game.enemies.clear()
+        game.encounters.completed = len(game.stage.encounters)
+        game.gear.award(game)
+        chest = game.gear.chests[0]
+        chest.choices = ('mirror',)
+        game.gear.equipment.slots = ['fang']*4
+        game.gear.chest_open = chest
+        chest.selected = 0
+        chest.claim(game)
+        self.assertFalse(chest.received)
+        game.gear.toggle()  # Cancel replacement: reward remains on the floor.
+        self.assertFalse(game.portal_open)
+        game.gear.take(chest.delivered_drop, game.player)
+        game.gear.replace(0, game.player)
+        game.gear.open = False
+        self.assertTrue(game.portal_open)
+        game.gear.equipment.slots = ['mirror']*4
+        game.gear.chests.clear()
+        game.gear.rewarded.clear()
+        game.gear.award(game)
+        chest = game.gear.chests[0]
+        chest.choices = ('mirror',)
+        chest.selected = 0
+        game.gear.chest_open = chest
+        chest.claim(game)
+        self.assertFalse(game.portal_open)
+        game.gear.drops = [chest.delivered_drop]
+        game.inputs.pressed = {sdl2.SDLK_f}
+        game.inputs.held = {sdl2.SDLK_f}
+        before = game.rewards.gold
+        game.gear.update_field(game, 1.0)
+        self.assertTrue(game.portal_open)
+        self.assertGreater(game.rewards.gold, before)
+
+    def test_portal_reward_is_supported_and_required(self):
         for index in (0,1,4,5):
             game = MapGame()
             game.enter_room(index)
-            game.encounters.completed = len(game.stage.encounters)
-            game.enemies.clear()
+            for enemy in game.enemies:
+                enemy.hp = 0
+                enemy.on_combat_hit()
+            for _ in range(120):
+                game.update(1/60)
             game.gear.award(game)
             self.assertEqual(len(game.gear.chests), 2 if index == 0 else 1)
             for chest in game.gear.chests:
@@ -20,6 +60,15 @@ class ChestTests(unittest.TestCase):
                                     and s.top == chest.y for s in game.world.solids))
             game.player.x = game.stage.boss_entrance.left+50
             game.player.y = game.stage.boss_entrance.bottom
+            game.inputs.pressed = {sdl2.SDLK_f}
+            game.update(.01)
+            self.assertEqual(game.room_index, index)
+            for chest in game.gear.chests:
+                self.assertFalse(game.portal_open)
+                game.gear.chest_open = chest
+                chest.selected = 0
+                self.assertTrue(chest.claim(game))
+            self.assertTrue(game.portal_open)
             game.inputs.pressed = {sdl2.SDLK_f}
             game.update(.01)
             self.assertEqual(game.room_index, index+1)

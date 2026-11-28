@@ -10,6 +10,12 @@ class RewardChest:
     y: float = 100
     claimed: bool = False
     selected: int | None = None
+    delivered_drop: object | None = None
+
+    @property
+    def received(self):
+        return self.claimed and (self.kind == 'ability' or
+                                (self.delivered_drop is not None and self.delivered_drop.consumed))
 
     def claim(self, game):
         gear = game.gear
@@ -26,6 +32,7 @@ class RewardChest:
             gear.special_claimed = True
         else:
             drop = gear.add_drop(chosen, game.player, 'chest')
+            self.delivered_drop = drop
             # 기존 보유 중복은 바닥에 남겨 F 획득/전환 선택을 유지한다.
             if chosen not in gear.equipment.slots:
                 gear.take(drop, game.player)

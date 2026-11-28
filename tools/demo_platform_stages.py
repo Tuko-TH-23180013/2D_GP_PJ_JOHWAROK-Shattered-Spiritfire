@@ -58,6 +58,17 @@ def main():
                     capture(f'johwarok-platform-{index}-waypoint-{waypoint}.png')
                     present()
             assert game.room_clear
+            # Reward fixture; physical movement remains driven by inputs.
+            for chest in game.gear.chests:
+                game.gear.chest_open=chest
+                chest.selected=0
+                chest.claim(game)
+                if chest.delivered_drop and not chest.received:
+                    game.gear.open=True
+                    game.gear.pending=chest.delivered_drop
+                    game.gear.replace(0,game.player)
+                    game.gear.open=False
+            game.gear.drops=[d for d in game.gear.drops if d.consumed]
             game.inputs.held.clear()
             game.inputs.pressed = {sdl2.SDLK_f}
             game.update(.016)

@@ -19,6 +19,11 @@ class PortalTests(unittest.TestCase):
                            exit_position=(1800,400),platforms=(Rect(1700,380,2000,400,True),))
         with patch('map_route.ROOMS',tuple(rooms)):
             g = MapGame()
+            g.gear.award(g)
+            for chest in g.gear.chests:
+                g.gear.chest_open = chest
+                chest.selected = 0
+                chest.claim(g)
             for x,y in ((1810,100),(2000,400)):
                 g.player.x,g.player.y = x,y
                 g.inputs.pressed = {sdl2.SDLK_f}
