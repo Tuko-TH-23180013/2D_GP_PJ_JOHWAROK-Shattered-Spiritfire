@@ -6,6 +6,8 @@ from math import floor,ceil
 
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet'/'Environment'/'village_demo_v1'
 PROPS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))['props']
+ROUTE_ROOT=ROOT.parent/'route_demo_v2'
+ROUTE_PROPS=json.loads((ROUTE_ROOT/'atlas.json').read_text(encoding='utf-8'))['props']
 
 
 @dataclass(frozen=True)
@@ -18,13 +20,13 @@ class Style:
 
 
 STYLES={
-    'courtyard':Style(0,3,(8,5,6),(205,220,245),(146,167,169)),
+    'courtyard':Style(0,3,(9,10,5),(205,220,245),(146,167,169)),
     'pottery':Style(0,3,(0,1,0,5),(235,214,207),(172,157,138)),
-    'market':Style(1,4,(2,0,3,2),(232,208,224),(175,145,115)),
+    'market':Style(1,4,(11,12,11),(232,208,224),(175,145,115)),
     'sanctuary':Style(6,3,(7,6,5),(240,223,201),(183,172,149)),
-    'granary':Style(1,4,(3,3,2),(211,200,187),(171,141,107)),
-    'forest':Style(2,8,(4,5,4,5),(174,223,208),(140,176,127)),
-    'shrine':Style(6,3,(6,8,6,5),(208,200,239),(162,158,181)),
+    'granary':Style(1,4,(3,13,3,13),(211,200,187),(171,141,107)),
+    'forest':Style(2,8,(14,15,5),(174,223,208),(140,176,127)),
+    'shrine':Style(6,8,(16,17,15),(208,200,239),(162,158,181)),
 }
 
 
@@ -40,7 +42,8 @@ def decorations(room):
     style=STYLES[room.art_theme]
     result=[]
     supports=[(0,room.width,100)]+[(s.left,s.right,s.top) for s in room.platforms]
-    sizes={0:66,1:120,2:155,3:85,4:210,5:36,6:100,8:125}
+    sizes={0:66,1:120,2:155,3:85,4:210,5:36,6:100,8:125,
+           9:95,10:145,11:105,12:180,13:190,14:200,15:150,16:210,17:80}
     for i,(left,right,y) in enumerate(supports):
         if right-left<180:continue
         for j,x in enumerate((left+80,right-80) if right-left>650 else ((left+right)/2,)):
@@ -61,34 +64,41 @@ class EnvironmentVisual:
     def __init__(self):
         from pico2d import pico2d as p2d
         import sdl2
-        self.background=p2d.load_image(str(ROOT/'background.png'))
+        self.backgrounds={}
         self.tiles=p2d.load_image(str(ROOT/'tiles.png'))
         self.props=p2d.load_image(str(ROOT/'props.png'))
-        for image in (self.background,self.tiles,self.props):
+        self.route_props=p2d.load_image(str(ROUTE_ROOT/'props.png'))
+        for image in (self.tiles,self.props,self.route_props):
             sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
 
     def draw_background(self,room,camera):
         import sdl2
-        style=STYLES[room.art_theme]
-        sdl2.SDL_SetTextureColorMod(self.background.texture,*style.tint)
+        from pico2d import pico2d as p2d
+        if room.art_theme not in self.backgrounds:
+            image=p2d.load_image(str(ROUTE_ROOT/(room.art_theme+'.png')))
+            sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
+            self.backgrounds[room.art_theme]=image
+        image=self.backgrounds[room.art_theme]
         width=1600
-        height=width*self.background.h/self.background.w
-        offset=camera.x*.16
-        # Alternating mirror makes the image edges meet without a hard seam.
-        for i in range(floor(offset/width),ceil((offset+1280)/width)):
-            self.background.clip_composite_draw(0,0,self.background.w,self.background.h,0,
-                'h' if i%2 else '',i*width-offset+width/2,390-camera.y*.06,width,height)
+        height=max(900,width*image.h/image.w)
+        progress=max(0,min(1,camera.x/max(1,room.width-camera.visible_width)))
+        # One unique scene, limited pan; no repeated waterwheels or sacred trees.
+        x=width/2-(width-1280)*progress
+        vertical=min(height-720,max(0,camera.y*.08))
+        image.draw(x,height/2-vertical,width,height)
 
     def draw_props(self,room,camera):
         import sdl2
         for index,x,y,height in decorations(room):
-            sx,sy,w,h=PROPS['frames'][index]['content']
+            sheet=ROUTE_PROPS if index>=9 else PROPS
+            image=self.route_props if index>=9 else self.props
+            sx,sy,w,h=sheet['frames'][index-9 if index>=9 else index]['content']
             width=height*w/h
             if not visible((x-width/2,y,x+width/2,y+height),camera):continue
             # Background decorations are quieter than actors and telegraphs.
             tint=(225,213,195) if room.category=='save' else (153,163,173)
-            sdl2.SDL_SetTextureColorMod(self.props.texture,*tint)
-            self.props.clip_draw(sx,PROPS['size'][1]-sy-h,w,h,
+            sdl2.SDL_SetTextureColorMod(image.texture,*tint)
+            image.clip_draw(sx,sheet['size'][1]-sy-h,w,h,
                 *camera.screen_point(x,y+height/2),width*camera.zoom,height*camera.zoom)
 
     def tile(self,index,left,bottom,width,height,camera,top_strip=False):

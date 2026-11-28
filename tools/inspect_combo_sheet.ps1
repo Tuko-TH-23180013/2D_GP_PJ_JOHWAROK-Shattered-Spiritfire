@@ -1,5 +1,6 @@
 param([string]$Directory = '../Sprite_sheet/Hero_basic_combo_demo_v2',
-      [string[]]$Names = @('hero_basic_combo', 'basic_combo_fx'))
+      [string[]]$Names = @('hero_basic_combo', 'basic_combo_fx'),
+      [int[]]$RowEdges = @())
 # PNG를 수정하지 않고 런타임 클리핑/발 피벗용 메타데이터만 추출한다.
 Add-Type -AssemblyName System.Drawing
 $assetRoot = Join-Path $PSScriptRoot $Directory
@@ -11,9 +12,9 @@ foreach ($name in $Names) {
         for ($row = 0; $row -lt 3; $row++) {
             for ($col = 0; $col -lt 3; $col++) {
                 $left = [int][Math]::Floor($col * $bitmap.Width / 3)
-                $top = [int][Math]::Floor($row * $bitmap.Height / 3)
+                $top = if ($RowEdges.Length -eq 4) { $RowEdges[$row] } else { [int][Math]::Floor($row * $bitmap.Height / 3) }
                 $right = [int][Math]::Floor(($col+1) * $bitmap.Width / 3)
-                $bottom = [int][Math]::Floor(($row+1) * $bitmap.Height / 3)
+                $bottom = if ($RowEdges.Length -eq 4) { $RowEdges[$row+1] } else { [int][Math]::Floor(($row+1) * $bitmap.Height / 3) }
                 $minX = $right; $minY = $bottom; $maxX = $left; $maxY = $top
                 for ($y = $top; $y -lt $bottom; $y++) {
                     for ($x = $left; $x -lt $right; $x++) {

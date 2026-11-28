@@ -21,7 +21,7 @@ class EnvironmentVisualTests(unittest.TestCase):
             for index,x,y,height in decorations(r):
                 self.assertTrue(any(s.left<=x<=s.right and s.top==y for s in world.solids))
                 self.assertGreater(height,0)
-                self.assertIn(index,range(9))
+                self.assertIn(index,range(18))
                 if r.category=='normal':
                     self.assertFalse(abs(x-r.exit_position[0])<270 and abs(y-r.exit_position[1])<210)
 
