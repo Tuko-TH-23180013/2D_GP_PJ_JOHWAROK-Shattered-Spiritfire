@@ -68,16 +68,12 @@ def draw(hud, game):
     gear = game.gear
     if not gear.open:
         for chest in gear.chests:
-            x, y = chest.x, chest.y
-            color = (100, 90, 80) if chest.claimed else (115, 180, 245) if chest.kind == 'ability' else (225, 170, 70)
-            for rect, tint in (((x-18,y,x+30,y+25), (55,40,32)),
-                               ((x-18,y+25,x+30,y+(40 if chest.claimed else 34)),color),
-                               ((x+3,y+10,x+10,y+28),color)):
-                p2d.draw_rectangle(*game.camera.screen_rect(*rect), *tint, filled=True)
+            from stage_portal import draw_reward_chest
+            draw_reward_chest(game.visuals.chest_image,chest,game.camera)
         nearby = gear.nearest_chest(game.player)
         if nearby and gear.chest_open is None:
-            x,y = game.camera.screen_point(nearby.x+6,nearby.y+65)
-            hud.text(max(130,min(1150,x)),y, 'F 능력 상자' if nearby.kind == 'ability' else 'F 아이템 상자',
+            x,y = game.camera.screen_point(nearby.x+6,nearby.y+(94 if nearby.kind=='ability' else 70))
+            hud.text(max(130,min(1150,x)),y, 'F 혼법함 · 능력 선택' if nearby.kind == 'ability' else 'F 청동 장비함 · 아이템',
                      'F ability chest' if nearby.kind == 'ability' else 'F item chest', centered=True, font=hud.small)
     chest = gear.chest_open
     if chest is None:
