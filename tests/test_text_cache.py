@@ -6,7 +6,8 @@ class TextCacheTests(unittest.TestCase):
     def test_reuse_font_identity_and_bounded_eviction(self):
         cache=TextCache(2)
         font=Mock()
-        with patch('Ui.HUD.text_cache.TTF_RenderUTF8_Blended',return_value=Mock()) as render, \
+        with patch('Ui.HUD.text_cache.p2d.renderer',Mock(),create=True), \
+             patch('Ui.HUD.text_cache.TTF_RenderUTF8_Blended',return_value=Mock()) as render, \
              patch('Ui.HUD.text_cache.sdl2.SDL_CreateTextureFromSurface',return_value=Mock()), \
              patch('Ui.HUD.text_cache.sdl2.SDL_FreeSurface') as free, \
              patch('Ui.HUD.text_cache.p2d.Image',side_effect=lambda t:Mock()):

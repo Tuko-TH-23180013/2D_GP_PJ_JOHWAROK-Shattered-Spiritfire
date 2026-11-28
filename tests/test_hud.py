@@ -104,8 +104,9 @@ class HUDTests(unittest.TestCase):
         hud = HUD.__new__(HUD)
         hud.font = Mock()
         hud.korean = False
+        hud.text_cache=Mock()
         hud.text(10, 20, '장승마을', 'Jangseung village')
-        self.assertEqual(hud.font.draw.call_args.args[2], 'Jangseung village')
+        self.assertEqual(hud.text_cache.draw.call_args.args[1], 'Jangseung village')
 
     def test_encounter_hud_distinguishes_travel_from_final_clear(self):
         from unittest.mock import Mock, patch
