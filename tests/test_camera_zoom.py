@@ -42,7 +42,7 @@ class CameraZoomTests(unittest.TestCase):
         rooms[6] = replace(rooms[6], camera_zoom=.75)
         with patch('map_route.ROOMS', tuple(rooms)):
             game = MapGame()
-            self.assertEqual(game.camera.zoom, .9)
+            self.assertEqual(game.camera.zoom, 1.5)
             game.enter_room(6)
             self.assertEqual(game.camera.zoom, .75)
             self.assertEqual(game.boss.hp, 500)

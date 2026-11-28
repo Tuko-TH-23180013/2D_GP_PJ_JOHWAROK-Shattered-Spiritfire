@@ -19,7 +19,7 @@ class Room:
     width: int
     spawns: tuple = ()
     platforms: tuple = ()
-    camera_zoom: float = 0.9  # 참고 이미지의 캐릭터 높이 약 9~10% 기준.
+    camera_zoom: float = 1.5  # 디테일 확인용 시험값. 보스 방은 별도 조정.
     encounters: tuple = ()
     sections: tuple = ()
 
@@ -70,7 +70,7 @@ ROOMS = (
                 (Rect(740, 220, 1000, 240, True), Rect(1420, 210, 1600, 230, True),
                  Rect(1640, 320, 1850, 340, True), Rect(2240, 230, 2490, 250, True),
                  Rect(2650, 330, 2880, 350, True))),
-    Room('Hahoe courtyard', 'mid', 1600),
+    Room('Hahoe courtyard', 'mid', 1600, camera_zoom=1.25),
     Room('Spiritfire sanctuary', 'save', 1280),
     combat_room('Abandoned granary', 3500,
                 (('ember', 600, 120), ('rice_chest', 1050, 100)),
@@ -84,5 +84,5 @@ ROOMS = (
                 (Rect(800, 230, 1100, 250, True), Rect(1420, 210, 1600, 230, True),
                  Rect(1660, 330, 1860, 350, True), Rect(2260, 240, 2520, 260, True),
                  Rect(2720, 240, 3010, 260, True))),
-    Room('Corrupted guardian shrine', 'main', 1700),
+    Room('Corrupted guardian shrine', 'main', 1700, camera_zoom=1.25),
 )

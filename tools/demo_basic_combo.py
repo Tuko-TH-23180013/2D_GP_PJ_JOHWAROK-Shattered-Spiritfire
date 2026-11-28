@@ -31,7 +31,15 @@ def main():
                         capture(f'johwarok-combo-{game.camera.zoom}-{facing}-{index+1}.png')
                     present()
                     p2d.delay(.016)
-        print('PASS: real SDL basic combo 1/2/3, both facings; visual fixture')
+        for room in (2,6):
+            game.enter_room(room)
+            game.player.x = 800
+            game.camera.follow(game.player)
+            game.draw()
+            capture(f'johwarok-boss-camera-{room}.png')
+            present()
+            p2d.delay(1)
+        print('PASS: real SDL basic combo 1/2/3, both facings and boss views; visual fixture')
     finally:
         p2d.update_canvas = present
         game.release_assets()
