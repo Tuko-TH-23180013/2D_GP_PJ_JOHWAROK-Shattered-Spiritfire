@@ -10,6 +10,12 @@ class DemoSprites:
         self.dummy = p2d.load_image(str(ASSET_ROOT / "dummy.png"))
         self.font = p2d.load_font(str(ASSET_ROOT / "font.ttf"), 18)
         self.monster_images = {}
+        from basic_combo_visual import ROOT
+        self.basic_combo = p2d.load_image(str(ROOT / 'hero_basic_combo.png'))
+        self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
+        import sdl2
+        for asset in (self.hero,self.basic_combo,self.basic_fx):
+            sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
         if (self.hero.w, self.hero.h) != (800, 800):
@@ -129,17 +135,50 @@ class DemoSprites:
 
     def draw_hero(self, player, animation, camera):
         import sdl2
+        from basic_combo_visual import detailed_attack, frame_index, hero_geometry, source_rect as detail_rect
         facing = (player.attack.facing if player.attack is not None else
                   player.dash_direction if player.dash_remaining > 1e-9 else player.facing)
         tint = (255, 120, 120) if player.hit_flash > 0 else (255, 255, 255)
-        sdl2.SDL_SetTextureColorMod(self.hero.texture, *tint)
-        self.hero.opacify(0.65 if player.invulnerable else 1.0)
+        detailed = detailed_attack(player)
+        image = self.basic_combo if detailed else self.hero
+        sdl2.SDL_SetTextureColorMod(image.texture, *tint)
+        image.opacify(0.65 if player.invulnerable else 1.0)
         try:
-            self.hero.clip_composite_draw(*source_rect(animation.frame), 0,
+            if detailed:
+                x,y,w,h = hero_geometry(player)
+                image.clip_composite_draw(*detail_rect('hero_basic_combo',frame_index(player.attack)),0,
+                                          'h' if facing < 0 else '',*camera.screen_point(x,y),
+                                          w*camera.zoom,h*camera.zoom)
+            else:
+                image.clip_composite_draw(*source_rect(animation.frame), 0,
                                           'h' if facing < 0 else '',
                                           *camera.screen_point(*draw_center(player, 0)),
                                           CELL * HERO_SCALE * camera.zoom * player.body_scale,
                                           CELL * HERO_SCALE * camera.zoom * player.body_scale)
         finally:
-            self.hero.opacify(1.0)
-            sdl2.SDL_SetTextureColorMod(self.hero.texture, 255, 255, 255)
+            image.opacify(1.0)
+            sdl2.SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+
+    def draw_basic_effect(self, player, camera):
+        from basic_combo_visual import effect, source_rect
+        from pico2d import pico2d as p2d
+        cue = effect(player)
+        if cue is None:
+            return
+        b = cue.bounds
+        self.basic_fx.opacify(cue.opacity)
+        try:
+            self.basic_fx.clip_composite_draw(*source_rect('basic_combo_fx',cue.frame,content=True),0,
+                'h' if player.attack.facing < 0 else '',
+                *camera.screen_point((b.left+b.right)/2,(b.bottom+b.top)/2),
+                (b.right-b.left)*camera.zoom,(b.top-b.bottom)*camera.zoom)
+        finally:
+            self.basic_fx.opacify(1)
+        # 실제 명중 기록이 있을 때만 흰 타격 섬광. 범위 바깥으로 넓히지 않는다.
+        if cue.hit and player.attack.phase == 'ACTIVE':
+            for target in player.attack.hit_targets:
+                radius = 5+player.attack.combo_index*2
+                x = max(b.left+radius,min(b.right-radius,target.x+target.width/2))
+                y = max(b.bottom+radius,min(b.top-radius,target.y+target.height/2))
+                for dx,dy in ((radius,1),(1,radius)):
+                    p2d.draw_rectangle(*camera.screen_rect(x-dx,y-dy,x+dx,y+dy),255,250,205,filled=True)

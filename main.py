@@ -280,7 +280,7 @@ class Game:
             draw_world(dummy.x - 10, 192,
                               dummy.x - 10 + 80 * dummy.stagger / dummy.stagger_limit,
                               198, 190, 110, 245, filled=True)
-        if player.attack is not None and player.attack.phase == "ACTIVE":
+        if self.show_hitboxes and player.attack is not None and player.attack.phase == "ACTIVE":
             box = player.attack.bounds
             draw_world(box.left, box.bottom, box.right, box.top, 255, 130, 50)
         for hazard in self.world.hazards:
@@ -312,6 +312,7 @@ class Game:
             for drop in self.rewards.currency_drops:
                 draw_icon(drop.kind, *self.camera.screen_point(drop.x+6,drop.y+6), 16*self.camera.zoom)
         self.visuals.draw_hero(player, self.hero_animation, self.camera)
+        self.visuals.draw_basic_effect(player,self.camera)
         # 데모 포즈와 독립적인 기존 충돌/무적 상태를 확인할 수 있다.
         draw_world(player.x, player.y - 3, player.x + player.width,
                    player.y - 1, *color, filled=True)
@@ -320,7 +321,7 @@ class Game:
                        player.y + player.height, 255, 215, 90)
             hurt = player.hurt_bounds
             draw_world(hurt.left, hurt.bottom, hurt.right, hurt.top, 255, 100, 170)
-        if player.attack is not None:
+        if self.show_hitboxes and player.attack is not None:
             phase_color = {"STARTUP": (245, 220, 70), "ACTIVE": (255, 130, 50),
                            "RECOVERY": (140, 130, 180)}[player.attack.phase]
             draw_world(player.x, player.y + player.height + 14,
