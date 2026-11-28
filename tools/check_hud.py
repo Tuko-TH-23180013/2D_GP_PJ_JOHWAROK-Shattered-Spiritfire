@@ -29,7 +29,7 @@ def main():
         game.restart()
         game.draw()
         assert resource is game.visuals.hud
-        for index in (2, 6):
+        for index in (4, 8):
             game.enter_room(index)
             game.player.x = game.boss.x - 180
             game.camera.follow(game.player)
@@ -45,7 +45,7 @@ def main():
         game.draw()
         capture('johwarok-camera-high-platform.png')
         present()
-        game.enter_room(6)
+        game.enter_room(8)
         game.player.x = game.boss.x - 180
         game.camera.zoom = .75
         game.camera.follow(game.player)

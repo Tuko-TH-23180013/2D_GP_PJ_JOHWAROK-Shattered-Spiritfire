@@ -44,7 +44,7 @@ class ChestTests(unittest.TestCase):
         self.assertGreater(game.rewards.gold, before)
 
     def test_portal_reward_is_supported_and_required(self):
-        for index in (0,1,4,5):
+        for index in (0,1,2,5,6,7):
             game = MapGame()
             game.enter_room(index)
             for enemy in game.enemies:

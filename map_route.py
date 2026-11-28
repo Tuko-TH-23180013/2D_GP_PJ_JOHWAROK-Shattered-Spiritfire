@@ -75,6 +75,7 @@ def load_room(filename):
 
 
 ROOMS = tuple(load_room(name) for name in (
-    '01_village_roofs.json','02_pottery_steps.json','03_hahoe_courtyard.json',
-    '04_sanctuary.json','05_granary_lofts.json','06_forest_canopy.json',
+    '01_village_roofs.json','02_pottery_steps.json','08_market_courtyard.json',
+    '04_sanctuary.json','03_hahoe_courtyard.json',
+    '05_granary_lofts.json','06_forest_canopy.json','09_shrine_approach.json',
     '07_guardian_shrine.json'))

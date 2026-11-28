@@ -120,22 +120,32 @@ class HUD:
         self.text(640, 613, state[0], state[1], font=self.small, centered=True, color=GOLD)
 
     def draw_location(self, game):
+        from map_route import ROOMS
         index = getattr(game, 'room_index', None)
         # 동봉 빈 재화 패널의 장식 테두리를 지역 표시에 재사용한다.
         self.asset('currency_panel', 1145, 674, 236, 76)
-        self.text(1145, 692, '장승마을' + (f' · {index + 1}/7' if index is not None else ''),
-                  'Jangseung village' + (f' · {index + 1}/7' if index is not None else ''),
+        self.text(1145, 692, '장승마을' + (f' · {index + 1}/{len(ROOMS)}' if index is not None else ''),
+                  'Jangseung village' + (f' · {index + 1}/{len(ROOMS)}' if index is not None else ''),
                   centered=True, color=GOLD)
         name = ROOM_NAMES[index] if index is not None else '장승마을'
         self.text(1145, 664, name, game.stage.region_at(game.player.x), centered=True, font=self.small)
         if index is None:
             return
-        labels = ('1', '2', '중', '쉼', '3', '4', '보')
-        english = ('1', '2', 'M', 'S', '3', '4', 'B')
-        for i in range(7):
-            x = 1049 + i * 32
+        count=0
+        labels,english=[],[]
+        for room in ROOMS:
+            if room.category=='normal':
+                count+=1
+                ko=en=str(count)
+            else:
+                ko,en={'mid':('중','M'),'save':('쉼','S'),'main':('보','B')}[room.category]
+            labels.append(ko)
+            english.append(en)
+        spacing=min(32,216/len(ROOMS))
+        for i in range(len(ROOMS)):
+            x = 1145+(i-(len(ROOMS)-1)/2)*spacing
             color = CYAN if i == index else GOLD if i in game.cleared_rooms else (75, 77, 90)
-            p2d.draw_rectangle(x - 12, 602, x + 12, 626, *color)
+            p2d.draw_rectangle(x - spacing/2+2, 602, x + spacing/2-2, 626, *color)
             self.text(x, 614, labels[i], english[i], centered=True, font=self.small, color=color)
         if game.stage.category == 'save':
             ko, en = (('쉼터 활성 · R 새 판', 'Shrine active / R new run') if game.checkpoint.active

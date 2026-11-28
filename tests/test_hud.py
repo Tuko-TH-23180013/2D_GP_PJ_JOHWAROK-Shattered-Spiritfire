@@ -31,7 +31,7 @@ class HUDTests(unittest.TestCase):
         from main import MapGame
         game = MapGame()
         self.assertFalse(boss_visible(game))
-        game.enter_room(2)
+        game.enter_room(4)
         self.assertTrue(boss_visible(game))
         game.boss.hp = 0
         self.assertFalse(boss_visible(game))
@@ -66,7 +66,7 @@ class HUDTests(unittest.TestCase):
         hud.asset, hud.text, hud.meter = Mock(), Mock(), Mock()
         hud.small, hud.title = Mock(), Mock()
         game = MapGame()
-        for index in (2, 6):
+        for index in (4, 8):
             game.enter_room(index)
             game.boss.hp = game.boss.max_hp / 2
             game.boss.stagger = game.boss.stagger_limit / 4

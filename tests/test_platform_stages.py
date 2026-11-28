@@ -20,7 +20,7 @@ class PlatformStagesTests(unittest.TestCase):
         route=((100,100),(250,190),(500,280),(250,370),(500,460),(250,550),(180,640))
         for fps in (20,60,144):
             for scale in (1,1.6):
-                player=walk_route(replace(ROOMS[4],route=route),scale,fps)
+                player=walk_route(replace(ROOMS[5],route=route),scale,fps)
                 self.assertAlmostEqual(player.y,640)
 
     def test_real_physics_routes_at_multiple_rates_and_enlargement(self):

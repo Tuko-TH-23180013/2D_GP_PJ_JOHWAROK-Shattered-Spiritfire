@@ -39,7 +39,7 @@ class MapRouteTests(unittest.TestCase):
         game.update(.02)
 
     def test_route_contains_all_monsters_and_requested_order(self):
-        self.assertEqual([r.category for r in ROOMS], ['normal', 'normal', 'mid', 'save', 'normal', 'normal', 'main'])
+        self.assertEqual([r.category for r in ROOMS], ['normal', 'normal', 'normal', 'save', 'mid', 'normal', 'normal', 'normal', 'main'])
         self.assertEqual({kind for r in ROOMS for kind, x, y in r.spawns}, set(SPECS))
 
     def test_exit_after_rewards_preserves_hp_weapon(self):
@@ -57,23 +57,23 @@ class MapRouteTests(unittest.TestCase):
 
     def test_full_route_mid_does_not_win_main_does(self):
         game = MapGame()
-        for index in range(7):
+        for index in range(9):
             self.assertEqual(game.room_index, index)
             self.defeat_room(game)
             self.assertTrue(game.room_clear)
-            self.assertEqual(game.victory, index == 6)
-            if index != 6:
+            self.assertEqual(game.victory, index == 8)
+            if index != 8:
                 self.exit_room(game)
-        self.assertEqual(game.cleared_rooms, set(range(7)))
+        self.assertEqual(game.cleared_rooms, set(range(9)))
 
     def test_boss_exit_requires_defeat(self):
         game = MapGame()
-        game.enter_room(2)
+        game.enter_room(4)
         self.exit_room(game)
-        self.assertEqual(game.room_index, 2)
+        self.assertEqual(game.room_index, 4)
         self.defeat_room(game)
         self.exit_room(game)
-        self.assertEqual(game.room_index, 3)
+        self.assertEqual(game.room_index, 5)
 
     def test_restart_cleans_run_even_after_old_checkpoint(self):
         game = MapGame()
@@ -83,7 +83,7 @@ class MapRouteTests(unittest.TestCase):
         game.update(.02)
         self.assertEqual(game.saved_room, 3)
         self.exit_room(game)
-        game.projectiles.append(Spiritfire(game.enemies[0]))
+        game.projectiles.append(Spiritfire(__import__("monsters").Monster("ember", 800, 120)))
         game.player.hp = 0
         game.inputs.pressed = {sdl2.SDLK_r}
         game.update(.02)
@@ -99,14 +99,14 @@ class MapRouteTests(unittest.TestCase):
 
     def test_unsaved_restart_returns_to_beginning(self):
         game = MapGame()
-        game.enter_room(4)
+        game.enter_room(5)
         game.restart()
         self.assertEqual(game.room_index, 0)
         self.assertEqual(len(game.enemies), len(ROOMS[0].spawns))
         self.assertFalse(game.checkpoint.active)
 
     def test_every_room_keeps_a_safe_recovery_floor(self):
-        for index in range(7):
+        for index in range(9):
             game = MapGame()
             game.enter_room(index)
             game.enemies.clear()
@@ -119,7 +119,7 @@ class MapRouteTests(unittest.TestCase):
             for _ in range(round(game.stage.width / 300 * 60) + 60):
                 game.victory = False
                 game.update(1 / 60)
-            if index == 0:
+            if index in (0, 2):
                 self.assertAlmostEqual(game.player.x+game.player.width,1540)
             else:
                 self.assertGreaterEqual(game.player.x + game.player.width, game.stage.boss_entrance.left)
@@ -136,7 +136,7 @@ class MapRouteTests(unittest.TestCase):
         self.assertEqual(actor.hp, 0)
         self.assertIn(actor, game.enemies)
         self.assertIsNone(actor.attack)
-        game.enter_room(4)
+        game.enter_room(5)
         from monsters import Monster
         ember = Monster('ember',800,120)
         game.enemies = [ember]
@@ -163,7 +163,7 @@ class MapRouteTests(unittest.TestCase):
         results = []
         for fps in (20, 60, 144):
             game = MapGame()
-            game.enter_room(4)
+            game.enter_room(5)
             from monsters import Monster
             game.enemies = [Monster('ember',400,120)]
             game.player.y = 100

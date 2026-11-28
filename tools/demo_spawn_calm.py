@@ -10,7 +10,7 @@ def main():
     p2d.open_canvas(1280,720,sync=True)
     g=MapGame()
     try:
-        for index in (0,1,4,5):
+        for index in (0,1,2,5,6,7):
             g.enter_room(index)
             for _ in range(120):
                 p2d.get_events()
