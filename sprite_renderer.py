@@ -15,6 +15,8 @@ class DemoSprites:
         from basic_combo_visual import ROOT
         self.basic_combo = p2d.load_image(str(ROOT / 'hero_basic_combo.png'))
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
+        from air_attack_visual import ROOT as AIR_ROOT
+        self.air_hero = p2d.load_image(str(AIR_ROOT / 'hero_air.png'))
         from giant_visual import ROOT as GIANT_ROOT
         self.giant_hero = p2d.load_image(str(GIANT_ROOT / 'hero_giant.png'))
         self.giant_fx = p2d.load_image(str(GIANT_ROOT / 'giant_fx.png'))
@@ -26,7 +28,7 @@ class DemoSprites:
                            for name in ('basic','giant')}
         import sdl2
         sdl2.SDL_SetTextureScaleMode(self.portal_image.texture,sdl2.SDL_ScaleModeNearest)
-        for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values()):
+        for asset in (self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
@@ -241,7 +243,9 @@ class DemoSprites:
         giant = player.weapon == 'giant'
         import motion_visual as motion
         moving = motion.enabled(player)
-        image = self.motion_images[player.weapon] if moving else self.giant_hero if giant else self.basic_combo if detailed else self.hero
+        import air_attack_visual as air
+        airborne = air.enabled(player)
+        image = self.motion_images[player.weapon] if moving else self.air_hero if airborne else self.giant_hero if giant else self.basic_combo if detailed else self.hero
         if moving and motion.frame(player,animation) >= 9:
             image = self.run_images[player.weapon]
         sdl2.SDL_SetTextureColorMod(image.texture, *tint)
@@ -251,6 +255,10 @@ class DemoSprites:
                 x,y,w,h = motion.geometry(player,animation)
                 image.clip_composite_draw(*motion.source_rect(player.weapon,motion.frame(player,animation)),0,
                     'h' if motion.facing(player) < 0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
+            elif airborne:
+                x,y,w,h = air.geometry(player)
+                image.clip_composite_draw(*air.source_rect(air.frame(player.attack)),0,
+                    'h' if facing < 0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
             elif giant:
                 from giant_visual import geometry, frame, source_rect as giant_rect, hop
                 from pico2d import pico2d as p2d

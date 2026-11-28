@@ -1,4 +1,4 @@
-"""기본 지상 3타 데모 시트/판정 기반 이펙트. 게임 규칙을 변경하지 않는다."""
+"""기본 지상 3타 시트 및 지상/공중 판정 기반 데모 이펙트."""
 import json
 from pathlib import Path
 from dataclasses import dataclass
@@ -58,7 +58,8 @@ class Effect:
 
 
 def effect(player):
-    if not detailed_attack(player):
+    from air_attack_visual import enabled as airborne_attack
+    if not detailed_attack(player) and not airborne_attack(player):
         return None
     attack = player.attack
     if attack.phase == 'ACTIVE':
