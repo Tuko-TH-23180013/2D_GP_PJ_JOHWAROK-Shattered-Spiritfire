@@ -27,6 +27,8 @@ Python/Pico2D 기반 1인 대학 게임 프로젝트입니다. 일반 몬스터 
 
 ## 데모 HUD
 
+플레이 HUD를 청동/먹빛 프레임과 실제 데모 주인공 초상화로 정리했습니다. 하단 중앙은 **A/S 방망이 스킬(준비 중)**과 **Shift 장착 특수능력** 총3칸입니다. Shift에 현재 능력의 쿨타임을 표시하며 거대화 지속시간은 별도로 보입니다. 능력 보상도 Shift 칸으로 이동합니다. 좌측 미니맵 위치는 유지하고 테두리/플레이어 표시를 보강했습니다. 실제 캡처: `Ui/HUD/play_runtime_demo_v1`.
+
 현재1지역은 **4전투→상점→중간보스→4전투→메인보스** 총11맵입니다. 옹기 작업장을 독립시키고 무너진 제의 회랑을 추가했습니다. 후반은 곡간2800→회랑3000→숲3200→제단3400폭으로 넓어집니다. 작업장8마리, 나머지 일반맵12~14마리는 시험 배치입니다. 새 배경/프롬프트: `Sprite_sheet/Environment/expanded_route_demo_v1`. `tools/demo_platform_stages.py --expanded --giant`로 신규/확장4맵 경로를 시연합니다.
 
 물레방앗간 옹기장은 **옹기 작업실→수로 회랑→물레방아 정비실→보상 포치**의 방 구조 데모입니다. 실제 천장·출입구 충돌과 목재 발판, 고정된 실내 배경을 사용합니다. `.venv\Scripts\python.exe tools/demo_platform_stages.py --pottery --giant`로 거대화 경로/F포탈 시연을 실행합니다. 처치·보상·거대화 지속시간은 시연용 상태 주입입니다. 리소스·프롬프트: `Sprite_sheet/Environment/pottery_rooms_demo_v1`.

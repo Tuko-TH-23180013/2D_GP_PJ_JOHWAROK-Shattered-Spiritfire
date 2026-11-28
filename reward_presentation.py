@@ -37,7 +37,8 @@ class RewardPresentation:
         self.start=start
         self.take_age=0
         if chest.kind=='ability':
-            self.target=(595 if self.key=='enlarge' else 653,49)
+            from Ui.HUD.play import SHIFT_CENTER
+            self.target=SHIFT_CENTER
             self.message=('능력을 몸에 새겼습니다','Ability acquired')
         elif chest.received:
             self.target=game.camera.screen_point(game.player.x+game.player.width/2,game.player.y+45)

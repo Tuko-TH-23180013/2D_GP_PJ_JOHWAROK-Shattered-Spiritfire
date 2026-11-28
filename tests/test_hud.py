@@ -37,7 +37,9 @@ class HUDTests(unittest.TestCase):
         self.assertFalse(boss_visible(game))
 
     def test_player_render_reads_real_state_without_mutation(self):
-        from unittest.mock import Mock
+        from unittest.mock import Mock, patch
+        from types import SimpleNamespace
+        from Ui.HUD.play import player as draw_player
         from Ui.HUD.renderer import HUD
         hud = HUD.__new__(HUD)
         hud.asset = Mock()
@@ -52,11 +54,13 @@ class HUDTests(unittest.TestCase):
         p.dash_charges = 1
         p.recharge_remaining = DASH_RECHARGE / 2
         before = vars(p).copy()
-        hud.draw_player(p)
+        game=SimpleNamespace(player=p,visuals=SimpleNamespace(motion_images={'basic':Mock(h=1254)}))
+        with patch('pico2d.pico2d.draw_rectangle'):
+            draw_player(hud,game)
         self.assertEqual(vars(p), before)
-        hud.asset.assert_any_call('slot_active', 203, 76, 42, 42)
-        hud.asset.assert_any_call('slot_inactive', 141, 76, 42, 42)
-        hud.meter.assert_called_once_with('meter_hp', 120, 40, 268, 9, .37)
+        hud.asset.assert_any_call('weapon_heavy', 173, 77, 29, 29)
+        hud.asset.assert_any_call('weapon_basic', 116, 77, 29, 29)
+        hud.meter.assert_called_once_with('meter_hp', 107, 42, 285, 13, .37)
 
     def test_boss_render_reads_hp_stagger_and_hides_on_death(self):
         from unittest.mock import Mock

@@ -42,61 +42,6 @@ class HUD:
         if filled:
             self.images[name].draw(left + filled / 2, y, filled, height)
 
-    def draw_player(self, player):
-        self.asset('player_panel', 220, 50, 422, 94)
-        self.asset('portrait_dokkaebi', 58, 53, 84, 84)
-        for index, weapon in enumerate(('basic', 'giant')):
-            x = 141 + index * 62
-            self.asset('slot_active' if player.weapon == weapon else 'slot_inactive', x, 76, 42, 42)
-            self.asset('weapon_basic' if weapon == 'basic' else 'weapon_heavy', x, 76, 39, 39)
-        self.text(172, 76, '↔', '<>', color=GOLD, centered=True)
-        self.text(252, 81, '기본 방망이' if player.weapon == 'basic' else '거대 방망이',
-                  'BASIC' if player.weapon == 'basic' else 'GIANT', font=self.small)
-        self.text(252, 64, '전환 예약' if player.switch_queued else 'Space · 무기 전환',
-                  'Switch queued' if player.switch_queued else 'Space: switch',
-                  color=CYAN if player.switch_queued else GOLD, font=self.small)
-        self.meter('meter_hp', 120, 40, 268, 9, ratio(player.hp, player.max_hp))
-        self.asset('health_frame', 254, 40, 282, 22)
-        self.text(254, 40, f'{player.hp} / {player.max_hp}', centered=True, font=self.small)
-        for i, level in enumerate(dash_levels(player)):
-            x = 130 + 34 * i
-            self.asset('dash_empty', x, 16, 24, 28)
-            if level > 0:
-                image = self.images['dash_ready']
-                source_h = max(1, round(image.h * level))
-                dest_h = 28 * source_h / image.h
-                image.clip_draw(0, 0, image.w, source_h, x, 2 + dest_h / 2, 24, dest_h)
-        self.text(191, 16, f'대시 {player.dash_charges}/2', f'Dash {player.dash_charges}/2',
-                  color=CYAN, font=self.small)
-
-    def draw_abilities(self, game=None):
-        self.asset('ability_panel', 624, 50, 150, 90)
-        if game is not None and hasattr(game, 'abilities'):
-            from special_abilities import NAMES
-            abilities = game.abilities
-            for name, x, icon in (('enlarge', 595, 'skill_slash'), ('blink', 653, 'skill_spirit')):
-                selected = name == abilities.equipped
-                self.asset('slot_active' if selected else 'slot_inactive', x, 49, 44, 44)
-                self.asset(icon if name in abilities.owned else 'skill_locked', x, 49, 38, 38)
-                self.text(x, 82, NAMES[name], name, centered=True, font=self.small)
-                remaining = abilities.cooldowns[name]
-                if remaining > 1e-9:
-                    self.text(x, 49, f'{remaining:.1f}', centered=True, font=self.small)
-            if abilities.giant_remaining > 1e-9:
-                ko, en = f'거대화 {abilities.giant_remaining:.1f}s', f'Buff {abilities.giant_remaining:.1f}s'
-            elif abilities.equipped:
-                ready = abilities.available(game.player, game.world, game.inputs.ability_direction)
-                ko, en = ('Shift 사용 가능', 'Shift ready') if ready else ('Shift 대기', 'Shift waiting')
-            else:
-                ko, en = '상자에서 획득', 'Find ability chest'
-            self.text(624, 16, ko, en, centered=True, font=self.small, color=GOLD)
-            return
-        for key, x in (('A', 595), ('S', 653)):
-            self.asset('slot_inactive', x, 49, 44, 44)
-            self.asset('skill_locked', x, 49, 38, 38)
-            self.text(x, 82, key, centered=True, font=self.small)
-        self.text(624, 16, '능력 잠김', 'Abilities locked', centered=True, font=self.small, color=GOLD)
-
     def draw_boss(self, game):
         if not boss_visible(game):
             return
@@ -149,7 +94,9 @@ class HUD:
         left, bottom, width, height = 30, 570, 210, 90
         def point(x,y):
             return left+width*x/game.stage.width,bottom+height*y/game.stage.height
-        p2d.draw_rectangle(left,bottom,left+width,bottom+height,16,22,34,filled=True)
+        from equipment_ui import frame
+        frame((left-7,bottom-7,left+width+7,bottom+height+22))
+        self.text(135,675,'주변 지도','Area map',centered=True,font=self.small,color=GOLD)
         for platform in game.stage.platforms:
             x,y = point(platform.left,platform.top)
             right,_ = point(platform.right,platform.top)
@@ -163,7 +110,8 @@ class HUD:
         color = CYAN if game.portal_open else (150,95,175)
         p2d.draw_rectangle(x-2,y-1,x+2,y+4,*color,filled=True)
         x,y = point(game.player.x+game.player.width/2,game.player.y)
-        p2d.draw_rectangle(x-2,y-2,x+2,y+2,*PALE,filled=True)
+        p2d.draw_rectangle(x-3,y-3,x+3,y+3,8,15,24,filled=True)
+        p2d.draw_rectangle(x-2,y-2,x+2,y+2,*CYAN,filled=True)
         self.text(135, 550, f'전투 구역 {flow.completed}/{len(flow.zones)} 완료',
                   f'Areas cleared {flow.completed}/{len(flow.zones)}', centered=True, font=self.small, color=GOLD)
 
@@ -195,25 +143,11 @@ class HUD:
             self.text(640, 565, '↑ 보스 도전', 'UP: challenge boss', centered=True)
 
     def draw(self, game):
-        p2d.draw_rectangle(0, 0, 1279, 99, 13, 15, 26, filled=True)
-        p2d.draw_rectangle(0, 98, 1279, 99, 87, 73, 66, filled=True)
-        self.draw_player(game.player)
-        self.draw_abilities(game)
+        from .play import draw as draw_play
+        draw_play(self, game)
         self.draw_boss(game)
         self.draw_location(game)
         self.draw_notifications(game)
-        if hasattr(game, 'rewards'):
-            self.asset('currency_panel', 1190, 52, 160, 76)
-            from currency_visuals import draw_icon
-            for kind, y, ko, en, value in (('gold', 69, '골드', 'Gold', game.rewards.gold),
-                                         ('jade', 36, '옥석', 'Jade', game.rewards.jade)):
-                draw_icon(kind, 1129, y, 18)
-                self.text(1145, y, ko, en, font=self.small, color=GOLD if kind == 'gold' else CYAN)
-                self.text(1190, y, str(value), font=self.small)
-        self.text(775, 71, '방향키 이동  C 점프  ↓+C 하강', 'Arrows move / C jump / Down+C drop', font=self.small)
-        self.text(775, 50, 'X 공격  Z 대시  Space 무기 전환', 'X attack / Z dash / Space switch', font=self.small)
-        self.text(775, 29, 'F 상호작용  Tab 장비  R 새 판  Esc 종료',
-                  'F interact / Tab gear / R new run / Esc quit', color=GOLD, font=self.small)
         if hasattr(game, 'gear'):
             from equipment_ui import draw
             if not game.gear.presentation.taking:
