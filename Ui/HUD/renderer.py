@@ -126,22 +126,6 @@ class HUD:
         self.text(1145, 664, name, game.stage.region_at(game.player.x), centered=True, font=self.small)
         if index is None:
             return
-        count=0
-        labels,english=[],[]
-        for room in ROOMS:
-            if room.category=='normal':
-                count+=1
-                ko=en=str(count)
-            else:
-                ko,en={'mid':('중','M'),'save':('쉼','S'),'main':('보','B')}[room.category]
-            labels.append(ko)
-            english.append(en)
-        spacing=min(32,216/len(ROOMS))
-        for i in range(len(ROOMS)):
-            x = 1145+(i-(len(ROOMS)-1)/2)*spacing
-            color = CYAN if i == index else GOLD if i in game.cleared_rooms else (75, 77, 90)
-            p2d.draw_rectangle(x - spacing/2+2, 602, x + spacing/2-2, 626, *color)
-            self.text(x, 614, labels[i], english[i], centered=True, font=self.small, color=color)
         if game.stage.category == 'save':
             ko, en = (('지역 부활 1회 · 포탈 F 이동', 'Revive x1 / F at portal') if game.revive_available
                       else ('부활 소진 · 포탈 F 재도전', 'Revive used / F to retry'))
@@ -152,9 +136,9 @@ class HUD:
         else:
             alive = sum(e.hp > 0 for e in game.enemies) + int(game.boss is not None and game.boss.hp > 0)
             ko, en = (f'남은 적 {alive} · 포탈 F 이동', f'Enemies {alive} / F at portal') if game.portal_open else (f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked')
-        self.text(1145, 581, ko, en, centered=True, font=self.small, color=GOLD)
+        self.text(1145, 614, ko, en, centered=True, font=self.small, color=GOLD)
         if game.stage.category != 'save' and game.saved_room is not None:
-            self.text(1145, 558, f'지역 부활 {int(game.revive_available)}회',
+            self.text(1145, 591, f'지역 부활 {int(game.revive_available)}회',
                       f'Revive: {int(game.revive_available)}', centered=True, font=self.small, color=CYAN)
         self.draw_stage_progress(game)
 
