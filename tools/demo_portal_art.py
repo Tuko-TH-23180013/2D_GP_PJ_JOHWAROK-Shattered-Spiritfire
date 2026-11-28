@@ -16,7 +16,7 @@ def main():
             enemy.on_combat_hit()
         for _ in range(120):g.update(1/60)
         portal=g.stage.boss_entrance
-        g.player.x,g.player.y=portal.left-110,portal.bottom
+        g.player.x,g.player.y=portal.left-270,portal.bottom
         g.update(1/60)
         g.camera.follow(g.player)
         g.draw()
@@ -32,7 +32,7 @@ def main():
             g.update(.01)
             g.inputs.clicks.clear()
             assert chest.received
-        g.player.x,g.player.y=portal.left-110,portal.bottom
+        g.player.x,g.player.y=portal.left-270,portal.bottom
         for tick in range(90):
             p2d.get_events()
             g.update(1/60)

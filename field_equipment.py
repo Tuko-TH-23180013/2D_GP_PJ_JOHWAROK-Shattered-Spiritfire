@@ -144,12 +144,14 @@ class FieldEquipment:
             return
         self.rewarded.add(game.room_index)
         from reward_chest import RewardChest
+        from stage_portal import reward_positions
         portal = game.stage.boss_entrance
+        positions=reward_positions(portal,game.room_index==0 and not self.special_claimed)
         self.chests.append(RewardChest('item', (self.rng.choice(tuple(ITEMS)),),
-                                       portal.left-180, portal.bottom))
+                                       *positions[0]))
         if game.room_index == 0 and not self.special_claimed:
             self.chests.append(RewardChest('ability', ('enlarge', 'blink'),
-                                           portal.left-90, portal.bottom))
+                                           *positions[1]))
 
     def can_change_form(self, game):
         return (game.player.hp > 0 and game.encounters.finished

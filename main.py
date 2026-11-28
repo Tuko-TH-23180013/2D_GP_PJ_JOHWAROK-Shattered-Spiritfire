@@ -221,6 +221,9 @@ class Game:
         gate = self.stage.boss_entrance
         if hasattr(self,'room_index'):
             if self.stage.category=='normal':
+                from stage_portal import draw_altar
+                draw_altar(self.visuals.altar_image,gate,self.camera,
+                           ability=self.room_index==0,opened=self.portal_open)
                 self.portal_visual.draw(self.visuals.portal_image,gate,self.camera)
             else:
                 from stage_portal import draw_portal

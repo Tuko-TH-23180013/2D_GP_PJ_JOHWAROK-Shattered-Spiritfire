@@ -1,9 +1,41 @@
 """잠금/개방을 구분하는 임시 픽셀 포탈. 상호작용은 MapGame이 담당."""
 from math import sin,cos,pi
 from pathlib import Path
+import json
 
-ASSET_ROOT=Path(__file__).resolve().parent/'Sprite_sheet'/'Portal'/'village_demo_v1'
+ASSET_ROOT=Path(__file__).resolve().parent/'Sprite_sheet'/'Portal'/'stone_altar_demo_v1'
+ATLAS=json.loads((ASSET_ROOT/'atlas.json').read_text(encoding='utf-8'))
 OPEN_DURATION=.85  # Demo reveal time; does not delay the existing F condition.
+
+def reward_positions(bounds,ability=False):
+    return ((bounds.left-180,bounds.bottom),)+(((bounds.left-90,bounds.bottom),) if ability else ())
+
+def draw_asset(image,sheet,index,camera,x,bottom,width=None,height=None):
+    sx,sy,w,h=ATLAS[sheet]['frames'][index]
+    if width is None:width=height*w/h
+    if height is None:height=width*h/w
+    image.clip_draw(sx,ATLAS[sheet]['size'][1]-sy-h,w,h,
+        *camera.screen_point(x,bottom+height/2),width*camera.zoom,height*camera.zoom)
+
+def draw_altar(image,bounds,camera,ability=False,opened=False):
+    from pico2d import pico2d as p2d
+    # Foundation's walking top coincides with the existing floor, not a new step.
+    draw_asset(image,'props',0,camera,bounds.left-50,bounds.bottom-18,width=380,height=22)
+    draw_asset(image,'props',2,camera,bounds.left-215,bounds.bottom,height=85)
+    for x,y in reward_positions(bounds,ability):
+        draw_asset(image,'props',1,camera,x+6,y,width=64,height=14)
+    color=(75,205,215) if opened else (107,88,69)
+    for x in range(int(bounds.left-166),int(bounds.left+42),12):
+        p2d.draw_rectangle(*camera.screen_rect(x,bounds.bottom+1,x+6,bounds.bottom+3),*color,filled=True)
+
+def draw_reward_chest(image,chest,camera):
+    base=2 if chest.kind=='ability' else 0
+    # Identical scale for closed/open states prevents the base shrinking when the lid opens.
+    reference_width=ATLAS['chests']['frames'][base][2]
+    frame=base+int(chest.claimed)
+    w,h=ATLAS['chests']['frames'][frame][2:]
+    scale=(40 if chest.kind=='ability' else 52)/reference_width
+    draw_asset(image,'chests',frame,camera,chest.x+6,chest.y+14,width=w*scale,height=h*scale)
 
 class PortalVisual:
     def __init__(self):
@@ -17,16 +49,9 @@ class PortalVisual:
     def draw(self,image,bounds,camera):
         from pico2d import pico2d as p2d
         cx=(bounds.left+bounds.right)/2
-        # Each source cell has its own foot anchor; keep the physical frame in place.
-        cell=image.w//2
-        scale=180/790
         def frame(index,alpha):
-            anchor=(450 if index==0 else 418)
-            x=cx+(cell/2-anchor)*scale
-            y=bounds.bottom+(840-image.h/2)*scale
             image.opacify(alpha)
-            image.clip_draw(index*cell,0,cell,image.h,*camera.screen_point(x,y),
-                            cell*scale*camera.zoom,image.h*scale*camera.zoom)
+            draw_asset(image,'portal_atlas',index,camera,cx,bounds.bottom,height=180)
         try:
             frame(0,1)
             if self.progress:

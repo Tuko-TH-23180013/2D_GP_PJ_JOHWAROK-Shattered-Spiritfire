@@ -42,9 +42,15 @@ class Room:
         return next((name for start, name in reversed(self.regions) if x >= start), self.name)
 
     def create_world(self):
+        gate=self.boss_entrance
+        # A raised ritual station needs support under offerings and its lantern too.
+        altar=[]
+        if self.category=='normal' and gate.bottom>100:
+            altar=[Rect(max(0,gate.left-240),gate.bottom-20,
+                        min(self.width,gate.right+50),gate.bottom,True)]
         world = World([Rect(0, 0, self.width, 100), Rect(-40, 0, 0, self.height),
                       Rect(self.width, 0, self.width + 40, self.height),
-                      Rect(0, self.height, self.width, self.height+40), *self.platforms, *self.structures])
+                      Rect(0, self.height, self.width, self.height+40), *self.platforms, *self.structures,*altar])
         world.height = self.height
         return world
 
