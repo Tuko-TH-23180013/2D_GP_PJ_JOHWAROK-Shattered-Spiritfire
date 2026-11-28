@@ -2,6 +2,7 @@
 
 01 → 02 → 중간 보스03 → 쉼터04 → 05 → 06 → 메인 보스07 순서.
 파일마다 크기·발판·적·보상 그룹·포탈·경유 지점·색상을 관리한다. 결계는 없다.
+start_position=[x,y]로 높은 입구/중앙 입구를 지정한다. layout_concept는 설계 의도이며 게임 규칙을 바꾸지 않는다.
 encounters는 입장 시 전부 생성되는 적의 배치 그룹이다. reward_x는 이전 구역 보상 좌표로 현재 사용하지 않는다. 보상은 맵 전체 완료 후 exit_position 앞에 생성한다.
 좌표는 월드 왼쪽 아래 기준. platforms=[left,bottom,right,top,one_way].
 spawn=[kind,x,y]이며 지상 적 y는 지지 발판 top과 일치해야 한다.

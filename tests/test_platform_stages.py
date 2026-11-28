@@ -5,6 +5,14 @@ from monsters import SPECS
 
 
 class PlatformStagesTests(unittest.TestCase):
+    def test_granary_recovery_from_floor_to_high_entrance(self):
+        from dataclasses import replace
+        route=((100,100),(250,190),(500,280),(250,370),(500,460),(250,550),(180,640))
+        for fps in (20,60,144):
+            for scale in (1,1.6):
+                player=walk_route(replace(ROOMS[4],route=route),scale,fps)
+                self.assertAlmostEqual(player.y,640)
+
     def test_real_physics_routes_at_multiple_rates_and_enlargement(self):
         for room in ROOMS:
             for fps in (20,60,144):
@@ -19,7 +27,7 @@ class PlatformStagesTests(unittest.TestCase):
         for room in ROOMS:
             if room.category != 'normal': continue
             self.assertGreaterEqual(sum(len(z.spawns) for z in room.encounters),12)
-            self.assertGreaterEqual(room.boss_entrance.bottom,370)
+            self.assertGreaterEqual(room.boss_entrance.bottom,100)
             for zone in room.encounters:
                 for kind,x,y in zone.spawns:
                     self.assertLess(x+SPECS[kind].size[0],room.width)

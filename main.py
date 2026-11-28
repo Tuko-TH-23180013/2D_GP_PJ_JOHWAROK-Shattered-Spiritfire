@@ -383,7 +383,7 @@ class MapGame(Game):
         self.camera = Camera(self.stage.width, zoom=self.stage.camera_zoom,
                              ground_screen_y=140, vertical_follow=True,
                              follow_screen_y=440 if self.stage.height > 720 else 620)
-        self.player = Player(100, 100, weapon=weapon)
+        self.player = Player(*self.stage.start_position, weapon=weapon)
         self.player.equipment = self.gear.equipment
         self.player.abilities = self.abilities
         self.player.refresh_stats()

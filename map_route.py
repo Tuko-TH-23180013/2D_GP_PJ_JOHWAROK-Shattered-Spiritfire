@@ -25,6 +25,7 @@ class Room:
     exit_position: tuple | None = None
     route: tuple = ()  # 실제 점프 검증과 길 안내용 경유 지점(플레이어 왼쪽 발 좌표).
     theme: tuple = (110,170,140)
+    start_position: tuple = (100,100)
 
     @property
     def regions(self):
@@ -69,6 +70,7 @@ def load_room(filename):
                 encounters=zones,exit_position=tuple(data['exit_position']),
                 route=tuple(tuple(p) for p in data.get('route',())),
                 theme=tuple(data.get('theme',(110,170,140))),
+                start_position=tuple(data.get('start_position',(100,100))),
                 sections=((0,data['name']),))
 
 

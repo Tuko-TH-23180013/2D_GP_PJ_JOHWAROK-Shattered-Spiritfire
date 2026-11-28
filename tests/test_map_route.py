@@ -126,6 +126,7 @@ class MapRouteTests(unittest.TestCase):
         game = MapGame()
         actor = game.enemies[0]
         game.player.x = actor.x - game.player.width
+        game.player.y = actor.y
         game.player.facing = 1
         game.player.attack = Attack(game.player, AttackData('fixture', 0, .1, .1, 999, 0, 100, 100))
         game.update(.02)
@@ -143,6 +144,7 @@ class MapRouteTests(unittest.TestCase):
         actor = game.enemies[0]
         actor.facing = -1
         game.player.x = actor.x - 50
+        game.player.y = actor.y
         game.player.hp = 1
         actor.attack = Attack(actor, actor.spec.attack)
         actor.attack.elapsed = actor.spec.attack.startup
@@ -156,6 +158,9 @@ class MapRouteTests(unittest.TestCase):
         for fps in (20, 60, 144):
             game = MapGame()
             game.enter_room(4)
+            from monsters import Monster
+            game.enemies = [Monster('ember',400,120)]
+            game.player.y = 100
             game.player.x = game.enemies[0].x - 150
             for _ in range(round(1.5 * fps)):
                 game.update(1 / fps)

@@ -28,7 +28,9 @@ class GiantRouteTests(unittest.TestCase):
         for room in ROOMS:
             if room.category != 'normal':
                 continue
-            first, second = room.platforms[:2]
+            first, second = next((a,b) for a in room.platforms for b in room.platforms
+                                 if a.top == 190 and b.top == 280
+                                 and -200 <= b.left-a.right <= 250)
             for fps in (20, 60, 144):
                 for giant in (False, True):
                     world = room.create_world()
@@ -37,19 +39,22 @@ class GiantRouteTests(unittest.TestCase):
                         grant(p)
                         p.abilities.use(p, world)
                     jumped_again = landed = False
-                    destination = second.left+30
+                    destination = max(second.left+30, first.right-30)
                     for tick in range(fps*2):
                         second_jump = not jumped_again and tick/fps >= .20
                         jumped_again |= second_jump
                         direction = 1 if p.x < destination else 0
-                        p.update(1/fps, direction, tick == 0 or second_jump, world)
+                        drop = p.grounded and p.y > second.top
+                        p.update(1/fps, direction, tick == 0 or second_jump or drop,
+                                 world, down_held=drop)
                         if p.grounded and abs(p.y-second.top) < 1e-6:
                             landed = True
                             break
                     self.assertTrue(landed, (room.name, fps, giant, p.x, p.y))
                     p.update(1/fps, 0, True, world, down_held=True)
                     for _ in range(fps): p.update(1/fps, 0, False, world)
-                    self.assertAlmostEqual(p.y, 100)
+                    self.assertLess(p.y, second.top)
+                    self.assertTrue(p.grounded)
 
     def test_dash_distance_and_gap_with_reduced_speed(self):
         for fps in (20, 60, 144):

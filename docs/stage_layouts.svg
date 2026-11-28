@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1140" viewBox="0 0 1000 1140">
+<rect width="1000" height="1140" fill="#101827"/>
+<g font-family="sans-serif" fill="#e8dfce">
+<text x="30" y="30" font-size="20">JOHWAROK / platform layout studies</text>
+<text x="30" y="55" font-size="13">Green: entrance / Cyan: portal / Red: enemies / Dotted: example traversal</text>
+<text x="40" y="90" font-size="15">Broken roof bridges and ground courtyards; descend to the village gate.</text>
+<rect x="40.0" y="282.0" width="920.0" height="18.0" fill="#718b9b"/>
+<rect x="125.42857142857143" y="265.8" width="111.71428571428571" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="237.14285714285714" y="249.6" width="124.85714285714286" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="375.14285714285717" y="265.8" width="98.57142857142857" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="546.0" y="265.8" width="98.57142857142857" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="644.5714285714286" y="249.6" width="124.85714285714286" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="779.2857142857143" y="265.8" width="88.71428571428571" height="3.2399999999999998" fill="#718b9b"/>
+<polyline points="72.9,278.4 155.0,262.2 276.6,246.0 408.0,262.2 506.6,278.4 575.6,262.2 687.3,246.0 808.9,262.2 907.4,278.4" fill="none" stroke="#b6a57b" stroke-width="1" stroke-dasharray="4 5"/>
+<rect x="148.42857142857144" y="261.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="197.71428571428572" y="261.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="273.2857142857143" y="241.14" width="5" height="5" fill="#ed6d79"/>
+<rect x="332.42857142857144" y="245.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="404.7142857142857" y="261.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="460.57142857142856" y="273.54" width="5" height="5" fill="#ed6d79"/>
+<rect x="516.4285714285714" y="277.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="569.0" y="261.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="621.5714285714286" y="257.34000000000003" width="5" height="5" fill="#ed6d79"/>
+<rect x="680.7142857142857" y="245.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="792.4285714285714" y="261.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="871.2857142857143" y="273.54" width="5" height="5" fill="#ed6d79"/>
+<circle cx="72.85714285714286" cy="275.0" r="7" fill="#b4df80"/><text x="60.85714285714286" y="261.0" font-size="11">IN</text>
+<circle cx="904.1428571428571" cy="275.0" r="7" fill="#67e4df"/><text x="892.1428571428571" y="261.0" font-size="11">OUT</text>
+<text x="40" y="360" font-size="15">Pottery courtyard loop: cross the rim, descend the far side, return to the centre.</text>
+<rect x="40.0" y="552.0" width="920.0" height="18.0" fill="#718b9b"/>
+<rect x="128.46153846153845" y="535.8" width="99.07692307692308" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="188.6153846153846" y="519.6" width="113.23076923076924" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="139.0769230769231" y="487.2" width="120.30769230769232" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="252.30769230769232" y="471.0" width="120.30769230769232" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="393.84615384615387" y="471.0" width="134.46153846153848" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="549.5384615384615" y="471.0" width="134.46153846153848" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="705.2307692307693" y="487.2" width="127.38461538461539" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="786.6153846153846" y="519.6" width="120.30769230769232" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="669.8461538461539" y="535.8" width="113.23076923076924" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="400.92307692307696" y="519.6" width="162.76923076923077" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="556.6153846153846" y="535.8" width="106.15384615384616" height="3.2399999999999998" fill="#718b9b"/>
+<polyline points="75.4,548.4 156.8,532.2 216.9,516.0 174.5,483.6 287.7,467.4 432.8,467.4 584.9,467.4 740.6,483.6 825.5,516.0 705.2,532.2 595.5,532.2 507.1,516.0" fill="none" stroke="#b6a57b" stroke-width="1" stroke-dasharray="4 5"/>
+<rect x="153.23076923076923" y="531.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="216.92307692307693" y="515.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="167.3846153846154" y="478.74" width="5" height="5" fill="#ed6d79"/>
+<rect x="284.1538461538462" y="466.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="425.69230769230774" y="466.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="574.3076923076924" y="462.54" width="5" height="5" fill="#ed6d79"/>
+<rect x="740.6153846153846" y="482.7" width="5" height="5" fill="#ed6d79"/>
+<rect x="818.4615384615385" y="515.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="701.6923076923077" y="527.34" width="5" height="5" fill="#ed6d79"/>
+<rect x="584.9230769230769" y="531.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="425.69230769230774" y="515.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="507.0769230769231" y="543.54" width="5" height="5" fill="#ed6d79"/>
+<circle cx="75.38461538461539" cy="545.0" r="7" fill="#b4df80"/><text x="63.38461538461539" y="531.0" font-size="11">IN</text>
+<circle cx="503.53846153846155" cy="512.6" r="7" fill="#67e4df"/><text x="491.53846153846155" y="498.6" font-size="11">OUT</text>
+<text x="40" y="630" font-size="15">Collapsed granary: enter in the loft and drop through galleries; left recovery ladder.</text>
+<rect x="40.0" y="822.0" width="920.0" height="18.0" fill="#718b9b"/>
+<rect x="72.85714285714286" y="724.8" width="164.28571428571428" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="243.71428571428572" y="757.2" width="157.71428571428572" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="421.14285714285717" y="789.6" width="157.71428571428572" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="598.5714285714286" y="805.8" width="177.42857142857142" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="99.14285714285714" y="805.8" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="178.0" y="789.6" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="99.14285714285714" y="773.4" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="178.0" y="757.2" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="99.14285714285714" y="741.0" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
+<polyline points="99.1,721.2 181.3,721.2 286.4,753.6 362.0,753.6 460.6,786.0 536.1,786.0 641.3,802.2 733.3,802.2 904.1,818.4" fill="none" stroke="#b6a57b" stroke-width="1" stroke-dasharray="4 5"/>
+<rect x="132.0" y="720.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="194.42857142857142" y="720.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="273.2857142857143" y="748.74" width="5" height="5" fill="#ed6d79"/>
+<rect x="345.57142857142856" y="752.7" width="5" height="5" fill="#ed6d79"/>
+<rect x="440.85714285714283" y="785.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="526.2857142857142" y="781.14" width="5" height="5" fill="#ed6d79"/>
+<rect x="621.5714285714286" y="801.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="713.5714285714286" y="801.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="815.4285714285714" y="813.54" width="5" height="5" fill="#ed6d79"/>
+<rect x="884.4285714285714" y="817.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="115.57142857142857" y="801.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="204.28571428571428" y="781.14" width="5" height="5" fill="#ed6d79"/>
+<rect x="118.85714285714286" y="768.9" width="5" height="5" fill="#ed6d79"/>
+<rect x="122.14285714285714" y="736.5" width="5" height="5" fill="#ed6d79"/>
+<circle cx="99.14285714285714" cy="717.8" r="7" fill="#b4df80"/><text x="87.14285714285714" y="703.8" font-size="11">IN</text>
+<circle cx="900.8571428571429" cy="815.0" r="7" fill="#67e4df"/><text x="888.8571428571429" y="801.0" font-size="11">OUT</text>
+<text x="40" y="900" font-size="15">Twin grove hub: explore low west and high east branches, return to the central shrine.</text>
+<rect x="40.0" y="1092.0" width="920.0" height="18.0" fill="#718b9b"/>
+<rect x="421.14285714285717" y="1059.6" width="144.57142857142858" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="368.57142857142856" y="1075.8" width="98.57142857142857" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="565.7142857142857" y="1075.8" width="98.57142857142857" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="302.85714285714283" y="1043.4" width="108.42857142857143" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="187.85714285714286" y="1027.2" width="111.71428571428571" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="99.14285714285714" y="1043.4" width="105.14285714285714" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="536.1428571428571" y="1043.4" width="75.57142857142857" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="592.0" y="1027.2" width="105.14285714285714" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="710.2857142857143" y="1011.0" width="115.0" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="828.5714285714286" y="1043.4" width="111.71428571428571" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="730.0" y="1075.8" width="101.85714285714286" height="3.2399999999999998" fill="#718b9b"/>
+<rect x="184.57142857142858" y="1075.8" width="108.42857142857143" height="3.2399999999999998" fill="#718b9b"/>
+<polyline points="486.9,1056.0 335.7,1039.8 220.7,1023.6 132.0,1039.8 220.7,1072.2 394.9,1072.2 486.9,1056.0 555.9,1039.8 624.9,1023.6 749.7,1007.4 868.0,1039.8 762.9,1072.2 611.7,1072.2 506.6,1056.0" fill="none" stroke="#b6a57b" stroke-width="1" stroke-dasharray="4 5"/>
+<rect x="322.57142857142856" y="1038.9" width="5" height="5" fill="#ed6d79"/>
+<rect x="210.85714285714286" y="1022.7" width="5" height="5" fill="#ed6d79"/>
+<rect x="115.57142857142857" y="1038.9" width="5" height="5" fill="#ed6d79"/>
+<rect x="201.0" y="1067.34" width="5" height="5" fill="#ed6d79"/>
+<rect x="286.42857142857144" y="1087.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="381.7142857142857" y="1071.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="447.42857142857144" y="1055.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="611.7142857142857" y="1018.74" width="5" height="5" fill="#ed6d79"/>
+<rect x="733.2857142857143" y="1006.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="848.2857142857143" y="1038.9" width="5" height="5" fill="#ed6d79"/>
+<rect x="749.7142857142857" y="1071.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="595.2857142857143" y="1067.34" width="5" height="5" fill="#ed6d79"/>
+<rect x="670.8571428571429" y="1087.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="894.2857142857143" y="1087.5" width="5" height="5" fill="#ed6d79"/>
+<circle cx="486.85714285714283" cy="1052.6" r="7" fill="#b4df80"/><text x="474.85714285714283" y="1038.6" font-size="11">IN</text>
+<circle cx="503.2857142857143" cy="1052.6" r="7" fill="#67e4df"/><text x="491.2857142857143" y="1038.6" font-size="11">OUT</text>
+</g></svg>
