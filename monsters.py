@@ -172,7 +172,11 @@ class Monster(DemoLife, Enemy):
                         self.recover()
                 elif self.kind in ('jige', 'onggi'):
                     speed = 390 if self.kind == 'jige' else 180
-                    if not self.move_ground(world, self.attack.facing * speed * dt):
+                    # Committed attacks can leave a ledge; only solid walls stop them.
+                    old_x = self.x
+                    distance = self.attack.facing * speed * dt
+                    world.move_x(self, distance)
+                    if abs(self.x-old_x-distance) > 1e-6:
                         self.recover()
             self.state = self.attack.phase
             if self.state == 'DONE':

@@ -170,15 +170,27 @@ class MonsterTests(unittest.TestCase):
         self.assertEqual(shot.phase, 'DONE')
         self.assertLessEqual(shot.x + shot.width, 1600)
 
-    def test_charge_stops_at_ledge_and_wall(self):
-        for world in (World([Rect(0, 0, 600, 100)]), self.world):
-            enemy = Monster('jige', 550 if world is not self.world else 1550)
+    def test_charge_stops_at_wall(self):
+        for world in (self.world,):
+            enemy = Monster('jige', 1550)
             enemy.facing = 1
             enemy.attack = Attack(enemy, enemy.spec.attack)
             enemy.attack.elapsed = enemy.spec.attack.startup
             enemy.update(.1, self.player, world)
             self.assertEqual(enemy.attack.phase, 'RECOVERY')
             self.assertLessEqual(enemy.x + enemy.width, 600 if world is not self.world else 1600)
+
+    def test_ground_attack_leaves_platform_and_lands_at_multiple_rates(self):
+        for kind in ('jige','onggi'):
+            for fps in (20,60,144):
+                world=World([Rect(0,0,1600,100),Rect(300,282,600,300,True)])
+                enemy=Monster(kind,595,300)
+                enemy.facing=1
+                enemy.attack=Attack(enemy,enemy.spec.attack)
+                enemy.attack.elapsed=enemy.spec.attack.startup
+                for _ in range(fps): enemy.update(1/fps,self.player,world)
+                self.assertGreater(enemy.x,600)
+                self.assertAlmostEqual(enemy.y,100)
 
     def test_death_freezes_position_until_animation_finishes(self):
         for kind in SPECS:
