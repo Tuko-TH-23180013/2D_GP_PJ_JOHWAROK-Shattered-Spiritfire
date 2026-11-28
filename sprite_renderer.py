@@ -16,8 +16,11 @@ class DemoSprites:
         from giant_visual import ROOT as GIANT_ROOT
         self.giant_hero = p2d.load_image(str(GIANT_ROOT / 'hero_giant.png'))
         self.giant_fx = p2d.load_image(str(GIANT_ROOT / 'giant_fx.png'))
+        from motion_visual import ROOT as MOTION_ROOT
+        self.motion_images = {name:p2d.load_image(str(MOTION_ROOT / (name+'_motion.png')))
+                              for name in ('basic','giant')}
         import sdl2
-        for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx):
+        for asset in (self.hero,self.basic_combo,self.basic_fx,self.giant_hero,self.giant_fx,*self.motion_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
@@ -144,11 +147,17 @@ class DemoSprites:
         tint = (255, 120, 120) if player.hit_flash > 0 else (255, 255, 255)
         detailed = detailed_attack(player)
         giant = player.weapon == 'giant'
-        image = self.giant_hero if giant else self.basic_combo if detailed else self.hero
+        import motion_visual as motion
+        moving = motion.enabled(player)
+        image = self.motion_images[player.weapon] if moving else self.giant_hero if giant else self.basic_combo if detailed else self.hero
         sdl2.SDL_SetTextureColorMod(image.texture, *tint)
         image.opacify(0.65 if player.invulnerable else 1.0)
         try:
-            if giant:
+            if moving:
+                x,y,w,h = motion.geometry(player,animation)
+                image.clip_composite_draw(*motion.source_rect(player.weapon,motion.frame(player,animation)),0,
+                    'h' if motion.facing(player) < 0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
+            elif giant:
                 from giant_visual import geometry, frame, source_rect as giant_rect, hop
                 from pico2d import pico2d as p2d
                 if hop(player) > 0:
