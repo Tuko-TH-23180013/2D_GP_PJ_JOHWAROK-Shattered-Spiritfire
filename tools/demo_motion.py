@@ -36,6 +36,8 @@ def main():
                     game.inputs.pressed.add(sdl2.SDLK_c)
                 game.update(1/60)
                 game.draw()
+                if tick in (121,251,336):
+                    capture(f'johwarok-dash-{weapon}-{tick}.png')
                 index = frame(game.player,game.hero_animation)
                 if index not in seen:
                     seen.add(index)

@@ -139,6 +139,36 @@ class DemoSprites:
                 p2d.draw_rectangle(*camera.screen_rect(x + left, y + bottom, x + right, y + top),
                                    *color, filled=True)
 
+    def draw_dash_effect(self, player, animation, camera):
+        import sdl2
+        from pico2d import pico2d as p2d
+        from dash_visual import COLORS
+        from motion_visual import source_rect as motion_rect
+        trail = animation.dash_trail
+        for i,ghost in enumerate(trail.ghosts):
+            image = self.motion_images[ghost.weapon]
+            color = COLORS[ghost.weapon]
+            alpha = trail.opacity(ghost)
+            image.opacify(alpha)
+            sdl2.SDL_SetTextureColorMod(image.texture,*color)
+            try:
+                x,y,w,h = ghost.rect
+                image.clip_composite_draw(*motion_rect(ghost.weapon,5),0,
+                    'h' if ghost.facing < 0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
+            finally:
+                image.opacify(1)
+                sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
+            if i+1 < len(trail.ghosts):
+                nxt = trail.ghosts[i+1]
+                if nxt.weapon != ghost.weapon or nxt.facing != ghost.facing or abs(nxt.center[1]-ghost.center[1]) > 1:
+                    continue
+                left,right = sorted((ghost.center[0],nxt.center[0]))
+                # 실제 두 기록점 사이에만 궤적을 그린다. 벽 앞에서 더 뻗지 않는다.
+                for offset in (-13,0,13):
+                    y = ghost.center[1]+offset*ghost.scale
+                    shade = tuple(int(v*(.3+alpha)) for v in color)
+                    p2d.draw_rectangle(*camera.screen_rect(left,y,right,y+ghost.scale),*shade,filled=True)
+
     def draw_hero(self, player, animation, camera):
         import sdl2
         from basic_combo_visual import detailed_attack, frame_index, hero_geometry, source_rect as detail_rect

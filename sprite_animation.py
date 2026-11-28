@@ -27,8 +27,11 @@ class HeroAnimation:
         self.clock = 0.0
         self.walk_clock = 0.0
         self.frame = 0
+        from dash_visual import DashTrail
+        self.dash_trail = DashTrail()
 
     def update(self, player, dt, previous_x):
+        self.dash_trail.update(player,self,dt,previous_x)
         if player.hp <= 0:
             return  # 전용 사망 프레임이 없으므로 마지막 포즈 유지.
         self.clock += dt
