@@ -95,6 +95,7 @@ class Game:
         self.show_hitboxes = False
 
     def release_assets(self):
+        sdl2.SDL_ShowCursor(sdl2.SDL_ENABLE)
         self.visuals = None
 
     def start_boss(self):
@@ -191,6 +192,8 @@ class Game:
             self.start_boss()
 
     def draw(self):
+        from cursor_visibility import sync_cursor
+        sync_cursor(self,p2d.window)
         if self.visuals is None:
             self.visuals = DemoSprites()
         def draw_world(left, bottom, right, top, *color, **kwargs):
