@@ -256,7 +256,7 @@ class Game:
             draw_world(enemy.x, enemy.y + enemy.height + 9,
                               enemy.x + enemy.width * enemy.hp / enemy.max_hp,
                               enemy.y + enemy.height + 15, 240, 65, 65, filled=True)
-            if enemy.stagger > 0:
+            if enemy.stagger_limit is not None and enemy.stagger > 0:
                 draw_world(enemy.x, enemy.y + enemy.height + 19,
                                   enemy.x + enemy.width * enemy.stagger / enemy.stagger_limit,
                                   enemy.y + enemy.height + 24, 180, 80, 230, filled=True)

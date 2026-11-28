@@ -100,7 +100,7 @@ class EnemyTests(unittest.TestCase):
         combat.resolve([attack], [p])
         self.assertEqual(p.hp, 70)
 
-    def test_normal_hits_preserve_enemy_attack_until_stagger(self):
+    def test_legacy_normal_has_no_stagger(self):
         e, p, combat = Enemy(), Player(820), CombatSystem()
         e.update(0.01, p, World())
         current = e.attack
@@ -109,10 +109,10 @@ class EnemyTests(unittest.TestCase):
             attack.advance(0.1)
             combat.begin_frame()
             combat.resolve([attack], [e])
-            if index < 3:
-                self.assertIs(e.attack, current)
-        self.assertEqual(e.state, 'STAGGER')
-        self.assertIsNone(e.attack)
+            self.assertIs(e.attack, current)
+        self.assertIsNone(e.stagger_limit)
+        self.assertNotEqual(e.state, 'STAGGER')
+        self.assertEqual(e.stagger_remaining,0)
         combat.update_target(e, 0.61)
         self.assertEqual(e.stagger, 0)
 

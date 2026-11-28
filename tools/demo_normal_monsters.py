@@ -6,6 +6,7 @@ from pico2d import pico2d as p2d
 from main import MapGame
 from monsters import Monster, SPECS
 from attack import Attack
+import sdl2
 from tools.check_monster_maps import capture
 
 
@@ -47,7 +48,28 @@ def main():
                     capture(f'johwarok-normal-detail-{pose}.png')
                 present()
                 p2d.delay(.016)
-        print('PASS: actual SDL 7 normal monsters x 9 poses, telegraph fixture')
+        game.enter_room(3)
+        game.player.x = 500
+        m = Monster('jangseung',550)
+        m.hp = m.max_hp = 1000  # 연속 피격 관찰용 fixture
+        game.enemies = [m]
+        hit_seen = False
+        for tick in range(180):
+            p2d.get_events()
+            game.inputs.collect([])
+            if tick%18 == 0:
+                game.inputs.pressed.add(sdl2.SDLK_x)
+            game.update(1/60)
+            game.draw()
+            if m.hitstun_remaining > 0:
+                hit_seen = True
+                assert m.attack is None and m.stagger == m.stagger_remaining == 0
+            if tick == 100:
+                capture('johwarok-normal-no-stagger.png')
+            present()
+            p2d.delay(.016)
+        assert hit_seen and m.stagger_limit is None
+        print('PASS: SDL 7 x 9 poses; live combo hitstun without stagger')
     finally:
         p2d.update_canvas = present
         game.release_assets()

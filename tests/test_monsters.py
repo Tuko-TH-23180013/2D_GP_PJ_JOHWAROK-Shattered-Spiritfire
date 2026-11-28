@@ -7,6 +7,27 @@ from world import World, Rect
 
 
 class MonsterTests(unittest.TestCase):
+    def test_all_normal_hits_never_accumulate_stagger(self):
+        from weapon_data import WEAPONS
+        from demo_bosses import Hahoe, Guardian
+        for kind in SPECS:
+            enemy = Monster(kind,500)
+            enemy.hp = 10000
+            self.player.x = 460
+            self.player.facing = 1
+            combat = CombatSystem()
+            for _ in range(12):
+                a = Attack(self.player,WEAPONS['giant'].combo[1])
+                a.elapsed = a.data.startup
+                combat.begin_frame()
+                combat.resolve([a],[enemy])
+                self.assertEqual(enemy.hitstun_remaining,NORMAL_HITSTUN)
+                self.assertEqual((enemy.stagger,enemy.stagger_remaining),(0,0))
+                self.assertIsNone(enemy.stagger_limit)
+                self.assertIsNone(enemy.attack)
+        self.assertGreater(Hahoe(500).stagger_limit,0)
+        self.assertGreater(Guardian(500).stagger_limit,0)
+
     def test_each_normal_hit_cancels_and_refreshes_hitstun(self):
         from monster_sprites import pose
         for kind in SPECS:

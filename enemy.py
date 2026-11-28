@@ -19,7 +19,7 @@ class Enemy:
         self.max_hp = self.hp = 120
         self.invulnerable = False
         self.stagger = 0
-        self.stagger_limit = 60
+        self.stagger_limit = None  # 일반 적은 강인도 없음. 보스는 생성자에서 별도 지정.
         self.stagger_remaining = 0.0
         self.hit_flash = 0.0
         self.attack = None
