@@ -313,6 +313,8 @@ class Game:
         self.visuals.draw_hero(player, self.hero_animation, self.camera)
         self.visuals.draw_basic_effect(player,self.camera)
         self.visuals.draw_giant_effect(player,self.camera,self.world)
+        from ability_visual import draw_effects
+        draw_effects(player.abilities.effects,self.camera)
         # 데모 포즈와 독립적인 기존 충돌/무적 상태를 확인할 수 있다.
         draw_world(player.x, player.y - 3, player.x + player.width,
                    player.y - 1, *color, filled=True)
@@ -378,6 +380,7 @@ class MapGame(Game):
             self.rewards.bank_pending()
         self.rewards.reset_room()
         self.stage = ROOMS[index]
+        self.abilities.effects.clear()
         self.world = self.stage.create_world()
         self.combat.world = self.world
         self.camera = Camera(self.stage.width, zoom=self.stage.camera_zoom,

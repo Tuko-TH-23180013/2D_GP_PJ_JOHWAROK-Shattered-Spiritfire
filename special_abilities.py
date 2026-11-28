@@ -11,6 +11,7 @@ class Abilities:
         self.owned = set()
         self.cooldowns = {key: 0.0 for key in NAMES}
         self.giant_remaining = 0.0
+        self.effects = []
 
     def equip(self, name):
         if name not in self.owned:
@@ -65,9 +66,17 @@ class Abilities:
                     player.vy = 0
             self.cooldowns['blink'] = cfg.BLINK_COOLDOWN
         player.refresh_stats()
+        if self.equipped == 'enlarge':
+            from ability_visual import CastEffect
+            pos=(player.x+player.width/2,player.y)
+            self.effects.append(CastEffect('enlarge',pos,pos,player.body_scale,
+                                           player.weapon,player.facing))
         return True
 
     def update(self, dt):
+        for effect in self.effects:
+            effect.age += dt
+        self.effects = [e for e in self.effects if e.age < e.lifetime]
         for name in self.cooldowns:
             self.cooldowns[name] = max(0.0, self.cooldowns[name] - dt)
         self.giant_remaining = max(0.0, self.giant_remaining - dt)
