@@ -142,6 +142,11 @@ class Monster(DemoLife, Enemy):
             self.hitstun_remaining = max(0, self.hitstun_remaining - dt)
             self.state, self.attack = 'HURT', None
             return
+        if getattr(player,'spawn_protected',False):
+            self.state, self.attack = 'IDLE', None
+            self.projectiles.clear()
+            self.triggered = False
+            return
         if self.kind == 'ember' and not self.detects_player(player):
             # 공격 시작뿐 아니라 발사 직전에도 현재 위치의 인식 여부를 확인한다.
             if self.attack is not None:

@@ -384,6 +384,7 @@ class MapGame(Game):
                              ground_screen_y=140, vertical_follow=True,
                              follow_screen_y=440 if self.stage.height > 720 else 620)
         self.player = Player(*self.stage.start_position, weapon=weapon)
+        self.player.spawn_protected = self.stage.category == 'normal'
         self.player.equipment = self.gear.equipment
         self.player.abilities = self.abilities
         self.player.refresh_stats()
@@ -475,6 +476,12 @@ class MapGame(Game):
                                attack_pressed=first and sdl2.SDLK_x in self.inputs.pressed,
                                switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed)
             actors = self.enemies + ([self.boss] if self.boss else [])
+            if getattr(self.player,'spawn_protected',False):
+                from encounter_settings import SPAWN_CALM_RADIUS
+                sx,sy = self.stage.start_position
+                if ((self.player.x-sx)**2+(self.player.y-sy)**2 > SPAWN_CALM_RADIUS**2
+                        or self.player.attack is not None):
+                    self.player.spawn_protected = False
             for actor in actors:
                 self.combat.update_target(actor, step)
                 actor.update(step, self.player, self.world)

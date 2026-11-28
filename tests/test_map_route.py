@@ -137,7 +137,10 @@ class MapRouteTests(unittest.TestCase):
         self.assertIn(actor, game.enemies)
         self.assertIsNone(actor.attack)
         game.enter_room(4)
-        ember = game.enemies[0]
+        from monsters import Monster
+        ember = Monster('ember',800,120)
+        game.enemies = [ember]
+        game.player.y = 100
         game.player.x = ember.x - 150
         self.step(game, 1.2)
         self.assertLess(game.player.hp, 100)

@@ -21,9 +21,9 @@
 <rect x="536.8" y="245.1" width="5" height="5" fill="#ed6d79"/>
 <rect x="274.6" y="257.34000000000003" width="5" height="5" fill="#ed6d79"/>
 <rect x="693.2" y="257.34000000000003" width="5" height="5" fill="#ed6d79"/>
-<rect x="178.0" y="212.7" width="5" height="5" fill="#ed6d79"/>
+<rect x="247.0" y="212.7" width="5" height="5" fill="#ed6d79"/>
 <rect x="753.0" y="208.74" width="5" height="5" fill="#ed6d79"/>
-<rect x="178.0" y="245.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="306.8" y="261.3" width="5" height="5" fill="#ed6d79"/>
 <rect x="826.6" y="245.1" width="5" height="5" fill="#ed6d79"/>
 <circle cx="86.0" cy="242.6" r="7" fill="#b4df80"/><text x="74.0" y="228.6" font-size="11">IN</text>
 <circle cx="886.4000000000001" cy="242.6" r="7" fill="#67e4df"/><text x="874.4000000000001" y="228.6" font-size="11">OUT</text>
@@ -41,7 +41,7 @@
 <rect x="400.92307692307696" y="519.6" width="162.76923076923077" height="3.2399999999999998" fill="#718b9b"/>
 <rect x="556.6153846153846" y="535.8" width="106.15384615384616" height="3.2399999999999998" fill="#718b9b"/>
 <polyline points="75.4,548.4 156.8,532.2 216.9,516.0 174.5,483.6 287.7,467.4 432.8,467.4 584.9,467.4 740.6,483.6 825.5,516.0 705.2,532.2 595.5,532.2 507.1,516.0" fill="none" stroke="#b6a57b" stroke-width="1" stroke-dasharray="4 5"/>
-<rect x="153.23076923076923" y="531.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="209.84615384615387" y="531.3" width="5" height="5" fill="#ed6d79"/>
 <rect x="216.92307692307693" y="515.1" width="5" height="5" fill="#ed6d79"/>
 <rect x="167.3846153846154" y="478.74" width="5" height="5" fill="#ed6d79"/>
 <rect x="284.1538461538462" y="466.5" width="5" height="5" fill="#ed6d79"/>
@@ -67,8 +67,8 @@
 <rect x="178.0" y="757.2" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
 <rect x="99.14285714285714" y="741.0" width="95.28571428571429" height="3.2399999999999998" fill="#718b9b"/>
 <polyline points="99.1,721.2 181.3,721.2 286.4,753.6 362.0,753.6 460.6,786.0 536.1,786.0 641.3,802.2 733.3,802.2 904.1,818.4" fill="none" stroke="#b6a57b" stroke-width="1" stroke-dasharray="4 5"/>
-<rect x="132.0" y="720.3" width="5" height="5" fill="#ed6d79"/>
-<rect x="194.42857142857142" y="720.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="207.57142857142858" y="720.3" width="5" height="5" fill="#ed6d79"/>
+<rect x="493.42857142857144" y="785.1" width="5" height="5" fill="#ed6d79"/>
 <rect x="273.2857142857143" y="748.74" width="5" height="5" fill="#ed6d79"/>
 <rect x="345.57142857142856" y="752.7" width="5" height="5" fill="#ed6d79"/>
 <rect x="440.85714285714283" y="785.1" width="5" height="5" fill="#ed6d79"/>
@@ -79,8 +79,8 @@
 <rect x="884.4285714285714" y="817.5" width="5" height="5" fill="#ed6d79"/>
 <rect x="115.57142857142857" y="801.3" width="5" height="5" fill="#ed6d79"/>
 <rect x="204.28571428571428" y="781.14" width="5" height="5" fill="#ed6d79"/>
-<rect x="118.85714285714286" y="768.9" width="5" height="5" fill="#ed6d79"/>
-<rect x="122.14285714285714" y="736.5" width="5" height="5" fill="#ed6d79"/>
+<rect x="164.85714285714286" y="768.9" width="5" height="5" fill="#ed6d79"/>
+<rect x="243.71428571428572" y="752.7" width="5" height="5" fill="#ed6d79"/>
 <circle cx="99.14285714285714" cy="717.8" r="7" fill="#b4df80"/><text x="87.14285714285714" y="703.8" font-size="11">IN</text>
 <circle cx="900.8571428571429" cy="815.0" r="7" fill="#67e4df"/><text x="888.8571428571429" y="801.0" font-size="11">OUT</text>
 <text x="40" y="900" font-size="15">Twin grove hub: explore low west and high east branches, return to the central shrine.</text>
@@ -104,7 +104,7 @@
 <rect x="201.0" y="1067.34" width="5" height="5" fill="#ed6d79"/>
 <rect x="286.42857142857144" y="1087.5" width="5" height="5" fill="#ed6d79"/>
 <rect x="381.7142857142857" y="1071.3" width="5" height="5" fill="#ed6d79"/>
-<rect x="447.42857142857144" y="1055.1" width="5" height="5" fill="#ed6d79"/>
+<rect x="302.85714285714283" y="1087.5" width="5" height="5" fill="#ed6d79"/>
 <rect x="611.7142857142857" y="1018.74" width="5" height="5" fill="#ed6d79"/>
 <rect x="733.2857142857143" y="1006.5" width="5" height="5" fill="#ed6d79"/>
 <rect x="848.2857142857143" y="1038.9" width="5" height="5" fill="#ed6d79"/>
