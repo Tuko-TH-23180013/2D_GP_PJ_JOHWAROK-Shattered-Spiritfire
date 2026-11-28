@@ -38,6 +38,8 @@ class FieldEquipment:
         self.reset_room()
 
     def reset_room(self):
+        from reward_presentation import RewardPresentation
+        self.presentation=RewardPresentation()
         self.drops = []
         self.chests = []
         self.chest_open = None

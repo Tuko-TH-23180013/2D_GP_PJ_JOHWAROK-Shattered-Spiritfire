@@ -24,14 +24,31 @@ def main():
         assert not g.portal_open and g.portal_visual.progress==0
         for chest in g.gear.chests:
             g.player.x,g.player.y=chest.x,chest.y
+            g.camera.follow(g.player)
+            g.draw()
+            capture(f'johwarok-chest-{chest.kind}-player-overlap.png')
+        for chest in g.gear.chests:
+            g.player.x,g.player.y=chest.x,chest.y
             g.inputs.pressed={sdl2.SDLK_f}
             g.update(.01)
             assert g.gear.chest_open is chest
             g.inputs.pressed.clear()
+            for tick in range(35):
+                p2d.get_events()
+                g.update(1/60)
+                g.draw()
+                if tick in (8,30):capture(f'johwarok-chest-{chest.kind}-opening-{tick}.png')
+                p2d.delay(.012)
             g.inputs.clicks=[(600,460),(640,200)]
             g.update(.01)
             g.inputs.clicks.clear()
             assert chest.received
+            for tick in range(40):
+                p2d.get_events()
+                g.update(1/60)
+                g.draw()
+                if tick==15:capture(f'johwarok-chest-{chest.kind}-take.png')
+                p2d.delay(.012)
         g.player.x,g.player.y=portal.left-270,portal.bottom
         for tick in range(90):
             p2d.get_events()

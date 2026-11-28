@@ -225,6 +225,9 @@ class Game:
                 draw_altar(self.visuals.altar_image,gate,self.camera,
                            ability=self.room_index==0,opened=self.portal_open)
                 self.portal_visual.draw(self.visuals.portal_image,gate,self.camera)
+                from stage_portal import draw_reward_chest
+                for chest in self.gear.chests:
+                    draw_reward_chest(self.visuals.chest_image,chest,self.camera)
             else:
                 from stage_portal import draw_portal
                 draw_portal(gate,self.camera,self.portal_open,self.elapsed)
@@ -523,6 +526,8 @@ class MapGame(Game):
             return
         if self.player.hp <= 0 and not self.run_dead:
             self.handle_death()
+            return
+        if self.gear.presentation.tick(dt,self.gear.chest_open):
             return
         if self.gear.chest_open is not None:
             if sdl2.SDLK_TAB in self.inputs.pressed:

@@ -143,7 +143,7 @@ class AbilityTests(unittest.TestCase):
         game.gear.award(game)
         chest = next(c for c in game.gear.chests if c.kind == 'ability')
         game.gear.chest_open = chest
-        game.inputs.clicks = [(400, 460), (640, 200), (800, 460)]
+        game.inputs.clicks = [(600, 460), (640, 200), (900, 460)]
         handle_clicks(game)
         self.assertEqual(game.abilities.owned, {'enlarge'})
         game.gear.award(game)

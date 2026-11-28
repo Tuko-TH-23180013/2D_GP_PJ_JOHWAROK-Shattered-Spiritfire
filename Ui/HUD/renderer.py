@@ -232,6 +232,7 @@ class HUD:
                   'F interact / Tab gear / R new run / Esc quit', color=GOLD, font=self.small)
         if hasattr(game, 'gear'):
             from equipment_ui import draw
-            draw(self, game)
+            if not game.gear.presentation.taking:
+                draw(self, game)
             from reward_chest_ui import draw as draw_chests
             draw_chests(self, game)
