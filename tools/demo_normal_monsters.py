@@ -69,7 +69,23 @@ def main():
             present()
             p2d.delay(.016)
         assert hit_seen and m.stagger_limit is None
+        game.enter_room(3)
+        game.player.x = 400
+        game.enemies = [Monster('ember',700,120)]
+        shot_seen = False
+        for tick in range(120):
+            p2d.get_events()
+            game.inputs.collect([])
+            game.update(1/60)
+            shot_seen |= bool(game.projectiles)
+            game.draw()
+            if tick in (20,45):
+                capture(f'johwarok-ember-direction-{tick}.png')
+            present()
+            p2d.delay(.016)
+        assert shot_seen
         print('PASS: SDL 7 x 9 poses; live combo hitstun without stagger')
+        print('PASS: isolated ember short warning then real projectile emission')
     finally:
         p2d.update_canvas = present
         game.release_assets()

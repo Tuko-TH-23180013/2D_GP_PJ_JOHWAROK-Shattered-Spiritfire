@@ -90,8 +90,21 @@ class DemoSprites:
 
     def draw_attack_telegraph(self, actor, camera):
         from pico2d import pico2d as p2d
-        from attack_telegraph import attack_telegraph
+        from attack_telegraph import attack_telegraph, warning_pixels, Telegraph
         cue = attack_telegraph(actor)
+        from normal_monster_visual import ATLAS
+        if getattr(actor,'kind','') in ATLAS:
+            active = actor.attack is not None and actor.attack.phase == 'ACTIVE' and actor.hp > 0
+            if active and actor.kind != 'ember':
+                cue = Telegraph(actor.attack.bounds,(0,0),(0,0),1)
+            if cue is None:
+                return
+            color = (255,55,70) if active else (int(170+85*cue.progress),35,50)
+            # 화면 기준 3px 네모: 줌이 달라도 예고가 굵은 상자로 변하지 않는다.
+            for x,y in warning_pixels(cue):
+                sx,sy = camera.screen_point(x,y)
+                p2d.draw_rectangle(round(sx)-1,round(sy)-1,round(sx)+1,round(sy)+1,*color,filled=True)
+            return
         if cue is None:
             return
         color = (255, 220, 60) if int(cue.progress * 8) % 2 == 0 else (255, 145, 40)
