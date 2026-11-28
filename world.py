@@ -1,6 +1,7 @@
 """1단계 연습장과 축별 직사각형 충돌. 화면/SDL에 의존하지 않는다."""
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,13 @@ class Rect:
 
 
 class World:
+    def clear_line(self, start, end):
+        """Sight ray blocked by solid walls/ceilings, not one-way galleries."""
+        point = SimpleNamespace(x=start[0], y=start[1], width=0, height=0)
+        x,y = self.sweep_position(point,end[0]-start[0],end[1]-start[1],
+                                  tuple(s for s in self.solids if s.one_way))
+        return abs(x-end[0]) < 1e-6 and abs(y-end[1]) < 1e-6
+
     def sweep_position(self, body, dx, dy, ignored=()):
         """몸 전체를 직선으로 쓸어 검사한다. 대각선을 축별 이동으로 꺾지 않는다."""
         fraction = 1.0

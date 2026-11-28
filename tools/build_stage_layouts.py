@@ -35,17 +35,7 @@ def main():
     d['platforms'] += [[0,0,460,280,False],[1540,0,2000,280,False]]
     p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     # Clockwise rim and a return to a central exit; upper rim is not the goal.
-    save('02_pottery_steps.json',2600,[100,100],[1310,280],
-         [(250,530,190),(420,740,280),(280,620,460),(600,940,550),
-          (1000,1380,550),(1440,1820,550),(1880,2240,460),
-          (2110,2450,280),(1780,2100,190),(1020,1480,280),
-          (1460,1760,190)],
-         [[100,100],[330,190],[500,280],[380,460],[700,550],[1110,550],
-          [1540,550],[1980,460],[2220,280],[1880,190],[1570,190],[1320,280]],
-         ['onggi','mask','sotdae'],
-         [(480,190),(500,280),(360,460),(690,550),(1090,550),(1510,550),
-          (1980,460),(2200,280),(1870,190),(1540,190),(1090,280),(1320,100)],
-         'Pottery courtyard loop: cross the rim, descend the far side, return to the centre.')
+    # Pottery is now maintained by build_pottery_rooms.py; do not restore the old outdoor loop.
     # High entrance, broad descending galleries, ground exit. Left ladder is recovery only.
     save('05_granary_lofts.json',2800,[180,640],[2620,100],
          [(100,600,640),(620,1100,460),(1160,1640,280),(1700,2240,190),

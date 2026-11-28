@@ -117,11 +117,16 @@ class Monster(DemoLife, Enemy):
         if self.attack:
             self.attack.elapsed = self.attack.data.startup + self.attack.data.active
 
-    def detects_player(self, player):
+    def detects_player(self, player, world=None):
         dx = player.x + player.width / 2 - self.x - self.width / 2
         dy = player.y + player.height / 2 - self.y - self.height / 2
         return (player.hp > 0 and abs(dx) <= EMBER_DETECTION_X
-                and abs(dy) <= EMBER_DETECTION_Y)
+                and abs(dy) <= EMBER_DETECTION_Y
+                and (world is None or self.can_see(player,world)))
+
+    def can_see(self, player, world):
+        return world.clear_line((self.x+self.width/2,self.y+self.height/2),
+                                (player.x+player.width/2,player.y+player.height/2))
 
     def update(self, dt, player, world):
         if self.update_death(dt):
@@ -147,7 +152,7 @@ class Monster(DemoLife, Enemy):
             self.projectiles.clear()
             self.triggered = False
             return
-        if self.kind == 'ember' and not self.detects_player(player):
+        if self.kind == 'ember' and not self.detects_player(player,world):
             # 공격 시작뿐 아니라 발사 직전에도 현재 위치의 인식 여부를 확인한다.
             if self.attack is not None:
                 self.cooldown = max(self.cooldown, .5)
@@ -193,7 +198,7 @@ class Monster(DemoLife, Enemy):
             world.move_y(self, max(-100 * dt, min(100 * dt, self.home_y - self.y)))
         dx = player.x + player.width / 2 - self.x - self.width / 2
         dy = player.y + player.height / 2 - self.y - self.height / 2
-        if abs(dx) > 640:
+        if abs(dx) > 640 or not self.can_see(player,world):
             self.state = 'IDLE'
             return
         self.facing = 1 if dx >= 0 else -1

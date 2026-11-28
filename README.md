@@ -25,6 +25,8 @@ Python/Pico2D 기반 1인 대학 게임 프로젝트입니다. 일반 몬스터 
 
 ## 데모 HUD
 
+물레방앗간 옹기장은 **옹기 작업실→수로 회랑→물레방아 정비실→보상 포치**의 방 구조 데모입니다. 실제 천장·출입구 충돌과 목재 발판, 고정된 실내 배경을 사용합니다. `.venv\Scripts\python.exe tools/demo_platform_stages.py --pottery --giant`로 거대화 경로/F포탈 시연을 실행합니다. 처치·보상·거대화 지속시간은 시연용 상태 주입입니다. 리소스·프롬프트: `Sprite_sheet/Environment/pottery_rooms_demo_v1`.
+
 최신 환경v2는 **생활마을→물레방앗간→탈놀이 거리→쉼터→침식 곡간→장승 숲→신수목 제단**의 고유 밤 배경7장과 추가소품9종을 사용합니다. 리소스·정확한 생성 프롬프트: `Sprite_sheet/Environment/route_demo_v2`. 탈놀이 거리와 신수목 제단은 지형도 새로 구성했습니다. `tools/demo_platform_stages.py --route-v2`로 실제 경로/보상/F포탈 시연을 재현합니다. 중간·메인보스의 새로운 형태와 패턴은 아직 미구현입니다.
 
 일반6맵과 임시상점은 공통 밤마을 배경에 돌·목재·뿌리 지형과 옹기/좌판/곡물/숲/석등 장식을 적용했습니다. 중간·메인 보스 맵은 기존 화면입니다. 리소스·프롬프트: `Sprite_sheet/Environment/village_demo_v1`, [맵별 아트 방향](docs/STAGE_ART_DIRECTION.md), 시연: `tools/demo_environment.py`.

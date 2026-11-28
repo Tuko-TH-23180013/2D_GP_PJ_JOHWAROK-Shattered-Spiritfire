@@ -7,6 +7,7 @@ from math import floor,ceil
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet'/'Environment'/'village_demo_v1'
 PROPS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))['props']
 ROUTE_ROOT=ROOT.parent/'route_demo_v2'
+POTTERY_ROOT=ROOT.parent/'pottery_rooms_demo_v1'
 ROUTE_PROPS=json.loads((ROUTE_ROOT/'atlas.json').read_text(encoding='utf-8'))['props']
 
 
@@ -21,7 +22,7 @@ class Style:
 
 STYLES={
     'courtyard':Style(0,3,(9,10,5),(205,220,245),(146,167,169)),
-    'pottery':Style(0,3,(0,1,0,5),(235,214,207),(172,157,138)),
+    'pottery':Style(0,3,(0,5),(235,214,207),(172,157,138)),
     'market':Style(1,4,(11,12,11),(232,208,224),(175,145,115)),
     'sanctuary':Style(6,3,(7,6,5),(240,223,201),(183,172,149)),
     'granary':Style(1,4,(3,13,3,13),(211,200,187),(171,141,107)),
@@ -75,10 +76,16 @@ class EnvironmentVisual:
         import sdl2
         from pico2d import pico2d as p2d
         if room.art_theme not in self.backgrounds:
-            image=p2d.load_image(str(ROUTE_ROOT/(room.art_theme+'.png')))
+            path=POTTERY_ROOT/'background.png' if room.art_theme=='pottery' else ROUTE_ROOT/(room.art_theme+'.png')
+            image=p2d.load_image(str(path))
             sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
             self.backgrounds[room.art_theme]=image
         image=self.backgrounds[room.art_theme]
+        if room.art_theme=='pottery':
+            # Fixed to collision space, not a sliding parallax backdrop.
+            p2d.draw_rectangle(0,0,1280,720,12,15,23,filled=True)
+            image.draw(*camera.screen_point(room.width/2,328),room.width*camera.zoom,600*camera.zoom)
+            return
         width=1600
         height=max(900,width*image.h/image.w)
         progress=max(0,min(1,camera.x/max(1,room.width-camera.visible_width)))
@@ -116,6 +123,15 @@ class EnvironmentVisual:
         style=STYLES[room.art_theme]
         for s in world.solids:
             if not visible((s.left,s.bottom,s.right,s.top),camera):continue
+            if s in room.structures:
+                p2d.draw_rectangle(*camera.screen_rect(s.left,s.bottom,s.right,s.top),20,20,28,filled=True)
+                start=max(s.left,s.left+floor((camera.x-s.left)/96)*96)
+                end=min(s.right,camera.x+camera.visible_width)
+                for col in range(max(0,ceil((end-start)/96))):
+                    x=start+col*96
+                    self.tile(4,x,s.bottom,min(96,s.right-x),32,camera)
+                p2d.draw_rectangle(*camera.screen_rect(s.left,s.bottom,s.right,s.bottom+2),104,86,71,filled=True)
+                continue
             # Room boundaries remain physical; trim is only on reachable surfaces.
             cap=min(24,s.top-s.bottom)
             start=s.left+max(0,floor((camera.x-s.left)/96))*96
@@ -124,7 +140,7 @@ class EnvironmentVisual:
                 x=start+col*96
                 w=min(96,s.right-x)
                 if w<=0:continue
-                cap_tile=2 if room.art_theme=='shrine' and s.one_way else style.cap
+                cap_tile=(2 if room.art_theme=='shrine' else 1 if room.art_theme=='pottery' else style.cap) if s.one_way else style.cap
                 self.tile(cap_tile,x,s.top-cap,w,cap,camera,True)
                 low=max(s.bottom,100+camera.y-camera.ground_screen_y/camera.zoom-96)
                 y=s.top-cap

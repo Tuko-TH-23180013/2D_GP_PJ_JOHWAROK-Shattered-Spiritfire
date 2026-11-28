@@ -27,6 +27,7 @@ class Room:
     theme: tuple = (110,170,140)
     start_position: tuple = (100,100)
     art_theme: str = ''
+    structures: tuple = ()  # Solid room ceilings and doorway headers.
 
     @property
     def regions(self):
@@ -43,7 +44,7 @@ class Room:
     def create_world(self):
         world = World([Rect(0, 0, self.width, 100), Rect(-40, 0, 0, self.height),
                       Rect(self.width, 0, self.width + 40, self.height),
-                      Rect(0, self.height, self.width, self.height+40), *self.platforms])
+                      Rect(0, self.height, self.width, self.height+40), *self.platforms, *self.structures])
         world.height = self.height
         return world
 
@@ -73,6 +74,7 @@ def load_room(filename):
                 theme=tuple(data.get('theme',(110,170,140))),
                 start_position=tuple(data.get('start_position',(100,100))),
                 art_theme=data.get('art_theme',''),
+                structures=tuple(Rect(*s) for s in data.get('structures',())),
                 sections=((0,data['name']),))
 
 

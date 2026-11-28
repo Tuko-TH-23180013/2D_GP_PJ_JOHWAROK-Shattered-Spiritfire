@@ -15,8 +15,11 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        for index in ((2,7) if '--route-v2' in sys.argv else (0,) if '--first' in sys.argv else (0,1,2,5,6,7)):
+        for index in ((1,) if '--pottery' in sys.argv else (2,7) if '--route-v2' in sys.argv else (0,) if '--first' in sys.argv else (0,1,2,5,6,7)):
             game.enter_room(index)
+            if '--giant' in sys.argv:
+                game.player.abilities.giant_remaining=1000
+                game.player.refresh_stats()
             game.draw()
             capture(f'johwarok-platform-{index}-entry.png')
             present()
@@ -53,7 +56,7 @@ def main():
                     p2d.delay(.008)
                     if arrived(game.player,target): break
                 else: raise AssertionError((index,target,game.player.x,game.player.y))
-                if waypoint in (3,len(route)-1):
+                if waypoint in ((0,3,6,9,len(route)-1) if '--pottery' in sys.argv else (3,len(route)-1)):
                     game.draw()
                     capture(f'johwarok-platform-{index}-waypoint-{waypoint}.png')
                     present()
