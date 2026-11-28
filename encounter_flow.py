@@ -22,7 +22,7 @@ class EncounterFlow:
         zone = self.zones[index]
         self.active_index = index
         self.next_index = index + 1
-        self.gate = Rect(zone.gate_x, 100, zone.gate_x + 16, 720)
+        self.gate = Rect(zone.gate_x, 100, zone.gate_x + 16, getattr(world,'height',720))
         world.solids.append(self.gate)
 
     def update(self, player, enemies, world):

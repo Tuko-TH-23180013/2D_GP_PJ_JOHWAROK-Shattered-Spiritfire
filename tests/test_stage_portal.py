@@ -1,0 +1,32 @@
+import unittest
+from dataclasses import replace
+from unittest.mock import patch
+import sdl2
+from main import MapGame
+from map_route import ROOMS
+from world import Rect
+
+
+class PortalTests(unittest.TestCase):
+    def test_raised_portal_requires_overlap_not_only_horizontal_position(self):
+        rooms = list(ROOMS)
+        rooms[0] = replace(rooms[0],encounters=(),spawns=(),height=1200,
+                           exit_position=(1800,400),platforms=(Rect(1700,380,2000,400,True),))
+        with patch('map_route.ROOMS',tuple(rooms)):
+            g = MapGame()
+            for x,y in ((1810,100),(2000,400)):
+                g.player.x,g.player.y = x,y
+                g.inputs.pressed = {sdl2.SDLK_f}
+                g.update(.01)
+                self.assertEqual(g.room_index,0)
+            g.player.x,g.player.y = 1810,400
+            g.inputs.pressed = {sdl2.SDLK_f}
+            g.update(.01)
+            self.assertEqual(g.room_index,1)
+
+    def test_tall_room_gate_reaches_ceiling(self):
+        from encounter_flow import EncounterFlow
+        room = replace(ROOMS[0],height=1200)
+        world = room.create_world()
+        flow = EncounterFlow(room.encounters,world)
+        self.assertEqual(flow.gate.top,1200)

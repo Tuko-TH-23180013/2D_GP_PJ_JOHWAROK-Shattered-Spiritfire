@@ -206,10 +206,10 @@ class Game:
             if solid is getattr(getattr(self, 'encounters', None), 'gate', None):
                 # 전투 봉쇄는 일반 지형과 구분되는 임시 혼불 장벽으로 표시한다.
                 draw_world(solid.left, solid.bottom, solid.right, solid.top, 35, 115, 155, filled=True)
-                for y in range(110, 720, 35):
+                for y in range(110, int(solid.top), 35):
                     draw_world(solid.left - 4, y, solid.right + 4, y + 10, 110, 235, 250, filled=True)
                 continue
-            color = (110, 170, 140) if solid.one_way else (95, 110, 125)
+            color = getattr(self.stage,'theme',(110,170,140)) if solid.one_way else (95,110,125)
             draw_world(solid.left, solid.bottom, solid.right, solid.top,
                               *color, filled=True)
         player = self.player
@@ -218,7 +218,11 @@ class Game:
             draw_world(start, 100, start + 20, 195, 100, 70, 45, filled=True)
             draw_world(start - 12, 165, start + 32, 175, 160, 130, 70, filled=True)
         gate = self.stage.boss_entrance
-        draw_world(gate.left, gate.bottom, gate.right, gate.top, 170, 95, 180)
+        if hasattr(self,'room_index'):
+            from stage_portal import draw_portal
+            draw_portal(gate,self.camera,self.room_clear,self.elapsed)
+        else:
+            draw_world(gate.left, gate.bottom, gate.right, gate.top, 170, 95, 180)
         cx, cy = self.checkpoint.spawn
         cp_color = (90, 245, 190) if self.checkpoint.active else (80, 130, 190)
         draw_world(cx - 16, cy, cx + 16, cy + 110, *cp_color, filled=True)
@@ -504,7 +508,9 @@ class MapGame(Game):
                 self.player.attack_queued = self.player.switch_queued = False
                 self.projectiles.clear()
         gate = self.stage.boss_entrance
-        self.at_boss_gate = (self.player.x + self.player.width >= gate.left
+        self.at_boss_gate = (self.player.x + self.player.width > gate.left
+                            and self.player.x < gate.right
+                            and self.player.y + self.player.height > gate.bottom
                             and self.player.y < gate.top and self.player.grounded)
         if sdl2.SDLK_f in self.inputs.pressed and not item_interaction and self.player.hp > 0 and not self.victory:
             if self.stage.category == 'save' and self.checkpoint.activate(self.player):

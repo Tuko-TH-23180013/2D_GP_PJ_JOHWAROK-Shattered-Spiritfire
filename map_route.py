@@ -22,6 +22,10 @@ class Room:
     camera_zoom: float = 1.5  # 디테일 확인용 시험값. 보스 방은 별도 조정.
     encounters: tuple = ()
     sections: tuple = ()
+    height: int = 720
+    exit_position: tuple | None = None
+    route: tuple = ()  # 실제 점프 검증과 길 안내용 경유 지점(플레이어 왼쪽 발 좌표).
+    theme: tuple = (110,170,140)
 
     @property
     def regions(self):
@@ -29,15 +33,18 @@ class Room:
 
     @property
     def boss_entrance(self):
-        return Rect(self.width - 130, 100, self.width - 40, 280)
+        x,y = self.exit_position or (self.width-130,100)
+        return Rect(x,y,x+90,y+150)
 
     def region_at(self, x):
         return next((name for start, name in reversed(self.regions) if x >= start), self.name)
 
     def create_world(self):
-        return World([Rect(0, 0, self.width, 100), Rect(-40, 0, 0, 720),
-                      Rect(self.width, 0, self.width + 40, 720),
-                      Rect(0, 720, self.width, 760), *self.platforms])
+        world = World([Rect(0, 0, self.width, 100), Rect(-40, 0, 0, self.height),
+                      Rect(self.width, 0, self.width + 40, self.height),
+                      Rect(0, self.height, self.width, self.height+40), *self.platforms])
+        world.height = self.height
+        return world
 
     def create_enemies(self):
         return [Monster(kind, x, y) for kind, x, y in self.spawns]
