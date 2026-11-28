@@ -1,11 +1,9 @@
 """화면 고정형 데모 HUD. SDL 창 생성 이후 로드하며 게임 상태를 읽기만 한다."""
-import ctypes
 import os
 from pathlib import Path
 
 from pico2d import pico2d as p2d
 import sdl2
-from sdl2.sdlttf import TTF_SizeUTF8
 
 from sprite_animation import ASSET_ROOT
 from .model import ASSETS, ratio, dash_levels, boss_visible
@@ -28,16 +26,13 @@ class HUD:
         self.font = p2d.load_font(str(font_path), 16)
         self.small = p2d.load_font(str(font_path), 12)
         self.title = p2d.load_font(str(font_path), 21)
+        from .text_cache import TextCache
+        self.text_cache=TextCache()
 
     def text(self, x, y, ko, en=None, color=PALE, font=None, centered=False):
         value = ko if self.korean or en is None else en
         font = font or self.font
-        if centered:
-            width, height = ctypes.c_int(), ctypes.c_int()
-            TTF_SizeUTF8(font.font, value.encode('utf-8'), ctypes.byref(width), ctypes.byref(height))
-            x -= width.value / 2
-        font.draw(round(x + 1), round(y - 1), value, (10, 12, 21))
-        font.draw(round(x), round(y), value, color)
+        self.text_cache.draw(font,value,x,y,color,centered)
 
     def asset(self, name, x, y, w, h):
         self.images[name].draw(round(x), round(y), round(w), round(h))
