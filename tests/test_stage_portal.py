@@ -8,6 +8,11 @@ from world import Rect
 
 
 class PortalTests(unittest.TestCase):
+    def test_tall_stage_keeps_player_below_hud(self):
+        g = MapGame()
+        g.player.y = 700
+        g.camera.follow(g.player)
+        self.assertAlmostEqual(g.camera.screen_point(g.player.x,g.player.y+g.player.height)[1],440)
     def test_raised_portal_requires_overlap_not_only_horizontal_position(self):
         rooms = list(ROOMS)
         rooms[0] = replace(rooms[0],encounters=(),spawns=(),height=1200,

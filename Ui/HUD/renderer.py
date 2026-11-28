@@ -159,16 +159,28 @@ class HUD:
         flow = getattr(game, 'encounters', None)
         if flow is None or not flow.zones:
             return
-        left, width, y = 1040, 210, 552
-        p2d.draw_rectangle(left, y - 2, left + width, y + 2, 50, 55, 68, filled=True)
-        for i, zone in enumerate(flow.zones):
-            a = left + width * zone.trigger_x / game.stage.width
-            b = left + width * zone.gate_x / game.stage.width
-            color = CYAN if i < flow.completed else GOLD if i == flow.active_index else (70, 70, 90)
-            p2d.draw_rectangle(a, y - 3, b, y + 3, *color, filled=True)
-        x = left + width * ratio(game.player.x + game.player.width / 2, game.stage.width)
-        p2d.draw_rectangle(x - 2, y - 7, x + 2, y + 7, *PALE, filled=True)
-        self.text(1145, 532, f'전투 구역 {flow.completed}/{len(flow.zones)} 완료',
+        left, bottom, width, height = 30, 570, 210, 90
+        def point(x,y):
+            return left+width*x/game.stage.width,bottom+height*y/game.stage.height
+        p2d.draw_rectangle(left,bottom,left+width,bottom+height,16,22,34,filled=True)
+        for platform in game.stage.platforms:
+            x,y = point(platform.left,platform.top)
+            right,_ = point(platform.right,platform.top)
+            p2d.draw_rectangle(x,y,right,y+1,110,135,145,filled=True)
+        for enemy in game.enemies:
+            if enemy.hp > 0:
+                x,y = point(enemy.x+enemy.width/2,enemy.y+enemy.height/2)
+                p2d.draw_rectangle(x-1,y-1,x+1,y+1,245,75,75,filled=True)
+        if flow.gate is not None:
+            x,y = point(flow.gate.left,100)
+            p2d.draw_rectangle(x,y,x+1,bottom+height,100,160,200,filled=True)
+        portal = game.stage.boss_entrance
+        x,y = point((portal.left+portal.right)/2,portal.bottom)
+        color = CYAN if game.room_clear else (150,95,175)
+        p2d.draw_rectangle(x-2,y-1,x+2,y+4,*color,filled=True)
+        x,y = point(game.player.x+game.player.width/2,game.player.y)
+        p2d.draw_rectangle(x-2,y-2,x+2,y+2,*PALE,filled=True)
+        self.text(135, 550, f'전투 구역 {flow.completed}/{len(flow.zones)} 완료',
                   f'Areas cleared {flow.completed}/{len(flow.zones)}', centered=True, font=self.small, color=GOLD)
 
     def draw_notifications(self, game):

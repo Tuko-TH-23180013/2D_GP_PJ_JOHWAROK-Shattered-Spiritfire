@@ -27,8 +27,8 @@ class MapRouteTests(unittest.TestCase):
         self.fail('room did not finish')
 
     def exit_room(self, game):
-        game.player.x = game.stage.width - 115
-        game.player.y = 100
+        game.player.x = game.stage.boss_entrance.left+10
+        game.player.y = game.stage.boss_entrance.bottom
         game.inputs.pressed = {sdl2.SDLK_f}
         game.update(.02)
 
@@ -95,17 +95,17 @@ class MapRouteTests(unittest.TestCase):
         self.assertFalse(game.checkpoint.active)
         self.assertEqual(game.projectiles, [])
         self.exit_room(game)
-        self.assertEqual(len(game.enemies), 2)
+        self.assertEqual(len(game.enemies), len(ROOMS[0].spawns))
 
     def test_unsaved_restart_returns_to_beginning(self):
         game = MapGame()
         game.enter_room(4)
         game.restart()
         self.assertEqual(game.room_index, 0)
-        self.assertEqual(len(game.enemies), 2)
+        self.assertEqual(len(game.enemies), len(ROOMS[0].spawns))
         self.assertFalse(game.checkpoint.active)
 
-    def test_every_room_has_walkable_spawn_to_exit(self):
+    def test_every_room_keeps_a_safe_recovery_floor(self):
         for index in range(7):
             game = MapGame()
             game.enter_room(index)

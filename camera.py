@@ -4,7 +4,7 @@ from settings import WINDOW_WIDTH, WINDOW_HEIGHT
 
 class Camera:
     def __init__(self, world_width, view_width=WINDOW_WIDTH, zoom=1.0,
-                 ground_screen_y=100, vertical_follow=False):
+                 ground_screen_y=100, vertical_follow=False, follow_screen_y=WINDOW_HEIGHT-100):
         if zoom <= 0:
             raise ValueError('Camera zoom must be positive')
         self.world_width = world_width
@@ -12,6 +12,7 @@ class Camera:
         self.zoom = zoom
         self.ground_screen_y = ground_screen_y
         self.vertical_follow = vertical_follow
+        self.follow_screen_y = follow_screen_y
         self.x = 0.0
         self.y = 0.0
 
@@ -26,7 +27,7 @@ class Camera:
             self.x = max(0.0, min(player.x + player.width / 2 - self.visible_width / 2,
                                  self.world_width - self.visible_width))
         if self.vertical_follow:
-            self.y = max(0.0, player.y + player.height - 100 - (WINDOW_HEIGHT - self.ground_screen_y - 100) / self.zoom)
+            self.y = max(0.0, player.y + player.height - 100 - (self.follow_screen_y-self.ground_screen_y) / self.zoom)
 
     def screen_point(self, x, y):
         return ((x - self.x) * self.zoom,

@@ -42,7 +42,7 @@ def main():
             game.draw()
             capture(f'johwarok-stage-{index}-traversal.png')
             present()
-            game.player.x = 1750
+            game.player.x = game.stage.encounters[1].trigger_x
             game.update(.02)
             assert game.encounters.active_index == 1
             game.draw()
@@ -50,7 +50,8 @@ def main():
             present()
             defeat(game)
             assert game.room_clear and game.encounters.gate is None
-            game.player.x = game.stage.width - 115
+            game.player.x = game.stage.boss_entrance.left+10
+            game.player.y = game.stage.boss_entrance.bottom
             game.inputs.pressed = {sdl2.SDLK_f}
             game.update(.02)
             assert game.room_index == index + 1

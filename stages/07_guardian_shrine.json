@@ -1,0 +1,21 @@
+{
+  "name": "Corrupted guardian shrine",
+  "category": "main",
+  "width": 1700,
+  "height": 720,
+  "camera_zoom": 1.25,
+  "exit_position": [
+    1570,
+    100
+  ],
+  "route": [
+    [
+      100,
+      100
+    ],
+    [
+      1585,
+      100
+    ]
+  ]
+}

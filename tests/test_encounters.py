@@ -10,14 +10,14 @@ class EncounterLayoutTests(unittest.TestCase):
         for room in ROOMS:
             if room.category != 'normal':
                 continue
-            self.assertGreaterEqual(room.width, 3200)
+            self.assertGreaterEqual(room.height, 1080)
             self.assertEqual(len(room.encounters), 2)
             self.assertEqual(room.spawns, room.encounters[0].spawns)
             previous_gate = -1
             for zone in room.encounters:
                 self.assertGreater(zone.trigger_x, previous_gate)
                 self.assertLess(zone.trigger_x, zone.gate_x)
-                self.assertLess(zone.gate_x, room.boss_entrance.left)
+                self.assertLess(zone.gate_x, room.width)
                 for kind, x, y in zone.spawns:
                     self.assertGreater(x, zone.trigger_x + 150)
                     self.assertLess(x + 60, zone.gate_x)
@@ -29,7 +29,7 @@ class EncounterLayoutTests(unittest.TestCase):
             if room.category != 'normal':
                 continue
             world = room.create_world()
-            platform = next(p for p in room.platforms if p.left >= 1400)
+            platform = next(p for p in room.platforms if p.left >= 1300 and p.top == 190)
             player = Player(platform.left + 20, 100)
             player.update(.01, 0, True, world)
             highest = player.y
@@ -108,7 +108,7 @@ class EncounterFlowTests(unittest.TestCase):
         self.assertEqual(game.encounters.completed, 0)
         self.assertNotIn(old_gate, game.world.solids)
         self.assertIn(game.encounters.gate, game.world.solids)
-        self.assertEqual(len(game.enemies), 2)
+        self.assertEqual(len(game.enemies), len(ROOMS[0].spawns))
 
     def test_dead_player_cannot_activate_next_group(self):
         game = MapGame()

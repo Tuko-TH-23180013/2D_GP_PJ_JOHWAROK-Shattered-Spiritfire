@@ -9,7 +9,7 @@ import growth_settings as cfg
 
 
 class GiantRouteTests(unittest.TestCase):
-    def test_all_rooms_ground_route_without_waiting_for_expiry(self):
+    def test_all_rooms_recovery_floor_without_waiting_for_expiry(self):
         for room in ROOMS:
             for giant in (False, True):
                 p, world = Player(100, 100), room.create_world()
@@ -28,7 +28,7 @@ class GiantRouteTests(unittest.TestCase):
         for room in ROOMS:
             if room.category != 'normal':
                 continue
-            first, second = [p for p in room.platforms if 1400 <= p.left < 1800]
+            first, second = room.platforms[:2]
             for fps in (20, 60, 144):
                 for giant in (False, True):
                     world = room.create_world()

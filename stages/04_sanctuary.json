@@ -1,0 +1,21 @@
+{
+  "name": "Spiritfire sanctuary",
+  "category": "save",
+  "width": 1280,
+  "height": 720,
+  "camera_zoom": 1.5,
+  "exit_position": [
+    1150,
+    100
+  ],
+  "route": [
+    [
+      100,
+      100
+    ],
+    [
+      1165,
+      100
+    ]
+  ]
+}

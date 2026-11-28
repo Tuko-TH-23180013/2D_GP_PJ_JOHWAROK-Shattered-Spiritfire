@@ -1,0 +1,28 @@
+import unittest
+from map_route import ROOMS
+from tools.platform_route import walk_route
+from monsters import SPECS
+
+
+class PlatformStagesTests(unittest.TestCase):
+    def test_real_physics_routes_at_multiple_rates_and_enlargement(self):
+        for room in ROOMS:
+            for fps in (20,60,144):
+                for scale in (1,1.6):
+                    p = walk_route(room,scale,fps)
+                    gate = room.boss_entrance
+                    self.assertGreater(p.x+p.width,gate.left)
+                    self.assertLess(p.x,gate.right)
+                    self.assertAlmostEqual(p.y,gate.bottom)
+
+    def test_normal_population_and_supported_spawns(self):
+        for room in ROOMS:
+            if room.category != 'normal': continue
+            self.assertGreaterEqual(sum(len(z.spawns) for z in room.encounters),12)
+            self.assertGreaterEqual(room.boss_entrance.bottom,370)
+            for zone in room.encounters:
+                for kind,x,y in zone.spawns:
+                    self.assertLess(x+SPECS[kind].size[0],zone.gate_x)
+                    if kind in ('ember','sotdae'): continue
+                    self.assertTrue(any(s.left<=x and x+SPECS[kind].size[0]<=s.right and s.top==y
+                                        for s in room.create_world().solids),(room.name,kind,x,y))

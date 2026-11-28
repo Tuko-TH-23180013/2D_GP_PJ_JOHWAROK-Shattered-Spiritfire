@@ -1,0 +1,10 @@
+# 독립 스테이지 데모
+
+01 → 02 → 중간 보스03 → 쉼터04 → 05 → 06 → 메인 보스07 순서.
+파일마다 크기·발판·적·구역 장벽·포탈·경유 지점·색상을 관리한다.
+좌표는 월드 왼쪽 아래 기준. platforms=[left,bottom,right,top,one_way].
+spawn=[kind,x,y]이며 지상 적 y는 지지 발판 top과 일치해야 한다.
+route=[player_left_x,feet_y]는 자동 실제 물리 검사와 시연의 경유 지점이며 자동 플레이 기능이 아니다.
+보스/쉼터는 기존 전투장·세이브 정책을 독립 파일로 옮겼다. 보스 패턴은 변경하지 않았다.
+실행 검사: unittest tests.test_platform_stages / tools/demo_platform_stages.py.
+몬스터 수·단차90·포탈 위치·지도 크기는 밸런스 확정 전 시험 배치다.

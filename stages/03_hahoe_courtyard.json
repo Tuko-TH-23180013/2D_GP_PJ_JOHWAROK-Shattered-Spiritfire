@@ -1,0 +1,21 @@
+{
+  "name": "Hahoe courtyard",
+  "category": "mid",
+  "width": 1600,
+  "height": 720,
+  "camera_zoom": 1.25,
+  "exit_position": [
+    1470,
+    100
+  ],
+  "route": [
+    [
+      100,
+      100
+    ],
+    [
+      1485,
+      100
+    ]
+  ]
+}

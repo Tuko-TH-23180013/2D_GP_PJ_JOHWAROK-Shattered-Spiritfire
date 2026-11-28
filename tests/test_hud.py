@@ -89,7 +89,7 @@ class HUDTests(unittest.TestCase):
         game = MapGame()
         with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
             hud.draw_location(game)
-            self.assertTrue(any('마을 진입로' in call.args for call in hud.text.call_args_list))
+            self.assertTrue(any('마을 지붕길' in call.args for call in hud.text.call_args_list))
             game.enter_room(3)
             game.checkpoint.active = True
             before = vars(game).copy()
@@ -116,7 +116,7 @@ class HUDTests(unittest.TestCase):
         game = MapGame()
         with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
             hud.draw_location(game)
-            self.assertTrue(any('전투 1/2 · 남은 적 2' in c.args for c in hud.text.call_args_list))
+            self.assertTrue(any(f'전투 1/2 · 남은 적 {len(game.enemies)}' in c.args for c in hud.text.call_args_list))
             for enemy in game.enemies:
                 enemy.hp = 0
                 enemy.on_combat_hit()
