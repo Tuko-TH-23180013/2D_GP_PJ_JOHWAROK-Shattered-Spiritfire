@@ -148,8 +148,8 @@ class HUD:
             p2d.draw_rectangle(x - spacing/2+2, 602, x + spacing/2-2, 626, *color)
             self.text(x, 614, labels[i], english[i], centered=True, font=self.small, color=color)
         if game.stage.category == 'save':
-            ko, en = (('쉼터 활성 · R 새 판', 'Shrine active / R new run') if game.checkpoint.active
-                      else ('장승 앞에서 F 상호작용', 'F at shrine'))
+            ko, en = (('지역 부활 1회 · 포탈 F 이동', 'Revive x1 / F at portal') if game.revive_available
+                      else ('부활 소진 · 포탈 F 재도전', 'Revive used / F to retry'))
         elif game.room_clear:
             ko, en = (('전투 완료', 'Battle complete') if game.victory else
                       ('출구 열림 · F 이동', 'Exit open / F to enter') if game.portal_open else
@@ -158,6 +158,9 @@ class HUD:
             alive = sum(e.hp > 0 for e in game.enemies) + int(game.boss is not None and game.boss.hp > 0)
             ko, en = (f'남은 적 {alive} · 포탈 F 이동', f'Enemies {alive} / F at portal') if game.portal_open else (f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked')
         self.text(1145, 581, ko, en, centered=True, font=self.small, color=GOLD)
+        if game.stage.category != 'save' and game.saved_room is not None:
+            self.text(1145, 558, f'지역 부활 {int(game.revive_available)}회',
+                      f'Revive: {int(game.revive_available)}', centered=True, font=self.small, color=CYAN)
         self.draw_stage_progress(game)
 
     def draw_stage_progress(self, game):
@@ -198,8 +201,9 @@ class HUD:
             x, y = game.camera.screen_point((gate.left + gate.right) / 2, label_y)
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
-                self.text(x, y, 'F 다음 맵' if game.portal_open else '보상 획득 필요' if game.room_clear else '전투 완료 필요',
-                          'F: next map' if game.portal_open else 'Collect rewards' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
+                retry = game.stage.category == 'save' and game.retry_room is not None
+                self.text(x, y, 'F 사망한 맵 재도전' if retry else 'F 다음 맵' if game.portal_open else '보상 획득 필요' if game.room_clear else '전투 완료 필요',
+                          'F: retry failed room' if retry else 'F: next map' if game.portal_open else 'Collect rewards' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
         elif game.checkpoint.can_activate(game.player):
             self.text(640, 565, '체크포인트 활성' if game.checkpoint.active else '↑ 체크포인트 활성화',
                       'Checkpoint active' if game.checkpoint.active else 'UP: activate checkpoint', centered=True)

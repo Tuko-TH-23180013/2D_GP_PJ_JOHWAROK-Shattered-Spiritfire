@@ -224,7 +224,7 @@ class Game:
         cp_color = (90, 245, 190) if self.checkpoint.active else (80, 130, 190)
         draw_world(cx - 16, cy, cx + 16, cy + 110, *cp_color, filled=True)
         draw_world(cx - 32, cy + 75, cx + 32, cy + 90, *cp_color, filled=True)
-        if self.checkpoint.can_activate(player) and not self.checkpoint.active:
+        if not hasattr(self, 'room_index') and self.checkpoint.can_activate(player) and not self.checkpoint.active:
             draw_world(cx - 4, cy + 125, cx + 4, cy + 150, 240, 240, 170, filled=True)
             draw_world(cx - 12, cy + 138, cx + 12, cy + 145, 240, 240, 170, filled=True)
         visible_enemies = self.enemies + ([self.boss] if self.boss_active and
@@ -351,6 +351,8 @@ class MapGame(Game):
     def __init__(self):
         super().__init__()
         self.saved_room = None
+        self.revive_available = False
+        self.retry_room = None
         self.cleared_rooms = set()
         self.projectiles = []
         from reward_system import RewardSystem
@@ -384,6 +386,9 @@ class MapGame(Game):
             self.rewards.bank_pending()
         self.rewards.reset_room()
         self.stage = ROOMS[index]
+        if self.stage.category == 'save' and self.saved_room is None:
+            self.saved_room = index
+            self.revive_available = True
         from stage_portal import PortalVisual
         self.portal_visual=PortalVisual()
         self.abilities.effects.clear()
@@ -408,7 +413,7 @@ class MapGame(Game):
         self.dummy.hp = 0
         self.dummy.x = -1000
         self.checkpoint = Checkpoint((640, 100) if self.stage.category == 'save' else (-1000, 100))
-        self.checkpoint.active = self.stage.category == 'save' and self.saved_room is not None
+        self.checkpoint.active = self.stage.category == 'save' and self.revive_available
         self.projectiles.clear()
         self.at_boss_gate = self.victory = False
         self.inputs = InputState()
@@ -428,13 +433,38 @@ class MapGame(Game):
         self.abilities = Abilities()
         self.rewards.reset_run()
         self.saved_room = None
+        self.revive_available = False
+        self.retry_room = None
         self.cleared_rooms = set()
         self.player.equipment = self.gear.equipment
         self.player.abilities = self.abilities
         self.player.refresh_stats()
         self.run_dead = True
 
+    def handle_death(self):
+        """One regional retry: keep collected growth, replay the failed room fresh."""
+        if self.revive_available and self.saved_room is not None and not self.victory:
+            self.revive_available = False
+            self.retry_room = self.room_index if self.stage.category != 'save' else None
+            self.cleared_rooms.discard(self.room_index)
+            weapon = self.player.weapon
+            self.abilities.giant_remaining = 0
+            self.abilities.cooldowns = dict.fromkeys(self.abilities.cooldowns, 0.0)
+            self.enter_room(self.saved_room, weapon=weapon)
+            self.player.hp = self.player.max_hp
+            self.player.x, self.player.y = self.checkpoint.spawn
+            self.player.grounded = True
+            self.camera.follow(self.player)
+        else:
+            self.clear_run()
+
     def update(self, dt):
+        if sdl2.SDLK_r in self.inputs.pressed:
+            self.restart()
+            return
+        if self.player.hp <= 0 and not self.run_dead:
+            self.handle_death()
+            return
         if self.gear.chest_open is not None:
             if sdl2.SDLK_TAB in self.inputs.pressed:
                 self.gear.chest_open = None
@@ -450,13 +480,8 @@ class MapGame(Game):
             from equipment_ui import handle_clicks
             handle_clicks(self)
             return
-        if self.player.hp <= 0 and not self.run_dead:
-            self.clear_run()
         if sdl2.SDLK_F2 in self.inputs.pressed:
             self.show_hitboxes = not self.show_hitboxes
-        if sdl2.SDLK_r in self.inputs.pressed:
-            self.restart()
-            return
         if self.player.hp <= 0:
             return
         if self.victory:
@@ -514,8 +539,8 @@ class MapGame(Game):
                 for actor in actors:
                     actor.attack = None
                 self.projectiles.clear()
-                self.clear_run()
-                break
+                self.handle_death()
+                return
             first = False
         if self.stage.category=='normal':
             # Leave headroom for the physical portal near the exit, without zooming.
@@ -538,10 +563,11 @@ class MapGame(Game):
                             and self.player.y + self.player.height > gate.bottom
                             and self.player.y < gate.top and self.player.grounded)
         if sdl2.SDLK_f in self.inputs.pressed and not item_interaction and self.player.hp > 0 and not self.victory:
-            if self.stage.category == 'save' and self.checkpoint.activate(self.player):
-                self.saved_room = self.room_index
             if self.at_boss_gate and self.portal_open:
-                self.enter_room(self.room_index + 1, self.player.hp, self.player.weapon)
+                target = self.room_index + 1
+                if self.stage.category == 'save' and self.retry_room is not None:
+                    target, self.retry_room = self.retry_room, None
+                self.enter_room(target, self.player.hp, self.player.weapon)
 
 
 def run(frame_hook=None):
@@ -601,8 +627,10 @@ def run(frame_hook=None):
                              f" | {game.boss.pattern}: {game.boss.state}"
                              f" | Player HP {game.player.hp} | X: attack | C: jump | Z: dash | Space: switch | R: retry")
                 if isinstance(game, MapGame):
-                    title = (f"JOHWAROK / DEMO | {game.room_index + 1}/7 {game.stage.name}"
-                             f" | HP {game.player.hp} | Up: exit / save | R: restart | Esc: quit")
+                    from map_route import ROOMS
+                    title = (f"JOHWAROK / DEMO | {game.room_index + 1}/{len(ROOMS)} {game.stage.name}"
+                             f" | HP {game.player.hp} | Revive {int(game.revive_available)}"
+                             " | F: portal | R: new run | Esc: quit")
                 sdl2.SDL_SetWindowTitle(p2d.window, title.encode("utf-8"))
                 fps_elapsed = 0.0
                 fps_frames = 0

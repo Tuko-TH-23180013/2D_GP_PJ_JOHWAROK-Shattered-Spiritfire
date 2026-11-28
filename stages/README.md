@@ -7,7 +7,7 @@ encounters는 입장 시 전부 생성되는 적의 배치 그룹이다. reward_
 좌표는 월드 왼쪽 아래 기준. platforms=[left,bottom,right,top,one_way].
 spawn=[kind,x,y]이며 지상 적 y는 지지 발판 top과 일치해야 한다.
 route=[player_left_x,feet_y]는 자동 실제 물리 검사와 시연의 경유 지점이며 자동 플레이 기능이 아니다.
-보스/쉼터는 기존 전투장·세이브 정책을 독립 파일로 옮겼다. 보스 패턴은 변경하지 않았다.
+보스 패턴은 유지한다. 쉼터는 임시 상점이며 최초 입장 시 지역1회 부활을 등록한다. 부활 시 상점으로 복귀하고 F로 사망한 맵을 새로 도전한다. 반복 처치 재화 획득을 허용한다.
 실행 검사: unittest tests.test_platform_stages / tools/demo_platform_stages.py.
 몬스터 수·단차90·포탈 위치·지도 크기는 밸런스 확정 전 시험 배치다.
 
