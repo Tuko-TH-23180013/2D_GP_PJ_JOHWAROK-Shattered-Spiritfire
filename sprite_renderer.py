@@ -36,6 +36,25 @@ class DemoSprites:
         import sdl2
         if monster.death_done:
             return
+        from normal_monster_visual import ATLAS, ROOT, frame, source_rect, geometry, opacity
+        if monster.kind in ATLAS:
+            key = 'detail_'+monster.kind
+            if key not in self.monster_images:
+                self.monster_images[key] = p2d.load_image(str(ROOT / (monster.kind+'.png')))
+                sdl2.SDL_SetTextureScaleMode(self.monster_images[key].texture,sdl2.SDL_ScaleModeNearest)
+            image = self.monster_images[key]
+            tint = (255,145,145) if monster.hit_flash > 0 else (255,255,255)
+            sdl2.SDL_SetTextureColorMod(image.texture,*tint)
+            image.opacify(opacity(monster))
+            try:
+                x,y,w,h = geometry(monster)
+                facing = monster.attack.facing if monster.attack else monster.facing
+                image.clip_composite_draw(*source_rect(monster.kind,frame(monster)),0,
+                    'h' if facing < 0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
+            finally:
+                image.opacify(1)
+                sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
+            return
         sheet_id, frame = pose(monster)
         sheet = CATALOG[sheet_id]
         if sheet_id not in self.monster_images:
