@@ -4,6 +4,7 @@ from math import sin, cos, pi
 
 ENLARGE_LIFETIME = .72
 BLINK_LIFETIME = .42
+BLINK_TALISMANS = 5  # Per endpoint; demo paper charms, no damage/collision.
 
 @dataclass
 class CastEffect:
@@ -47,6 +48,27 @@ def draw_effects(effects,camera):
                         r=(15+75*t)*e.scale
                         block(cx+cos(a)*r,cy+38*e.scale+sin(a)*r,
                               2*e.scale,6*e.scale,(183,250,255),fade*.8)
+                    # Paper charms tumble outward at departure and orbit at arrival.
+                    for i in range(BLINK_TALISMANS):
+                        a=i*2*pi/BLINK_TALISMANS + (t*3 if endpoint else -t)
+                        r=(30+55*t if endpoint==0 else 42+12*t)*e.scale
+                        px=cx+cos(a)*r
+                        py=cy+42*e.scale+sin(a)*r*.85+12*t
+                        flutter=sin(t*18+i*2)
+                        w=(7+abs(flutter)*5)*e.scale
+                        h=23*e.scale
+                        opacity=(1-t)**.8*.95
+                        # A stepped slant gives each strip a fluttering pixel silhouette.
+                        for row in range(5):
+                            ox=(row-2)*flutter*1.6*e.scale
+                            yy=py+row*h/5
+                            block(px+ox-1,yy-1,w+2,h/5+1,(116,65,38),opacity)
+                            block(px+ox,yy,w,h/5,(247,213,137),opacity)
+                            block(px+ox+w*.48,yy+1,2*e.scale,h/5,(164,43,49),opacity)
+                            if row in (1,3):
+                                block(px+ox+1,yy+2,w-2,2*e.scale,(184,48,47),opacity)
+                        block(px+flutter*3*e.scale,py+h,3*e.scale,3*e.scale,
+                              (227,252,218),fade)
                 # Only the actual collision-clipped segment emits connecting motes.
                 for i in range(1,24):
                     u=i/24
