@@ -88,7 +88,7 @@ class HealingTests(unittest.TestCase):
     def test_pickup_removed_and_room_transition_clears_drops(self):
         game = MapGame()
         game.player.hp = 30
-        game.rewards.orbs = [VitalityOrb(100, 100)]
+        game.rewards.orbs = [VitalityOrb(game.player.x, game.player.y)]
         game.update(.02)
         self.assertEqual(game.player.hp, 50)
         self.assertFalse(game.rewards.orbs)

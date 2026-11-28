@@ -17,16 +17,23 @@ def save(file, width, start, exit, platforms, route, kinds, placements, concept)
     p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 def main():
-    # Roofs alternate with ground courtyards; a low exit after the final drop.
-    save('01_village_roofs.json',2800,[100,100],[2630,100],
-         [(260,600,190),(600,980,280),(1020,1320,190),
-          (1540,1840,190),(1840,2220,280),(2250,2520,190)],
-         [[100,100],[350,190],[720,280],[1120,190],[1420,100],
-          [1630,190],[1970,280],[2340,190],[2640,100]],
-         ['jangseung','mask','sotdae'],
-         [(330,190),(480,190),(710,280),(890,280),(1110,190),(1280,100),
-          (1450,100),(1610,190),(1770,190),(1950,280),(2290,190),(2530,100)],
-         'Broken roof bridges and ground courtyards; descend to the village gate.')
+    # Compact combat bowl: solid banks, central melee floor, side firing shelves.
+    save('01_village_roofs.json',2000,[100,280],[1840,280],
+         [(400,640,190),(750,1250,280),(1380,1610,190),
+          (220,540,460),(1460,1780,460)],
+         [[100,280],[300,460],[350,280],[510,190],[720,100],
+          [830,280],[1100,280],[1200,100],[1430,190],[1580,280],
+          [1560,460],[1700,280],[1850,280]],
+         ['jangseung','mask','jangseung','mask','mask','jangseung',
+          'ember','ember','mask','sotdae','jangseung','mask'],
+         [(700,100),(900,100),(1120,100),(1280,100),(850,280),(1080,280),
+          (510,190),(1420,190),(300,460),(1550,460),(300,280),(1710,280)],
+         'Combat bowl: solid banks surround a melee courtyard; flank ranged enemies on side shelves.')
+    p=ROOT/'01_village_roofs.json'
+    d=json.loads(p.read_text(encoding='utf-8'))
+    d.update(name='Jangseung sunken courtyard',height=900)
+    d['platforms'] += [[0,0,460,280,False],[1540,0,2000,280,False]]
+    p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     # Clockwise rim and a return to a central exit; upper rim is not the goal.
     save('02_pottery_steps.json',2600,[100,100],[1310,280],
          [(250,530,190),(420,740,280),(280,620,460),(600,940,550),

@@ -12,7 +12,7 @@ class GiantRouteTests(unittest.TestCase):
     def test_all_rooms_recovery_floor_without_waiting_for_expiry(self):
         for room in ROOMS:
             for giant in (False, True):
-                p, world = Player(100, 100), room.create_world()
+                p, world = Player(970 if room is ROOMS[0] else 100, 100), room.create_world()
                 if giant:
                     grant(p)
                     p.abilities.use(p, world)
@@ -21,7 +21,11 @@ class GiantRouteTests(unittest.TestCase):
                     p.update(1/60, 1, False, world)
                     if p.x + p.width >= room.boss_entrance.left:
                         break
-                self.assertGreaterEqual(p.x+p.width, room.boss_entrance.left, room.name)
+                if room is ROOMS[0]:
+                    # Solid bank requires a jump; the courtyard remains safe to fall into.
+                    self.assertAlmostEqual(p.x+p.width,1540)
+                else:
+                    self.assertGreaterEqual(p.x+p.width, room.boss_entrance.left, room.name)
                 self.assertEqual(p.y, 100)
 
     def test_traversal_platform_pair_actual_double_jump_at_multiple_fps(self):

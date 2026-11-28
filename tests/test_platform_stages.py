@@ -5,6 +5,16 @@ from monsters import SPECS
 
 
 class PlatformStagesTests(unittest.TestCase):
+    def test_basin_returns_from_floor_to_both_firing_shelves(self):
+        from dataclasses import replace
+        routes=(((970,100),(510,190),(350,280),(300,460)),
+                ((970,100),(1430,190),(1580,280),(1560,460)))
+        for route in routes:
+            for fps in (20,60,144):
+                for scale in (1,1.6):
+                    p=walk_route(replace(ROOMS[0],route=route),scale,fps)
+                    self.assertAlmostEqual(p.y,460)
+
     def test_granary_recovery_from_floor_to_high_entrance(self):
         from dataclasses import replace
         route=((100,100),(250,190),(500,280),(250,370),(500,460),(250,550),(180,640))

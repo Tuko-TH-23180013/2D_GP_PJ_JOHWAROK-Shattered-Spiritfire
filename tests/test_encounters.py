@@ -10,7 +10,7 @@ class EncounterLayoutTests(unittest.TestCase):
         for room in ROOMS:
             if room.category != 'normal':
                 continue
-            self.assertGreaterEqual(room.height, 1080)
+            self.assertGreaterEqual(room.height, 900)
             self.assertEqual(len(room.encounters), 2)
             self.assertEqual(room.spawns, tuple(s for z in room.encounters for s in z.spawns))
             self.assertEqual(len(room.create_enemies()), len(room.spawns))

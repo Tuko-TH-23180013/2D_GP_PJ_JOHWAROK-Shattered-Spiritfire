@@ -89,7 +89,7 @@ class HUDTests(unittest.TestCase):
         game = MapGame()
         with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
             hud.draw_location(game)
-            self.assertTrue(any('마을 지붕길' in call.args for call in hud.text.call_args_list))
+            self.assertTrue(any('장승마을 움푹마당' in call.args for call in hud.text.call_args_list))
             game.enter_room(3)
             game.checkpoint.active = True
             before = vars(game).copy()
