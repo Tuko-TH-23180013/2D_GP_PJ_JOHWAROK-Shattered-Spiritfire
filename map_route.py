@@ -1,4 +1,4 @@
-"""사용자 요청에 따른 7개 임시 맵. 배치/적 수는 밸런스 조정 전 데이터."""
+"""사용자 요청에 따른 9개 임시 맵. 배치/적 수는 밸런스 조정 전 데이터."""
 from dataclasses import dataclass
 from world import World, Rect
 from monsters import Monster
@@ -26,6 +26,7 @@ class Room:
     route: tuple = ()  # 실제 점프 검증과 길 안내용 경유 지점(플레이어 왼쪽 발 좌표).
     theme: tuple = (110,170,140)
     start_position: tuple = (100,100)
+    art_theme: str = ''
 
     @property
     def regions(self):
@@ -71,6 +72,7 @@ def load_room(filename):
                 route=tuple(tuple(p) for p in data.get('route',())),
                 theme=tuple(data.get('theme',(110,170,140))),
                 start_position=tuple(data.get('start_position',(100,100))),
+                art_theme=data.get('art_theme',''),
                 sections=((0,data['name']),))
 
 

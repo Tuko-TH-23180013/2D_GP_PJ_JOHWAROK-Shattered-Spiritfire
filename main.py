@@ -201,11 +201,18 @@ class Game:
         p2d.clear_canvas()
         p2d.draw_rectangle(0, 0, WINDOW_WIDTH - 1, WINDOW_HEIGHT - 1,
                           24, 28, 36, filled=True)
-        self.visuals.draw_background(self.camera)
-        for solid in self.world.solids:
-            color = getattr(self.stage,'theme',(110,170,140)) if solid.one_way else (95,110,125)
-            draw_world(solid.left, solid.bottom, solid.right, solid.top,
-                              *color, filled=True)
+        from environment_visual import enabled as environment_enabled
+        decorated = hasattr(self,'room_index') and environment_enabled(self.stage)
+        if decorated:
+            self.visuals.environment.draw_background(self.stage,self.camera)
+            self.visuals.environment.draw_props(self.stage,self.camera)
+            self.visuals.environment.draw_terrain(self.stage,self.world,self.camera)
+        else:
+            self.visuals.draw_background(self.camera)
+            for solid in self.world.solids:
+                color = getattr(self.stage,'theme',(110,170,140)) if solid.one_way else (95,110,125)
+                draw_world(solid.left, solid.bottom, solid.right, solid.top,
+                                  *color, filled=True)
         player = self.player
         # 지역 표식은 충돌하지 않는 임시 장승/문 형태다.
         for start, _ in self.stage.regions[1:]:
@@ -222,8 +229,9 @@ class Game:
             draw_world(gate.left, gate.bottom, gate.right, gate.top, 170, 95, 180)
         cx, cy = self.checkpoint.spawn
         cp_color = (90, 245, 190) if self.checkpoint.active else (80, 130, 190)
-        draw_world(cx - 16, cy, cx + 16, cy + 110, *cp_color, filled=True)
-        draw_world(cx - 32, cy + 75, cx + 32, cy + 90, *cp_color, filled=True)
+        if not decorated:
+            draw_world(cx - 16, cy, cx + 16, cy + 110, *cp_color, filled=True)
+            draw_world(cx - 32, cy + 75, cx + 32, cy + 90, *cp_color, filled=True)
         if not hasattr(self, 'room_index') and self.checkpoint.can_activate(player) and not self.checkpoint.active:
             draw_world(cx - 4, cy + 125, cx + 4, cy + 150, 240, 240, 170, filled=True)
             draw_world(cx - 12, cy + 138, cx + 12, cy + 145, 240, 240, 170, filled=True)

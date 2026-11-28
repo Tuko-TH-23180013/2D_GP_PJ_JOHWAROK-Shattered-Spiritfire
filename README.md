@@ -25,6 +25,8 @@ Python/Pico2D 기반 1인 대학 게임 프로젝트입니다. 일반 몬스터 
 
 ## 데모 HUD
 
+일반6맵과 임시상점은 공통 밤마을 배경에 돌·목재·뿌리 지형과 옹기/좌판/곡물/숲/석등 장식을 적용했습니다. 중간·메인 보스 맵은 기존 화면입니다. 리소스·프롬프트: `Sprite_sheet/Environment/village_demo_v1`, [맵별 아트 방향](docs/STAGE_ART_DIRECTION.md), 시연: `tools/demo_environment.py`.
+
 사망·부활은 기본/거대별 전용 데모 시트를 사용합니다. 사망하면 청염으로 사라져 **방망이만 남고**, 부활 기회가 있으면 사망 연출/착지 후 상점에서 몸을 되찾습니다. 사망1초·부활1.2초 시험값이며 연출 동안 일반 조작이 잠깁니다. R 새 판은 가능합니다. 시트/생성 프롬프트: `Sprite_sheet/Hero_life_demo_v1`, 실제 시연: `tools/demo_life_cycle.py`.
 
 기본 방망이 **C 점프 → X 공중 공격**은 `Sprite_sheet/Hero_air_attack_demo_v1`의 전용9프레임 데모를 사용합니다. 준비/타격/회수와 전방 궤적을 연결했으며 공중 단타 판정은 유지합니다. 시연: `tools/demo_air_attack.py`.

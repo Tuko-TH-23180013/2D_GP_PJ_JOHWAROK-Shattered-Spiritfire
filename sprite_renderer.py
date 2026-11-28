@@ -20,6 +20,8 @@ class DemoSprites:
         from life_visual import ROOT as LIFE_ROOT
         self.life_images = {name:p2d.load_image(str(LIFE_ROOT/(name+'_life.png')))
                             for name in ('basic','giant')}
+        from environment_visual import EnvironmentVisual
+        self.environment = EnvironmentVisual()
         from giant_visual import ROOT as GIANT_ROOT
         self.giant_hero = p2d.load_image(str(GIANT_ROOT / 'hero_giant.png'))
         self.giant_fx = p2d.load_image(str(GIANT_ROOT / 'giant_fx.png'))
