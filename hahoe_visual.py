@@ -18,7 +18,7 @@ def pose(actor):
     if actor.hp<=0:
         age=actor.death_age
         if age<MASK_FALL_SECONDS:
-            return 'death',segment(age/MASK_FALL_SECONDS,0,8)
+            return 'collapse',segment(age/MASK_FALL_SECONDS,0,8)
         age-=MASK_FALL_SECONDS
         if age<BODY_RELEASE_SECONDS:
             return 'release',segment(age/BODY_RELEASE_SECONDS,0,8)
