@@ -208,11 +208,12 @@ class Monster(DemoLife, Enemy):
                         self.vy = 350
                         landed = False
                 if self.kind == 'sotdae':
-                    old_x = self.x
                     vx, vy = self.dive_velocity
-                    world.move_x(self, vx * dt)
-                    _, hit = world.move_y(self, vy * dt)
-                    if hit or abs(self.x - old_x - vx * dt) > 1e-6:
+                    dx, dy = vx*dt, vy*dt
+                    target_x, target_y = self.x+dx, self.y+dy
+                    platforms = tuple(s for s in world.solids if s.one_way)
+                    self.x,self.y = world.sweep_position(self,dx,dy,platforms)
+                    if abs(self.x-target_x)>1e-6 or abs(self.y-target_y)>1e-6:
                         self.recover()
                 elif self.kind == 'mask':
                     world.move_x(self, self.attack.facing * 260 * dt)

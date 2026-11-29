@@ -87,6 +87,16 @@ class MonsterTests(unittest.TestCase):
                 self.assertIsNot(enemy.attack, attack)
                 self.player.x = 580
 
+    def test_bird_dives_through_drop_platform_and_stops_at_floor(self):
+        for fps in (20,60,144):
+            bird = Monster('sotdae', 500, 248)
+            world = World([Rect(0,0,1200,100), Rect(400,182,700,190,True)])
+            self.player.x = 500
+            for _ in range(fps):
+                bird.update(1/fps,self.player,world)
+            self.assertAlmostEqual(bird.y,100)
+            self.assertEqual(bird.state,'RECOVERY')
+
     def test_ember_emits_one_independent_projectile(self):
         enemy = Monster('ember', 500, 100)
         self.advance(enemy, .8)
