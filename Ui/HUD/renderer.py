@@ -20,7 +20,8 @@ class HUD:
         for image in self.images.values():
             sdl2.SDL_SetTextureScaleMode(image.texture, sdl2.SDL_ScaleModeNearest)
         from skill_catalog import SKILLS
-        for name in {info.icon for info in SKILLS.values()}:
+        from .icon_theme import TILES
+        for name in {info.icon for info in SKILLS.values()} | {tile.atlas for tile in TILES.values()}:
             # 고해상도 아이콘을 45~78px로 줄일 때 세부 픽셀이 점 잡음이 되지 않게 한다.
             sdl2.SDL_SetTextureScaleMode(self.images[name].texture,sdl2.SDL_ScaleModeLinear)
         # 시스템 한글 폰트는 복제/배포하지 않는다. 없는 환경은 동봉 폰트/영문 사용.
@@ -39,6 +40,9 @@ class HUD:
         self.text_cache.draw(font,value,x,y,color,centered)
 
     def asset(self, name, x, y, w, h):
+        from .icon_theme import draw as draw_themed_icon
+        if draw_themed_icon(self,name,x,y,w,h):
+            return
         self.images[name].draw(round(x), round(y), round(w), round(h))
 
     def meter(self, name, left, y, width, height, value):
