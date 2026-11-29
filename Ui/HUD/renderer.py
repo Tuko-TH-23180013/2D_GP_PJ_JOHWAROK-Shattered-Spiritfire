@@ -136,6 +136,12 @@ class HUD:
             self.text(640, 565, '↑ 보스 도전', 'UP: challenge boss', centered=True)
 
     def draw(self, game):
+        if getattr(game,'intro',None) is not None:
+            from hahoe_intro import draw_overlay
+            from pause_menu import draw as draw_pause
+            draw_overlay(self,game)
+            draw_pause(self,game)
+            return
         from .play import draw as draw_play
         draw_play(self, game)
         self.draw_boss(game)

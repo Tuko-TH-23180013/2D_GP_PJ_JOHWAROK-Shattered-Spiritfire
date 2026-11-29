@@ -119,10 +119,10 @@ class EnvironmentVisual:
         vertical=min(height-720,max(0,camera.y*.08))
         image.draw(x,height/2-vertical,width,height)
 
-    def draw_props(self,room,camera):
+    def draw_props(self,room,camera,gust=0.):
         import sdl2
         from guard_aftermath import draw as draw_traces
-        draw_traces(self.guard_traces,room,camera)
+        draw_traces(self.guard_traces,room,camera,gust)
         for index,x,y,height in decorations(room):
             sheet=ROUTE_PROPS if index>=9 else PROPS
             image=self.route_props if index>=9 else self.props

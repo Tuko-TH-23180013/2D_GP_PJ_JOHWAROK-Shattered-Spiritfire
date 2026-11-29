@@ -99,6 +99,7 @@ class Game:
     def release_assets(self):
         sdl2.SDL_ShowCursor(sdl2.SDL_ENABLE)
         if self.visuals is not None:
+            self.visuals.intro_audio.stop()
             canvas = getattr(self.visuals.hud, 'equipment_canvas', None)
             if canvas is not None:
                 canvas.close()
@@ -220,7 +221,8 @@ class Game:
         decorated = hasattr(self,'room_index') and environment_enabled(self.stage)
         if decorated:
             self.visuals.environment.draw_background(self.stage,self.camera)
-            self.visuals.environment.draw_props(self.stage,self.camera)
+            intro=getattr(self,'intro',None)
+            self.visuals.environment.draw_props(self.stage,self.camera,intro.gust if intro else 0.)
             self.visuals.environment.draw_terrain(self.stage,self.world,self.camera)
         else:
             self.visuals.draw_background(self.camera)
@@ -276,6 +278,10 @@ class Game:
                 from hahoe_wave import draw as draw_wave
                 draw_wave(shot,self.camera)
         for enemy in visible_enemies:
+            if enemy is self.boss and getattr(self,'intro',None) is not None:
+                from hahoe_intro import draw_actor
+                draw_actor(self.visuals,self)
+                continue
             self.visuals.draw_attack_telegraph(enemy, self.camera)
             from skill_stun_visual import draw as draw_skill_stun
             draw_skill_stun(enemy,self.camera)
@@ -410,6 +416,7 @@ class MapGame(Game):
         self.revive_available = False
         self.retry_room = None
         self.cleared_rooms = set()
+        self.seen_intros = set()  # 실행 세션 동안 유지. 새 판도 재관람을 강요하지 않는다.
         self.projectiles = []
         from reward_system import RewardSystem
         self.rewards = RewardSystem()
@@ -433,7 +440,8 @@ class MapGame(Game):
                     and all(chest.opened for chest in self.gear.chests))
         return self.stage.category == 'save' or self.room_clear
 
-    def enter_room(self, index, hp=None, weapon='basic'):
+    def enter_room(self, index, hp=None, weapon='basic', *, play_intro=False):
+        # 직접 진입은 검사/도구용. 실제 문·포탈 이동은 play_intro=True로 호출한다.
         skills = self.player.skills
         skills.cancel(self.player)
         from map_route import ROOMS
@@ -471,6 +479,11 @@ class MapGame(Game):
         self.encounters = EncounterFlow(self.stage.encounters, self.enemies)
         self.boss = self.stage.create_boss()
         self.boss_active = self.boss is not None
+        self.intro = None
+        if play_intro and getattr(self.boss,'kind',None)=='hahoe':
+            from hahoe_intro import Introduction
+            self.intro=Introduction(short='hahoe' in self.seen_intros)
+            self.boss.facing=-1
         self.dummy = TrainingDummy()
         self.dummy.hp = 0
         self.dummy.x = -1000
@@ -564,14 +577,39 @@ class MapGame(Game):
             self.inputs=InputState()
 
     def update(self, dt):
+        if self.visuals is not None:
+            self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
         if self.pause.update(self.inputs):
+            if self.visuals is not None:
+                self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
             return
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
             return
         if self.gate_opening.opening:
             if self.gate_opening.update(dt):
-                self.enter_room(self.room_index+1,hp=self.player.hp,weapon=self.player.weapon)
+                self.enter_room(self.room_index+1,hp=self.player.hp,weapon=self.player.weapon,play_intro=True)
+            return
+        if self.intro is not None:
+            # 외부 상태 변경/검사로 이미 사망했다면 컷신보다 사망 처리를 우선한다.
+            if self.player.hp<=0 or self.boss.hp<=0:
+                self.intro=None
+                self.camera.zoom=self.stage.camera_zoom
+                self.camera.shake=(0.,0.)
+                self.camera.follow(self.player)
+                if self.visuals is not None:self.visuals.intro_audio.stop()
+                if self.player.hp<=0:self.handle_death()
+                return
+            if self.intro.update(dt,sdl2.SDLK_f in self.inputs.held):
+                self.seen_intros.add('hahoe')
+                self.intro=None
+                self.inputs=InputState()
+                self.camera.zoom=self.stage.camera_zoom
+                self.camera.shake=(0.,0.)
+                self.camera.follow(self.player)
+                if self.visuals is not None:self.visuals.intro_audio.stop()
+            else:
+                self.intro.camera(self)
             return
         if self.life is not None:
             self.camera.shake=(0.,0.)
@@ -703,7 +741,7 @@ class MapGame(Game):
                 if self.stage.category == 'save' and self.retry_room is not None:
                     target, self.retry_room = self.retry_room, None
                 self.gear.bank_drops(self.rewards)
-                self.enter_room(target, self.player.hp, self.player.weapon)
+                self.enter_room(target, self.player.hp, self.player.weapon,play_intro=True)
 
 
 def run(frame_hook=None):

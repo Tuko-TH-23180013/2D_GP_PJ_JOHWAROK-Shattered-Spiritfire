@@ -26,7 +26,7 @@ LAYOUTS={
     'sanctuary':((3,220,100,60),(0,280,100,35)),
     'hahoe_approach':((0,270,100,42),(1,370,100,95),(4,510,100,125),
                        (3,650,100,65),(6,760,100,120),(5,860,100,85),(2,925,100,70)),
-    'hahoe_arena':((4,180,100,115),(1,280,100,80)),
+    'hahoe_arena':((4,180,100,115),(1,280,100,80),(4,820,100,110),(2,1150,100,70)),
 }
 
 
@@ -42,13 +42,16 @@ def placements(room):
     return tuple(result)
 
 
-def draw(image,room,camera):
+def draw(image,room,camera,gust=0.):
     import sdl2
+    from math import sin,cos
     sdl2.SDL_SetTextureColorMod(image.texture,190,195,205)
     try:
         for trace in placements(room):
             l,t,w,h=ATLAS['frames'][trace.kind];height=trace.width*h/w
             if trace.x+trace.width/2<camera.x or trace.x-trace.width/2>camera.x+camera.visible_width:continue
-            image.clip_composite_draw(l,image.h-t-h,w,h,0,'h' if trace.flip else '',
-                *camera.screen_point(trace.x,trace.y+height/2),trace.width*camera.zoom,height*camera.zoom)
+            angle=gust if trace.kind==2 else 0.
+            image.clip_composite_draw(l,image.h-t-h,w,h,angle,'h' if trace.flip else '',
+                *camera.screen_point(trace.x-sin(angle)*height/2,trace.y+cos(angle)*height/2),
+                trace.width*camera.zoom,height*camera.zoom)
     finally:sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
