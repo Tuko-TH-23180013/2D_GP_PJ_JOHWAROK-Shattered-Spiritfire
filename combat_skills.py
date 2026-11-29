@@ -70,7 +70,8 @@ class CombatSkills:
             return pair[0]+(pair[1]-pair[0])*self.power
         data = AttackData('혼불 폭쇄',0,cfg.S_DURATION,cfg.S_RECOVERY,
                           round(lerp(cfg.S_DAMAGE)),4,lerp(cfg.S_REACH),
-                          lerp(cfg.S_HEIGHT),cfg.S_HITSTUN)
+                          lerp(cfg.S_HEIGHT),cfg.S_HITSTUN,
+                          cfg.S_FULL_CHARGE_STUN if self.power >= 1 else 0)
         p.attack = Attack(p,data,not p.grounded)
         p.attack_queued = False
         return True

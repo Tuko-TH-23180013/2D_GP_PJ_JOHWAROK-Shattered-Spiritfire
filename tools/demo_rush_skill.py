@@ -48,6 +48,12 @@ def main():
                 if tick==40 and scenario=='charged':
                     assert g.player.skills.charge_ratio==1
                     capture('johwarok-skill-charge-ready.png')
+                if tick==release_tick+15 and scenario=='charged':
+                    assert all(t.skill_stun_remaining>0 for t in targets)
+                    assert all(t.stagger_remaining==0 and t.attack is None for t in targets)
+                    capture('johwarok-skill-stun.png')
+                if tick==release_tick+4 and scenario=='tap':
+                    assert all(t.skill_stun_remaining==0 for t in targets)
                 present()
                 p2d.delay(.016)
             if scenario!='air':

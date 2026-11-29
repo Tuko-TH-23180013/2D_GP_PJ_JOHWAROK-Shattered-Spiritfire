@@ -10,6 +10,8 @@ ATLAS = json.loads((ROOT / 'atlas.json').read_text(encoding='utf-8'))
 def frame(actor):
     if actor.hp <= 0:
         return 7 if actor.death_age < duration(actor.kind+'_death')*.4 else 8
+    if getattr(actor,'skill_stun_remaining',0)>0:
+        return 0  # 다운/기절 자세 대신 원래 서 있는 자세와 머리 위 표식.
     if actor.hitstun_remaining > 0:
         return 6
     a = actor.attack

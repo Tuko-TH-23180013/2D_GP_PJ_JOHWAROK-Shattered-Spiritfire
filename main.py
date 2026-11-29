@@ -260,6 +260,8 @@ class Game:
                          (self.boss.hp > 0 or (hasattr(self.boss, 'death_done') and not self.boss.death_done)) else [])
         for enemy in visible_enemies:
             self.visuals.draw_attack_telegraph(enemy, self.camera)
+            from skill_stun_visual import draw as draw_skill_stun
+            draw_skill_stun(enemy,self.camera)
             if hasattr(enemy, 'kind'):
                 self.visuals.draw_monster(enemy, self.camera)
                 if enemy.hp <= 0:

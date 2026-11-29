@@ -15,6 +15,7 @@ class AttackData:
     reach: float
     height: float
     hitstun: float | None = None  # None이면 대상의 기존 평타 피격 정책.
+    skill_stun: float = 0.0  # 강인도와 독립. 지원하는 일반 적에게만 적용.
 
 
 # 3단계 연습용 임시 수치. 기획 확정 수치가 아니다.

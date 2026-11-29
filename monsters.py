@@ -91,12 +91,25 @@ class Monster(DemoLife, Enemy):
         self.triggered = False
         self.dive_velocity = (0, 0)
         self.hitstun_remaining = 0.0
+        self.skill_stun_remaining = 0.0
+        self.skill_stun_age = 0.0
+
+    def apply_skill_stun(self, duration):
+        if self.hp <= 0:
+            return
+        self.skill_stun_remaining = max(self.skill_stun_remaining,duration)
+        self.skill_stun_age = 0.0
+        self.state,self.attack = 'STUN',None
+        self.projectiles.clear()
+        self.triggered = False
+        self.dive_velocity = (0,0)
 
     def on_combat_hit(self):
         super().on_combat_hit()
         if self.hp <= 0:
             self.projectiles.clear()
             self.hitstun_remaining = 0.0
+            self.skill_stun_remaining = 0.0
         else:
             self.hitstun_remaining = NORMAL_HITSTUN
             self.state, self.attack = 'HURT', None
@@ -143,6 +156,12 @@ class Monster(DemoLife, Enemy):
             if hit:
                 self.vy = 0
         self.cooldown = max(0, self.cooldown - dt)
+        if self.skill_stun_remaining > 0:
+            self.skill_stun_remaining = max(0,self.skill_stun_remaining-dt)
+            self.skill_stun_age += dt
+            self.hitstun_remaining = max(0,self.hitstun_remaining-dt)
+            self.state,self.attack = 'STUN',None
+            return
         if self.hitstun_remaining > 0:
             self.hitstun_remaining = max(0, self.hitstun_remaining - dt)
             self.state, self.attack = 'HURT', None

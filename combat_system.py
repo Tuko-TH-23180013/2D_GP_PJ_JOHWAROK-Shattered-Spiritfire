@@ -63,6 +63,8 @@ class CombatSystem:
                     target.on_combat_hit()
                     if attack.data.hitstun is not None and hasattr(target, 'hitstun_remaining') and target.hp > 0:
                         target.hitstun_remaining = max(previous_stun, attack.data.hitstun)
+                if attack.data.skill_stun > 0 and target.hp > 0 and hasattr(target, 'apply_skill_stun'):
+                    target.apply_skill_stun(attack.data.skill_stun)
 
     def update_target(self, target, dt):
         target.hit_flash = max(0.0, target.hit_flash - dt)
