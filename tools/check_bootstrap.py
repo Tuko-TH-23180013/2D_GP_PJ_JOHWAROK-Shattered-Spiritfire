@@ -1,4 +1,4 @@
-"""실제 창에서 전환·공격을 주입하고 Esc/종료 두 경로를 검사한다."""
+"""실제 창에서 전환·공격을 주입하고 Q/창 종료 두 경로를 검사한다."""
 
 import ctypes
 from pathlib import Path
@@ -33,7 +33,7 @@ def check(exit_type):
             event = sdl2.SDL_Event()
             event.type = exit_type
             if exit_type == sdl2.SDL_KEYDOWN:
-                event.key.keysym.sym = sdl2.SDLK_ESCAPE
+                event.key.keysym.sym = sdl2.SDLK_q
             if sdl2.SDL_PushEvent(ctypes.byref(event)) != 1:
                 raise RuntimeError("SDL 이벤트 주입 실패")
 

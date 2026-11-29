@@ -53,7 +53,7 @@ class InputState:
                 if not event.key.repeat and key not in self.held:
                     self.pressed.add(key)
                 self.held.add(key)
-                if key == sdl2.SDLK_ESCAPE:
+                if key == sdl2.SDLK_q:
                     self.quit_requested = True
             elif event.type == sdl2.SDL_KEYUP:
                 key = event.key.keysym.sym
@@ -77,6 +77,8 @@ def poll_events():
 class Game:
     def __init__(self):
         self.inputs = InputState()
+        from pause_menu import PauseMenu
+        self.pause = PauseMenu()
         self.elapsed = 0.0
         self.stage = VillageStage()
         self.world = self.stage.create_world()
@@ -128,6 +130,8 @@ class Game:
         self.camera.follow(self.player)
 
     def update(self, dt):
+        if self.pause.update(self.inputs):
+            return
         if sdl2.SDLK_F2 in self.inputs.pressed:
             self.show_hitboxes = not self.show_hitboxes
         if sdl2.SDLK_r in self.inputs.pressed:
@@ -526,6 +530,8 @@ class MapGame(Game):
             self.inputs=InputState()
 
     def update(self, dt):
+        if self.pause.update(self.inputs):
+            return
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
             return
@@ -678,7 +684,7 @@ def run(frame_hook=None):
             if fps_elapsed >= 0.25 or frames == 1:
                 fps = fps_frames / fps_elapsed if fps_elapsed else 0.0
                 title = (f"{WINDOW_TITLE} | {game.stage.region_at(game.player.x)} | {fps:.0f} FPS | Left/Right: move"
-                         " | C: jump | Down+C: drop | Z: dash | X: attack | Space: switch | R: restart | Esc: quit"
+                         " | C: jump | Down+C: drop | Z: dash | X: attack | Space: switch | R: restart | Esc: pause | Q: quit"
                          f" | Weapon: {WEAPONS[game.player.weapon].name}"
                          f"{' (queued)' if game.player.switch_queued else ''}"
                          f" | Charges: {game.player.dash_charges}/2"
@@ -688,9 +694,9 @@ def run(frame_hook=None):
                          f" | Hazard hits: {game.player.hazard_hits}"
                          f" | Attack: {game.player.attack.data.name + ' ' + game.player.attack.phase if game.player.attack else 'Idle'}")
                 if game.victory:
-                    title = "JOHWAROK - VICTORY! Old Dokkaebi defeated | R: retry | Esc: quit"
+                    title = "JOHWAROK - VICTORY! Old Dokkaebi defeated | R: retry | Esc: pause | Q: quit"
                 elif game.player.hp <= 0:
-                    title = "JOHWAROK - YOU DIED | Press R to restart | Esc: quit"
+                    title = "JOHWAROK - YOU DIED | Press R to restart | Esc: pause | Q: quit"
                 elif game.checkpoint.can_activate(game.player):
                     title = ("JOHWAROK - Checkpoint ACTIVE | R: respawn here" if game.checkpoint.active
                              else "JOHWAROK - Press UP to activate checkpoint | R: restart")
@@ -704,7 +710,7 @@ def run(frame_hook=None):
                     from map_route import ROOMS
                     title = (f"JOHWAROK / DEMO | {game.room_index + 1}/{len(ROOMS)} {game.stage.name}"
                              f" | HP {game.player.hp} | Revive {int(game.revive_available)}"
-                             " | F: portal | R: new run | Esc: quit")
+                             " | F: portal | R: new run | Esc: pause | Q: quit")
                 sdl2.SDL_SetWindowTitle(p2d.window, title.encode("utf-8"))
                 fps_elapsed = 0.0
                 fps_frames = 0

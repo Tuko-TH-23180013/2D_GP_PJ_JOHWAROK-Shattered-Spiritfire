@@ -120,7 +120,7 @@ class HUD:
             return
         if game.victory:
             self.text(640, 380, '수호신 격파', 'VICTORY', centered=True, font=self.title, color=CYAN)
-            self.text(640, 335, 'R 다시 도전 · Esc 종료', 'R retry / Esc quit', centered=True)
+            self.text(640, 335, 'R 다시 도전 · ESC 메뉴 · Q 종료', 'R retry / ESC menu / Q quit', centered=True)
         elif game.player.hp <= 0:
             self.text(640, 405, '혼불이 꺼졌습니다', 'YOU DIED', centered=True, color=(255, 170, 180))
             self.text(640, 316, 'R 새 판 시작', 'R new run', centered=True, font=self.small)
@@ -151,3 +151,5 @@ class HUD:
                 draw(self, game)
             from reward_chest_ui import draw as draw_chests
             draw_chests(self, game)
+        from pause_menu import draw as draw_pause
+        draw_pause(self,game)
