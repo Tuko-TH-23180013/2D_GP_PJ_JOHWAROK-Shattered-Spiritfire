@@ -71,6 +71,8 @@ class ChestTests(unittest.TestCase):
             self.assertTrue(game.portal_open)
             game.inputs.pressed = {sdl2.SDLK_f}
             game.update(.01)
+            for _ in range(50):
+                game.update(1/60)
             self.assertEqual(game.room_index, index+1)
             self.assertFalse(game.gear.chests)
 

@@ -38,6 +38,7 @@ class MapRouteTests(unittest.TestCase):
         game.inputs.pressed = {sdl2.SDLK_f}
         game.update(.02)
         if game.gate_opening.opening:self.step(game,1.4)
+        if game.crossing:self.step(game,.85)
 
     def test_route_contains_all_monsters_and_requested_order(self):
         self.assertEqual([r.category for r in ROOMS], ['normal']*4+['save','passage','mid']+['normal']*4+['shop','main'])

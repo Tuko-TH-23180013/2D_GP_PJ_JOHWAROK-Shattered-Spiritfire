@@ -12,6 +12,11 @@ def exit_shop(game):
     game.player.grounded = True
     game.inputs.pressed = {sdl2.SDLK_f}
     game.update(.02)
+    for _ in range(52):
+        if not game.crossing:
+            break
+        game.inputs.pressed.clear()
+        game.update(1/60)
 
 
 def finish_life(game):

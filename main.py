@@ -437,6 +437,8 @@ class Game:
             p2d.draw_rectangle(628, 325, 652, 395, 230, 70, 90, filled=True)
             p2d.draw_rectangle(605, 348, 675, 372, 230, 70, 90, filled=True)
         self.visuals.draw_labels(self)
+        if getattr(self,'crossing',None) and not self.pause.state:
+            self.crossing.draw(self)
         p2d.update_canvas()
 
 
@@ -483,6 +485,7 @@ class MapGame(Game):
         from encounter_flow import EncounterFlow
         self.room_index = index
         self.market_arrival = False
+        self.crossing = None
         self.room_started_at = self.elapsed
         self.talking_to = None
         self.shop_menu = None
@@ -657,6 +660,9 @@ class MapGame(Game):
             if self.return_delay <= 0:
                 self.return_home()
             return
+        if self.crossing:
+            self.crossing.update(self,dt)
+            return
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
             return
@@ -826,11 +832,12 @@ class MapGame(Game):
                 target = self.room_index + 1
                 if self.stage.category == 'save' and self.retry_room is not None:
                     target, self.retry_room = self.retry_room, None
+                from market_gate import Crossing,is_market
+                if is_market(self.room_index) or is_market(target):
+                    self.crossing = Crossing(target)
+                    return
                 self.gear.bank_drops(self.rewards)
-                from market_gate import is_market
-                left_market = is_market(self.room_index)
                 self.enter_room(target, self.player.hp, self.player.weapon,play_intro=True)
-                self.market_arrival = left_market
 
 
 def run(frame_hook=None):
