@@ -250,14 +250,25 @@ class Game:
             draw_world(start - 12, 165, start + 32, 175, 160, 130, 70, filled=True)
         gate = self.stage.boss_entrance
         if hasattr(self,'room_index'):
+            import market_gate
+            market = market_gate.is_market(self.room_index)
+            leads_to_market = market_gate.is_market(self.room_index+1)
+            if market or self.market_arrival:
+                sx,sy = self.stage.start_position
+                market_gate.draw(self,sx+18,sy,0)
             if self.stage.category=='normal':
                 from stage_portal import draw_altar
                 draw_altar(self.visuals.altar_image,gate,self.camera,
                            ability=self.room_index==0,opened=self.portal_open)
-                self.portal_visual.draw(self.visuals.portal_image,gate,self.camera)
+                if leads_to_market:
+                    market_gate.draw(self,(gate.left+gate.right)/2,gate.bottom,self.portal_visual.progress)
+                else:
+                    self.portal_visual.draw(self.visuals.portal_image,gate,self.camera)
                 from stage_portal import draw_reward_chest
                 for chest in self.gear.chests:
                     draw_reward_chest(self.visuals.chest_image,chest,self.camera)
+            elif market:
+                market_gate.draw(self,(gate.left+gate.right)/2,gate.bottom,1)
             elif self.stage.category=='passage':
                 from hahoe_precinct import draw_gate
                 draw_gate(self.visuals.hahoe_gate,gate,self.gate_opening,self.camera)
@@ -471,6 +482,7 @@ class MapGame(Game):
         from map_route import ROOMS
         from encounter_flow import EncounterFlow
         self.room_index = index
+        self.market_arrival = False
         self.room_started_at = self.elapsed
         self.talking_to = None
         self.shop_menu = None
@@ -815,7 +827,10 @@ class MapGame(Game):
                 if self.stage.category == 'save' and self.retry_room is not None:
                     target, self.retry_room = self.retry_room, None
                 self.gear.bank_drops(self.rewards)
+                from market_gate import is_market
+                left_market = is_market(self.room_index)
                 self.enter_room(target, self.player.hp, self.player.weapon,play_intro=True)
+                self.market_arrival = left_market
 
 
 def run(frame_hook=None):
