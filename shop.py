@@ -153,8 +153,9 @@ def draw_stalls(game):
         else:
             prop(game,key,x,y,height)
         if key in VOICES:
-            npc_idle.bubble(game,key,x,y+height+28)
-        if nearby(game)==key and not game.shop_menu and not game.life:
+            head = y + (h if key=='merchant' else height)
+            npc_idle.labels(game,key,x,head,'F  '+name if nearby(game)==key else None)
+        elif nearby(game)==key and not game.shop_menu and not game.life:
             game.visuals.hud.text(x,y+height+18,'F  '+name,'F  Shop',centered=True)
 
 

@@ -50,7 +50,8 @@ def draw_residents(game, images):
         x,y = game.camera.screen_point(npc.x,npc.center_y)
         height = width*sprite.h/sprite.w
         npc_idle.draw(game,npc.asset,sprite,(0,0,sprite.w,sprite.h),x,y-height/2,width,height)
-        npc_idle.bubble(game,npc.asset,x,y+height/2)
+        npc_idle.labels(game,npc.asset,x,y+height/2,
+                        'F  대화' if npc is nearby_resident(game) else None)
 
 
 def near_door(game):
@@ -114,7 +115,6 @@ def draw(game):
     else:
         visuals.draw_dash_effect(game.player, game.hero_animation, camera)
         visuals.draw_hero(game.player, game.hero_animation, camera)
-        npc = nearby_resident(game)
         if game.talking_to:
             from equipment_ui import frame
             frame((245, 32, 1035, 150))
@@ -122,9 +122,6 @@ def draw(game):
             hud.text(275, 124, speaker(game.talking_to.asset))
             hud.text(275, 83, game.resident_line)
             hud.text(916, 55, 'F  닫기', 'F  Close')
-        elif npc:
-            x, y = camera.screen_point(npc.x, 210)
-            visuals.hud.text(x, y, 'F  대화', 'F  Talk', centered=True)
         elif near_door(game):
             x, y = camera.screen_point(game.stage.boss_entrance.left + 45, 210)
             visuals.hud.text(x, y, 'F  출정 지도' if home else 'F  장승마을 입장',
