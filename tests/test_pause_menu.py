@@ -29,7 +29,7 @@ class PauseTests(unittest.TestCase):
 
     def test_confirmation_back_dummy_and_resume(self):
         g=MapGame();press(g,sdl2.SDLK_ESCAPE)
-        for name in ('new','settings','controls'):
+        for name in ('settings','controls'):
             click(g,name);self.assertEqual(g.pause.state,'menu')
         click(g,'quit');self.assertEqual(g.pause.state,'confirm')
         press(g,sdl2.SDLK_ESCAPE);self.assertEqual(g.pause.state,'menu')
@@ -44,3 +44,12 @@ class PauseTests(unittest.TestCase):
         for key,wanted in ((sdl2.SDLK_ESCAPE,False),(sdl2.SDLK_q,True)):
             e=sdl2.SDL_Event();e.type=sdl2.SDL_KEYDOWN;e.key.keysym.sym=key
             i.collect([e]);self.assertEqual(i.quit_requested,wanted)
+
+    def test_new_game_returns_home_and_keeps_jade(self):
+        from gamtu import HOME
+        g=MapGame()
+        g.rewards.gold, g.rewards.jade = 65, 12
+        press(g,sdl2.SDLK_ESCAPE)
+        click(g,'new')
+        self.assertEqual((g.room_index,g.rewards.gold,g.rewards.jade),(HOME,0,12))
+        self.assertIsNone(g.pause.state)

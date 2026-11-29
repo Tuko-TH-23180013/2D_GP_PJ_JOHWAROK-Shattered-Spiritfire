@@ -16,12 +16,12 @@ class PauseMenu:
         return [(name,(460,450-i*60,820,498-i*60),ko,en,enabled)
                 for i,(name,ko,en,enabled) in enumerate((
                     ('resume','돌아가기','Resume',True),
-                    ('new','새 게임 · 준비 중','New game / Coming soon',False),
+                    ('new','새 게임','New game',True),
                     ('settings','설정 · 준비 중','Settings / Coming soon',False),
                     ('controls','조작 · 준비 중','Controls / Coming soon',False),
                     ('quit','게임 종료','Quit game',True)))]
 
-    def update(self,inputs):
+    def update(self,inputs,new_game=None):
         if sdl2.SDLK_ESCAPE in inputs.pressed:
             if self.state is None:
                 self.state='menu'
@@ -39,6 +39,9 @@ class PauseMenu:
                     if action=='resume':
                         self.state=None
                         inputs.held.clear()
+                    elif action=='new' and new_game:
+                        self.state=None
+                        new_game()
                     elif action=='quit':
                         self.state='confirm'
                     elif action=='no':

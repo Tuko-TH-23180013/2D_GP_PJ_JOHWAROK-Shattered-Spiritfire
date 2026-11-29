@@ -131,7 +131,7 @@ class Game:
         self.camera.follow(self.player)
 
     def update(self, dt):
-        if self.pause.update(self.inputs):
+        if self.pause.update(self.inputs, self.restart):
             return
         if sdl2.SDLK_F2 in self.inputs.pressed:
             self.show_hitboxes = not self.show_hitboxes
@@ -543,6 +543,12 @@ class MapGame(Game):
         self.player.refresh_stats()
         self.run_dead = True
 
+    def return_home(self):
+        from gamtu import HOME
+        self.clear_run()
+        self.run_dead = False
+        self.enter_room(HOME)
+
     def handle_death(self):
         from life_visual import LifeVisual
         if self.life is not None:
@@ -603,7 +609,7 @@ class MapGame(Game):
     def update(self, dt):
         if self.visuals is not None:
             self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
-        if self.pause.update(self.inputs):
+        if self.pause.update(self.inputs, self.return_home):
             if self.visuals is not None:
                 self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
             return
