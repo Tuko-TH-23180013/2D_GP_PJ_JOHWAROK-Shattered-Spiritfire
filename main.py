@@ -52,6 +52,8 @@ class InputState:
                 key = event.key.keysym.sym
                 if not event.key.repeat and key not in self.held:
                     self.pressed.add(key)
+                if event.key.repeat and key not in self.held:
+                    continue
                 self.held.add(key)
                 if key == sdl2.SDLK_q:
                     self.quit_requested = True
@@ -840,7 +842,7 @@ class MapGame(Game):
                 self.enter_room(target, self.player.hp, self.player.weapon,play_intro=True)
 
 
-def run(frame_hook=None):
+def run(frame_hook=None, startup_hook=None):
     """frame_hook은 실제 SDL 이벤트를 주입하는 실행 검증용이다."""
     p2d.open_canvas(WINDOW_WIDTH, WINDOW_HEIGHT, sync=True)
     try:
@@ -851,7 +853,17 @@ def run(frame_hook=None):
             raise RuntimeError("논리 화면 크기를 설정하지 못했습니다.")
         sdl2.SDL_SetWindowResizable(p2d.window, sdl2.SDL_TRUE)
         sdl2.SDL_MaximizeWindow(p2d.window)
+        from startup_screen import wait_for_start
+        sdl2.SDL_SetWindowTitle(p2d.window, WINDOW_TITLE.encode("utf-8"))
+        if not wait_for_start(poll_events,startup_hook):
+            return 0
         game = MapGame(start_at_home=True)
+        game.visuals = DemoSprites()
+        # Discard gameplay inputs queued during loading, but honor exits.
+        for event in poll_events():
+            if event.type == sdl2.SDL_QUIT or (event.type == sdl2.SDL_KEYDOWN
+                    and event.key.keysym.sym == sdl2.SDLK_q):
+                return 0
         previous = perf_counter()
         fps_elapsed = 0.0
         fps_frames = 0

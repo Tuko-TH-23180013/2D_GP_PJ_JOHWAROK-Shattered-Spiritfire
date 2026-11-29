@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 정상 실행 시 메인 타이틀에서 ‘아무 키나 눌러 계속’을 표시한다. Q는 종료, 다른 키는 실제 리소스 로딩 화면을 거쳐 감투 거점 진입. 실제 SDL 창에서 ESC 시작과 Q 종료를 입력 주입으로 시연했다. TEMP/johwarok-start-{title,loading,home}.png 캡처 및 전체 검사 372개 통과.
+
 - 시작 화면 2종 디자인. 실행 직후 Ui/Loading/main_title_concept.png의 붓글씨 제목·감투 속 주인공 전신을 보여주고, 게임 리소스 로딩에는 hero_departure_concept.png의 손 위 혼불 클로즈업을 사용한다. 두 장면을 잇는 혼불 전환과 거점 진입은 후속 런타임 구현 대상이다.
 
 - 시작 프레임워크의 로딩 화면 시안 Ui/Loading/hero_departure_concept.png 제작. 기본 폼 외형을 중심으로 감투의 자수 천, 혼불, 장승마을을 배치했다. 원화 검토 단계이며 실제 로딩 화면 연결은 후속 작업이다.

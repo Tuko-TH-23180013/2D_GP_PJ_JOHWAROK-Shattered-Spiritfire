@@ -44,6 +44,7 @@ def inject(frame):
 
 
 if __name__=='__main__':
-    frames=run(frame_hook=inject)
+    from tools.show_startup import continue_title
+    frames=run(frame_hook=inject, startup_hook=continue_title)
     assert frames==71,frames
     print('PASS: ESC menu / quit confirmation / ESC back / No / Yes exits actual loop')

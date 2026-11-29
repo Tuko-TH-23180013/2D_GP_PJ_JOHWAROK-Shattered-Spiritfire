@@ -37,7 +37,8 @@ def check(exit_type):
             if sdl2.SDL_PushEvent(ctypes.byref(event)) != 1:
                 raise RuntimeError("SDL 이벤트 주입 실패")
 
-    frames = run(frame_hook=inject)
+    from tools.show_startup import continue_title
+    frames = run(frame_hook=inject, startup_hook=continue_title)
     assert frames == 60, f"예상하지 못한 종료 시점: {frames}"
     print(f"PASS: {exit_type=}, {frames=}")
 
