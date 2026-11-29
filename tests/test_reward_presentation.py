@@ -6,9 +6,9 @@ from reward_chest_ui import handle_clicks
 
 class RewardPresentationTests(unittest.TestCase):
     def test_every_item_has_a_contained_demo_icon(self):
-        from reward_icons import ATLAS,KEYS
+        from reward_icons import ATLAS,KEYS,RELICS
         from equipment import ITEMS
-        self.assertEqual(set(KEYS),set(ITEMS))
+        self.assertEqual(set(KEYS)|set(RELICS),set(ITEMS))
         self.assertEqual(len(ATLAS['frames']),len(KEYS))
         for frame in ATLAS['frames']:
             x,y,w,h=frame['content']

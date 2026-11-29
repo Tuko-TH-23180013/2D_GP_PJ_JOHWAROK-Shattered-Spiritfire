@@ -7,9 +7,9 @@ def draw(hud, game):
     from reward_icons import draw as draw_item,ATLAS,KEYS
     gear, player = game.gear, game.player
     for drop in gear.drops:
-        if drop.consumed:
+        if drop.consumed or drop is gear.pending:
             continue
-        _,_,w,h=ATLAS['frames'][KEYS.index(drop.item_id)]['content']
+        w,h = ATLAS['frames'][KEYS.index(drop.item_id)]['content'][2:] if drop.item_id in KEYS else (7,7)
         size=30*game.camera.zoom
         height=size*h/max(w,h)
         x,y=game.camera.screen_point(drop.x+drop.width/2,drop.y)

@@ -92,7 +92,7 @@ class ShopReviveTests(unittest.TestCase):
                 g.update(.02)
                 self.assertTrue(g.run_dead)
                 self.assertEqual((g.rewards.gold,g.rewards.jade),(0,12))
-                self.assertEqual(g.gear.equipment.slots,[None]*4)
+                self.assertEqual(g.gear.equipment.slots,[None]*9)
 
     def test_real_combat_death_starts_animation_then_revives(self):
         g = MapGame()

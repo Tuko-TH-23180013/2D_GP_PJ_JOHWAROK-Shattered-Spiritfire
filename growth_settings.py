@@ -1,5 +1,5 @@
 """2차기획 v0.13 시험값. 최종 밸런스가 아니며 효과는 기본값에서 재계산한다."""
-EQUIPMENT_SLOTS = 4
+EQUIPMENT_SLOTS = 9
 INSCRIPTION_THRESHOLD = 2
 COUNT_DUPLICATES = True
 DAMAGE_REDUCTION_CAP = .70

@@ -13,8 +13,8 @@ MUTED=(114,118,139)
 def buttons(game):
     result=[('close',(1100,618,1175,652),'닫기','Close')]
     for i in range(len(game.gear.equipment.slots)):
-        x,y=425+i%2*145,435-i//2*145
-        result.append((f'slot:{i}',(x,y,x+125,y+125),'',''))
+        x,y=420+i%3*96,477-i//3*95
+        result.append((f'slot:{i}',(x,y,x+86,y+86),'',''))
     for i,form in enumerate(game.gear.unlocked_forms):
         x=110+i*132
         result.append((f'form:{form}',(x,280,x+120,365),
@@ -145,7 +145,7 @@ def draw_board(hud,game):
             if hover:
                 preview=i
             if key:
-                icon(game.visuals.reward_items,key,(l+r)/2,(b+t)/2,90)
+                icon(game.visuals.reward_items,key,(l+r)/2,(b+t)/2,64)
             else:
                 hud.text((l+r)/2,(b+t)/2,'빈 칸','Empty',centered=True,color=MUTED)
             if selected:
@@ -170,7 +170,7 @@ def draw_board(hud,game):
         data=ITEMS[key]
         icon(game.visuals.reward_items,key,802,523,70)
         hud.text(850,544,data.name,key)
-        hud.text(850,517,'각인 · '+data.inscription,'Inscription: '+{'맹공':'Assault','수호':'Guard','파쇄':'Break'}[data.inscription],font=hud.small,color=CYAN)
+        hud.text(850,517,'각인 · '+data.inscription,'Inscription: '+{'맹공':'Assault','수호':'Guard','파쇄':'Break','생명':'Vitality','투지':'Resolve'}[data.inscription],font=hud.small,color=CYAN)
         s=data.stats
         hud.text(765,472,f'공격 +{s.attack:.0%}   최대 체력 +{s.hp}',f'ATK +{s.attack:.0%} / Max HP +{s.hp}')
         hud.text(765,446,f'피해 감소 +{s.reduction:.0%}   파쇄 +{s.stagger:.0%}',f'DR +{s.reduction:.0%} / Stagger +{s.stagger:.0%}')
@@ -187,11 +187,11 @@ def draw_board(hud,game):
         hud.text(960,409,'슬롯 선택 후 아래 버튼으로 해제','Select a slot, then Unequip',centered=True,font=hud.small,color=MUTED)
     hud.text(960,369,'각인','Inscriptions',centered=True,color=GOLD)
     counts=gear.equipment.counts()
-    for i,(name,en) in enumerate((('맹공','Assault'),('수호','Guard'),('파쇄','Break'))):
-        y=336-i*55
+    for i,(name,en) in enumerate((('맹공','Assault'),('수호','Guard'),('파쇄','Break'),('생명','Vitality'),('투지','Resolve'))):
+        y=340-i*34
         active=counts[name]>=cfg.INSCRIPTION_THRESHOLD
         color=CYAN if active else MUTED
-        frame((758,y-30,1162,y+17),color if cue.flash>0 else (68,67,83))
+        frame((758,y-16,1162,y+15),color if cue.flash>0 else (68,67,83))
         label=f'{name}  {counts[name]}/{cfg.INSCRIPTION_THRESHOLD}'
         eng=f'{en}  {counts[name]}/{cfg.INSCRIPTION_THRESHOLD}'
         if gear.pending:
@@ -199,9 +199,8 @@ def draw_board(hud,game):
             eng+=f' -> {future[name]}'
         hud.text(774,y,label,eng,color=color)
         bonus=BONUSES[name]
-        effect=f'공격 +{bonus.attack:.0%}' if name=='맹공' else f'피해 감소 +{bonus.reduction:.0%}' if name=='수호' else f'파쇄 +{bonus.stagger:.0%}'
-        hud.text(774,y-19,('활성 · ' if active else '미활성 · ')+effect,
-                 ('Active / ' if active else 'Inactive / ')+f'ATK {bonus.attack:.0%} DR {bonus.reduction:.0%} STG {bonus.stagger:.0%}',font=hud.small,color=color)
+        effect=f'공격 +{bonus.attack:.0%}' if name=='맹공' else f'피해 감소 +{bonus.reduction:.0%}' if name=='수호' else f'체력 +{bonus.hp}' if name=='생명' else f'공격 +{bonus.attack:.0%} · 파쇄 +{bonus.stagger:.0%}' if name=='투지' else f'파쇄 +{bonus.stagger:.0%}'
+        hud.text(910,y,effect,font=hud.small,color=color)
         for n in range(cfg.INSCRIPTION_THRESHOLD):
             hud.asset('dash_ready' if counts[name]>n else 'dash_empty',1105+n*26,y-4,21,27)
     draw_skill_slots(hud,game)

@@ -29,10 +29,16 @@ ITEMS = {
     'stone': Item('금 간 돌패', '파쇄', Stats(hp=10)),
     'guard_knot': Item('수호 매듭', '수호', Stats(hp=15)),
     'mirror': Item('작은 호신경', '수호', Stats(reduction=.05)),
+    'seed': Item('신수목 씨앗', '생명', Stats(hp=12)),
+    'gourd': Item('약초 호리병', '생명', Stats(reduction=.03)),
+    'leaf': Item('월계 잎새', '생명', Stats(stagger=.06)),
+    'nail': Item('장승의 쇠못', '투지', Stats(attack=.04)),
+    'arrow': Item('부러진 화살촉', '투지', Stats(stagger=.08)),
+    'bead': Item('무사의 혈옥', '투지', Stats(hp=8)),
     'bell': Item('푸른 방울', '수호', Stats(attack=.05)),
 }
 BONUSES = {'맹공': Stats(attack=.10), '수호': Stats(reduction=.10),
-           '파쇄': Stats(stagger=.20)}
+           '파쇄': Stats(stagger=.20), '생명': Stats(hp=20), '투지': Stats(attack=.06,stagger=.10)}
 
 
 class Equipment:
