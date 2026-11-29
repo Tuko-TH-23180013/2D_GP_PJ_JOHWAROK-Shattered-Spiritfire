@@ -154,7 +154,8 @@ class Game:
                                self.world, down_held=sdl2.SDLK_DOWN in self.inputs.held,
                                dash_pressed=first and sdl2.SDLK_z in self.inputs.pressed,
                                attack_pressed=first and sdl2.SDLK_x in self.inputs.pressed,
-                               switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed)
+                               switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed,
+                               skill_a_pressed=first and sdl2.SDLK_a in self.inputs.pressed)
             self.combat.update_target(self.dummy, step)
             for enemy in self.enemies:
                 self.combat.update_target(enemy, step)
@@ -409,6 +410,8 @@ class MapGame(Game):
         return self.stage.category == 'save' or self.room_clear
 
     def enter_room(self, index, hp=None, weapon='basic'):
+        skills = self.player.skills
+        skills.cancel(self.player)
         from map_route import ROOMS
         from encounter_flow import EncounterFlow
         self.room_index = index
@@ -430,6 +433,7 @@ class MapGame(Game):
                              ground_screen_y=140, vertical_follow=True,
                              follow_screen_y=440 if self.stage.height > 720 else 620)
         self.player = Player(*self.stage.start_position, weapon=weapon)
+        self.player.skills = skills
         self.player.spawn_protected = self.stage.category == 'normal'
         self.player.equipment = self.gear.equipment
         self.player.abilities = self.abilities
@@ -457,6 +461,9 @@ class MapGame(Game):
         self.enter_room(0)
 
     def clear_run(self):
+        from combat_skills import CombatSkills
+        self.player.skills.cancel(self.player)
+        self.player.skills = CombatSkills()
         from field_equipment import FieldEquipment
         from special_abilities import Abilities
         unlocked_forms = self.gear.unlocked_forms
@@ -588,7 +595,8 @@ class MapGame(Game):
                                self.world, down_held=sdl2.SDLK_DOWN in self.inputs.held,
                                dash_pressed=first and sdl2.SDLK_z in self.inputs.pressed,
                                attack_pressed=first and sdl2.SDLK_x in self.inputs.pressed,
-                               switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed)
+                               switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed,
+                               skill_a_pressed=first and sdl2.SDLK_a in self.inputs.pressed)
             actors = self.enemies + ([self.boss] if self.boss else [])
             if getattr(self.player,'spawn_protected',False):
                 from encounter_settings import SPAWN_CALM_RADIUS
@@ -633,6 +641,7 @@ class MapGame(Game):
             self.cleared_rooms.add(self.room_index)
             if self.stage.category == 'main':
                 self.victory = True
+                self.player.skills.cancel(self.player)
                 self.player.attack = None
                 self.player.attack_queued = self.player.switch_queued = False
                 self.projectiles.clear()

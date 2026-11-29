@@ -160,6 +160,7 @@ class FieldEquipment:
 
     def can_change_form(self, game):
         return (game.player.hp > 0 and game.encounters.finished
+                and not game.player.skills.busy
                 and not game.enemies and (game.boss is None or game.boss.death_done)
                 and not game.projectiles and game.player.attack is None
                 and game.player.dash_remaining <= 1e-9

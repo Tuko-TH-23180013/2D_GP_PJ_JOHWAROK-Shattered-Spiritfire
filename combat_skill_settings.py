@@ -1,0 +1,8 @@
+"""기본 폼 스킬 데모 시험값. 최종 밸런스가 아니다."""
+from attack import AttackData
+
+A_COOLDOWN = 8.0
+A_HITS = tuple(AttackData('귀무난타', .10 if i == 0 else .025,
+                         .05 if i < 4 else .08, .035 if i < 4 else .14,
+                         5 if i < 4 else 10, 2, 125 if i < 4 else 145,
+                         90 if i < 4 else 110, .055) for i in range(5))

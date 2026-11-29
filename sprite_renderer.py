@@ -245,6 +245,9 @@ class DemoSprites:
                 sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
 
     def draw_hero(self, player, animation, camera):
+        from combat_skill_visual import draw as draw_skill
+        if draw_skill(self,player,camera):
+            return
         import sdl2
         from basic_combo_visual import detailed_attack, frame_index, hero_geometry, source_rect as detail_rect
         facing = (player.attack.facing if player.attack is not None else
@@ -323,6 +326,8 @@ class DemoSprites:
             self.giant_fx.opacify(1)
 
     def draw_basic_effect(self, player, camera):
+        if player.skills.busy:
+            return
         from basic_combo_visual import effect, source_rect
         from pico2d import pico2d as p2d
         cue = effect(player)

@@ -59,7 +59,10 @@ class CombatSystem:
                     if target.stagger >= target.stagger_limit:
                         target.stagger_remaining = getattr(target, "stagger_duration", 0.6)
                 if hasattr(target, "on_combat_hit"):
+                    previous_stun = getattr(target, 'hitstun_remaining', 0)
                     target.on_combat_hit()
+                    if attack.data.hitstun is not None and hasattr(target, 'hitstun_remaining') and target.hp > 0:
+                        target.hitstun_remaining = max(previous_stun, attack.data.hitstun)
 
     def update_target(self, target, dt):
         target.hit_flash = max(0.0, target.hit_flash - dt)

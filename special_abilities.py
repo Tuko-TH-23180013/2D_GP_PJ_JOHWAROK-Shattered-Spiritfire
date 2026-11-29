@@ -34,6 +34,7 @@ class Abilities:
 
     def available(self, player, world=None, direction=(0, 0)):
         return (self.equipped is not None and player.hp > 0
+                and not player.skills.busy
                 and self.cooldowns[self.equipped] <= 1e-9
                 and player.attack is None and player.dash_remaining <= 1e-9
                 and player.switch_remaining <= 1e-9

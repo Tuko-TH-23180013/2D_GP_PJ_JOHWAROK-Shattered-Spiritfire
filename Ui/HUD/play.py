@@ -54,7 +54,16 @@ def skills(hud,game):
         hud.asset('weapon_basic' if game.player.weapon=='basic' else 'weapon_heavy',x,113,45,45)
         p2d.draw_rectangle(x-29,80,x+29,140,9,12,23,a=125,filled=True)
         key(hud,label,x,145,25)
-        hud.text(x,88,'미구현','N/A',centered=True,font=hud.small,color=(175,165,155))
+        implemented = game.player.weapon == 'basic' and label == 'A'
+        if implemented:
+            hud.asset('skill_slash',x,113,42,42)
+            remaining = game.player.skills.a_cooldown
+            hud.text(x,88,'귀무난타','Flurry',centered=True,font=hud.small,color=CYAN)
+            if remaining > 0:
+                p2d.draw_rectangle(x-29,98,x+29,139,9,12,23,a=165,filled=True)
+                hud.text(x,118,f'{remaining:.1f}',centered=True)
+        else:
+            hud.text(x,88,'미구현','N/A',centered=True,font=hud.small,color=(175,165,155))
     abilities=game.abilities
     x,y=SHIFT_CENTER
     frame((x-32,78,x+32,142),VIOLET)
