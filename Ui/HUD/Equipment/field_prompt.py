@@ -4,12 +4,19 @@ import growth_settings as cfg
 
 def draw(hud, game):
     from pico2d import pico2d as p2d
+    from reward_icons import draw as draw_item,ATLAS,KEYS
     gear, player = game.gear, game.player
     for drop in gear.drops:
         if drop.consumed:
             continue
-        p2d.draw_rectangle(*game.camera.screen_rect(drop.x, drop.y, drop.x+24, drop.y+24),
-                           235, 190, 105, filled=True)
+        _,_,w,h=ATLAS['frames'][KEYS.index(drop.item_id)]['content']
+        size=30*game.camera.zoom
+        height=size*h/max(w,h)
+        x,y=game.camera.screen_point(drop.x+drop.width/2,drop.y)
+        # 바닥선에 실제 외형의 아래 끝을 맞추고 작은 받침광만 더한다.
+        p2d.draw_rectangle(x-size*.30,y-1,x+size*.30,y+2,18,14,25,a=140,filled=True)
+        p2d.draw_line(x-size*.16,y+2,x+size*.16,y+2,174,137,77)
+        draw_item(game.visuals.reward_items,drop.item_id,x,y+height/2,size)
     target = gear.nearest(player)
     if target and not gear.open and gear.menu.progress <= 0:
         x, y = game.camera.screen_point(target.x+12, target.y+65)
