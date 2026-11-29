@@ -1,11 +1,7 @@
 """화면 고정형 데모 HUD. SDL 창 생성 이후 로드하며 게임 상태를 읽기만 한다."""
-import os
-from pathlib import Path
-
 from pico2d import pico2d as p2d
 import sdl2
 
-from sprite_animation import ASSET_ROOT
 from .model import ASSETS, ratio, dash_levels, boss_visible
 from .location import ROOM_NAMES
 
@@ -24,20 +20,20 @@ class HUD:
         for name in {info.icon for info in SKILLS.values()} | {tile.atlas for tile in TILES.values()}:
             # 고해상도 아이콘을 45~78px로 줄일 때 세부 픽셀이 점 잡음이 되지 않게 한다.
             sdl2.SDL_SetTextureScaleMode(self.images[name].texture,sdl2.SDL_ScaleModeLinear)
-        # 시스템 한글 폰트는 복제/배포하지 않는다. 없는 환경은 동봉 폰트/영문 사용.
-        korean_font = Path(os.environ.get('WINDIR', '')) / 'Fonts' / 'malgun.ttf'
-        self.korean = korean_font.is_file()
-        font_path = korean_font if self.korean else ASSET_ROOT / 'font.ttf'
-        self.font = p2d.load_font(str(font_path), 16)
-        self.small = p2d.load_font(str(font_path), 12)
-        self.title = p2d.load_font(str(font_path), 21)
+        # 시스템 글꼴은 복제/배포하지 않는다. 모든 UI가 같은 렌더링 정책을 사용한다.
+        from .typography import UIFont,font_source
+        _,self.korean=font_source()
+        self.font=UIFont(17)
+        self.small=UIFont(14)
+        self.title=UIFont(22)
+        self.dialogue=UIFont(22)
         from .text_cache import TextCache
         self.text_cache=TextCache()
 
-    def text(self, x, y, ko, en=None, color=PALE, font=None, centered=False):
+    def text(self, x, y, ko, en=None, color=PALE, font=None, centered=False, opacity=1.):
         value = ko if self.korean or en is None else en
         font = font or self.font
-        self.text_cache.draw(font,value,x,y,color,centered)
+        self.text_cache.draw(font,value,x,y,color,centered,opacity)
 
     def asset(self, name, x, y, w, h):
         from .icon_theme import draw as draw_themed_icon

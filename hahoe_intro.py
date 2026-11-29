@@ -116,7 +116,10 @@ def draw_overlay(hud,game):
         p.draw_rectangle(0,720-bar,1280,720,4,7,14,a=235,filled=True)
         p.draw_rectangle(0,0,1280,bar,4,7,14,a=235,filled=True)
     if not scene.short and 2.2<scene.age<4.2 and not scene.finishing:
-        hud.text(640,94,'아직… 지켜야 한다.','I must... protect them.',font=hud.title,centered=True)
+        from Ui.HUD.dialogue import draw as draw_dialogue
+        opacity=min(smooth((scene.age-2.2)/.2),smooth((4.2-scene.age)/.2))
+        draw_dialogue(hud,'수호 무사','아직… 지켜야 한다.',speaker_en='Guardian',
+                      line_en='I must... protect them.',opacity=opacity)
     if scene.short or scene.age>=8.65 or scene.finishing:
         hud.draw_boss(game)
         hud.text(640,535,'마지막 수호자','The Last Guardian',centered=True,font=hud.title)

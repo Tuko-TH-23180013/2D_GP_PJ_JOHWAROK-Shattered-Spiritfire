@@ -18,15 +18,21 @@ class TextCache:
             try:texture=sdl2.SDL_CreateTextureFromSurface(p2d.renderer,surface)
             finally:sdl2.SDL_FreeSurface(surface)
             if not texture:raise RuntimeError('HUD text texture allocation failed')
+            sdl2.SDL_SetTextureScaleMode(texture,sdl2.SDL_ScaleModeLinear)
             self.images[key]=p2d.Image(texture)
             if len(self.images)>self.limit:self.images.popitem(last=False)
         self.images.move_to_end(key)
         return self.images[key]
 
-    def draw(self,font,value,x,y,color,centered):
+    def draw(self,font,value,x,y,color,centered,opacity=1.):
         image=self.get(font,value)
-        cx=round(x) if centered else round(x)+image.w/2
+        scale=getattr(font,'raster_scale',1)
+        width,height=image.w/scale,image.h/scale
+        cx=round(x) if centered else round(x)+width/2
         sdl2.SDL_SetTextureColorMod(image.texture,10,12,21)
-        image.draw(cx+1,round(y)-1)
+        image.opacify(.42*opacity)
+        image.draw(cx,round(y)-1,width,height)
         sdl2.SDL_SetTextureColorMod(image.texture,*color)
-        image.draw(cx,round(y))
+        image.opacify(opacity)
+        image.draw(cx,round(y),width,height)
+        image.opacify(1)

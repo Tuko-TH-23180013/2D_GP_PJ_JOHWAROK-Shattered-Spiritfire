@@ -10,6 +10,7 @@ class TextCacheTests(unittest.TestCase):
              patch('Ui.HUD.text_cache.TTF_RenderUTF8_Blended',return_value=Mock()) as render, \
              patch('Ui.HUD.text_cache.sdl2.SDL_CreateTextureFromSurface',return_value=Mock()), \
              patch('Ui.HUD.text_cache.sdl2.SDL_FreeSurface') as free, \
+             patch('Ui.HUD.text_cache.sdl2.SDL_SetTextureScaleMode'), \
              patch('Ui.HUD.text_cache.p2d.Image',side_effect=lambda t:Mock()):
             first=cache.get(font,'one')
             self.assertIs(cache.get(font,'one'),first)
