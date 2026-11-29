@@ -8,7 +8,7 @@ import hahoe_settings as cfg
 
 
 class SpiritCut(Attack):
-    def __init__(self, owner, world, player, index, rng=None):
+    def __init__(self, owner, world, player, index, rng=None, *, opening_x=None):
         super().__init__(owner, cfg.SPIRIT_RANDOM_HIT)
         rng=rng or random
         self.index=index
@@ -27,7 +27,13 @@ class SpiritCut(Attack):
         margin=half+abs(tilt)/2+4
         low,high=left+margin,right-margin
         # 근처와 맵 전체 후보를 번갈아 사용. 예고 시작 후 위치는 절대 추적하지 않는다.
-        candidate=player.x+player.width/2+rng.uniform(-60,60) if index%2==0 else rng.uniform(low,high)
+        if opening_x is not None:
+            # 벽에서는 가능한 가장 가까운 중심을 기준으로 두 검흔을 방 안에 분산한다.
+            anchor=max(low,min(high,opening_x))
+            radius=cfg.SPIRIT_OPENING_RADIUS
+            candidate=rng.uniform(max(low,anchor-radius),min(high,anchor+radius))
+        else:
+            candidate=player.x+player.width/2+rng.uniform(-60,60) if index%2==0 else rng.uniform(low,high)
         center=max(low,min(high,candidate))
         height=cfg.SPIRIT_RANDOM_HEIGHT
         self.polygon=((center-tilt/2-half,bottom),(center-tilt/2+half,bottom),
@@ -133,7 +139,8 @@ class SpiritWave(Attack):
                 floor=max(floors,key=lambda s:s.top)
                 safe=[Rect(player.x,floor.top,player.x+player.width,floor.top+player.height*getattr(player,'body_scale',1))]
         for attempt in range(120):
-            cut=SpiritCut(owner,world,player,index+attempt,rng)
+            cut=SpiritCut(owner,world,player,index+attempt,rng,
+                          opening_x=self.x if index==0 else None)
             remaining=[b for b in safe if not cut.overlaps_target(b)]
             if safe and not remaining:continue
             if any(abs(cut.x-c.x)<35 for c in self.cuts):continue
