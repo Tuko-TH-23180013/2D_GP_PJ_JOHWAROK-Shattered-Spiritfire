@@ -23,6 +23,11 @@ def terrain(world,stage):
     return result
 
 
+def chest_markers(game):
+    return [(chest.kind,project(chest.x+6,chest.y+35,game.stage))
+            for chest in game.gear.chests if not chest.opened and not chest.claimed]
+
+
 def draw(hud,game):
     from pico2d import pico2d as p2d
     from .play import frame,CYAN,GOLD
@@ -44,6 +49,12 @@ def draw(hud,game):
     p2d.draw_rectangle(x-4,y-4,x+4,y+5,*color)
     if not game.portal_open:
         p2d.draw_line(x-3,y-3,x+3,y+4,*color)
+    for kind,(x,y) in chest_markers(game):
+        color=(245,194,91) if kind=='item' else (196,143,248)
+        p2d.draw_rectangle(x-5,y-4,x+5,y+4,8,15,24,filled=True)
+        p2d.draw_rectangle(x-4,y-3,x+4,y+3,*color)
+        p2d.draw_line(x-4,y+1,x+4,y+1,*color)
+        p2d.draw_rectangle(x,y-1,x+1,y+1,*color,filled=True)
     x,y=project(game.player.x+game.player.width/2,game.player.y+game.player.height/2,stage)
     p2d.draw_rectangle(x-4,y-4,x+4,y+4,8,15,24,filled=True)
     p2d.draw_rectangle(x-2,y-2,x+2,y+2,*CYAN,filled=True)

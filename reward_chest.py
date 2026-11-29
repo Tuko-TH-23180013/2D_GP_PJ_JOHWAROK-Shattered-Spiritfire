@@ -11,6 +11,7 @@ class RewardChest:
     claimed: bool = False
     selected: int | None = None
     delivered_drop: object | None = None
+    opened: bool = False  # First interaction; independent of claim/receipt.
 
     @property
     def received(self):

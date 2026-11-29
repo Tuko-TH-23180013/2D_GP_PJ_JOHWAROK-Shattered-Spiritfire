@@ -6,6 +6,7 @@ import sdl2
 from pico2d import pico2d as p2d
 from main import MapGame
 from tools.check_monster_maps import capture
+from Ui.HUD.minimap import chest_markers
 
 def main():
     p2d.open_canvas(1280,720,sync=True)
@@ -15,6 +16,7 @@ def main():
             enemy.hp=0
             enemy.on_combat_hit()
         for _ in range(120):g.update(1/60)
+        assert len(chest_markers(g))==2
         portal=g.stage.boss_entrance
         g.player.x,g.player.y=portal.left-270,portal.bottom
         g.update(1/60)
@@ -29,6 +31,16 @@ def main():
             capture(f'johwarok-chest-{chest.kind}-player-overlap.png')
         for chest in g.gear.chests:
             g.player.x,g.player.y=chest.x,chest.y
+            g.inputs.pressed={sdl2.SDLK_f}
+            g.update(.01)
+            assert g.gear.chest_open is chest
+            assert chest.opened and not chest.claimed
+            assert len(chest_markers(g))==sum(not c.opened for c in g.gear.chests)
+            g.inputs.pressed={sdl2.SDLK_TAB}
+            g.update(.01)
+            assert g.gear.chest_open is None and not chest.received
+            g.draw()
+            capture(f'johwarok-chest-{chest.kind}-minimap-opened.png')
             g.inputs.pressed={sdl2.SDLK_f}
             g.update(.01)
             assert g.gear.chest_open is chest
@@ -60,7 +72,7 @@ def main():
         g.inputs.pressed={sdl2.SDLK_f}
         g.update(.01)
         assert g.room_index==1 and g.portal_visual.progress==0
-        print('PASS: dormant / reward claim / reveal / active / F / reset',flush=True)
+        print('PASS: chest markers spawn / open / cancel / reward claim / reveal / F / reset',flush=True)
     finally:
         g.release_assets()
         p2d.close_canvas()

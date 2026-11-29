@@ -116,6 +116,7 @@ class FieldEquipment:
             self.reset_hold()
             if sdl2.SDLK_f in inputs.pressed:
                 self.chest_open = chest
+                chest.opened = True
             return True
         if inputs.focus_lost or target is not self.hold_target:
             self.reset_hold()
