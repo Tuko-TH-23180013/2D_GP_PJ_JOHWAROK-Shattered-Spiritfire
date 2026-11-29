@@ -21,7 +21,7 @@ def main():
             game.player.x = pos-game.player.width/2
             game.camera.follow(game.player)
             for tick in range(86):
-                game.inputs.collect(poll_events())
+                game.inputs.collect(e for e in poll_events() if e.type==sdl2.SDL_QUIT)
                 if game.inputs.quit_requested:
                     return
                 if tick==20:
