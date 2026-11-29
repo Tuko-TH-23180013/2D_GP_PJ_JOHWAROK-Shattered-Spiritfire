@@ -7,7 +7,7 @@ from hahoe_settings import DISPLAY_HEIGHT, DEATH_SECONDS
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet/Monster/mid/hahoe_detail_demo_v1'
 ATLAS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))
 ATLAS.update(json.loads((ROOT.parent/'hahoe_spirit_v1/atlas.json').read_text(encoding='utf-8')))
-ATLAS.update(json.loads((ROOT.parent/'hahoe_death_v1/atlas.json').read_text(encoding='utf-8')))
+ATLAS.update(json.loads((ROOT.parent/'hahoe_death_v2/atlas.json').read_text(encoding='utf-8')))
 
 
 def segment(progress, start, count):
