@@ -223,7 +223,10 @@ class Game:
                           24, 28, 36, filled=True)
         from environment_visual import enabled as environment_enabled
         decorated = hasattr(self,'room_index') and environment_enabled(self.stage)
-        if decorated:
+        if getattr(self.stage,'category',None) in ('save','shop'):
+            from shop import draw_lining
+            draw_lining(self)
+        elif decorated:
             self.visuals.environment.draw_background(self.stage,self.camera)
             intro=getattr(self,'intro',None)
             self.visuals.environment.draw_props(self.stage,self.camera,intro.gust if intro else 0.)

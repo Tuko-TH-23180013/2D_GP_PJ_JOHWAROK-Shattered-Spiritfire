@@ -98,6 +98,17 @@ def prop(game,key,x,y,height):
     image.clip_draw(start,0,end-start,image.h,x,y+height/2,height*(end-start)/image.h,height)
 
 
+def draw_lining(game):
+    from pico2d import pico2d as p
+    if not hasattr(game.visuals,'shop_lining'):
+        game.visuals.shop_lining = p.load_image(str(Path(__file__).parent/'Ui'/'Shop'/'lining.png'))
+    image = game.visuals.shop_lining
+    width = game.stage.width * game.camera.zoom
+    height = max(920, width*image.h/image.w)
+    x, floor = game.camera.screen_point(game.stage.width/2,100)
+    image.draw(x, floor + height*(.5-.265), width, height)
+
+
 def draw_stalls(game):
     for key,(pos,name) in STALLS.items():
         x,y = game.camera.screen_point(pos,100)
