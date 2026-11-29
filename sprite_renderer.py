@@ -31,7 +31,9 @@ class DemoSprites:
         sdl2.SDL_SetTextureScaleMode(self.hahoe_charge.texture,sdl2.SDL_ScaleModeNearest)
         hahoe_charge_visual.bind(self.hahoe_charge)
         # 보스 접근/첫 공격 중 디스크 로딩으로 프레임이 끊기지 않도록 미리 로드.
-        from hahoe_visual import ROOT as HAHOE_ROOT, ATLAS as HAHOE_ATLAS
+        from hahoe_visual import ROOT as HAHOE_ROOT, ATLAS as HAHOE_ATLAS, RIM_ROOT
+        self.hahoe_rim=p2d.load_image(str(RIM_ROOT/'rim.png'))
+        sdl2.SDL_SetTextureScaleMode(self.hahoe_rim.texture,sdl2.SDL_ScaleModeLinear)
         for name in HAHOE_ATLAS:
             self.monster_images['hahoe_detail_'+name]=p2d.load_image(str(HAHOE_ROOT/HAHOE_ATLAS[name].get('path',name+'.png')))
         from stage_portal import ASSET_ROOT as PORTAL_ROOT

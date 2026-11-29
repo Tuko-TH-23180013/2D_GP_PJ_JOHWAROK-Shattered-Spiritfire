@@ -5,6 +5,8 @@ from math import sin,cos,pi
 from hahoe_settings import DISPLAY_HEIGHT, MASK_FALL_SECONDS, BODY_RELEASE_SECONDS, SPIRIT_FADE_SECONDS
 
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet/Monster/mid/hahoe_detail_demo_v1'
+RIM_ROOT=ROOT.parent/'hahoe_outline'
+RIM_FRAMES=json.loads((RIM_ROOT/'atlas.json').read_text(encoding='utf-8'))
 ATLAS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))
 ATLAS.update(json.loads((ROOT.parent/'hahoe_spirit_v1/atlas.json').read_text(encoding='utf-8')))
 ATLAS.update(json.loads((ROOT.parent/'hahoe_death_v2/atlas.json').read_text(encoding='utf-8')))
@@ -68,6 +70,12 @@ def draw(visuals,actor,camera):
     pivot=w*.46 if direction>0 else w*.54
     x=actor.x+actor.width/2+(w/2-pivot)*scale
     y=actor.y+(f['foot']-h/2)*scale
+    if actor.hp>0 and name in RIM_FRAMES:
+        rim=visuals.hahoe_rim
+        left,top,rw,rh=RIM_FRAMES[name][index]
+        rim.opacify(.30 if actor.invulnerable else .52)
+        rim.clip_composite_draw(left,rim.h-top-rh,rw,rh,0,'h' if direction<0 else '',
+                                *camera.screen_point(x,y),rw*camera.zoom,rh*camera.zoom)
     image.opacify(1)
     if actor.invulnerable:image.opacify(.65)
     sdl2.SDL_SetTextureColorMod(image.texture,*((255,170,170) if actor.hit_flash>0 else (255,255,255)))
