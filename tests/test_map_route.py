@@ -83,6 +83,8 @@ class MapRouteTests(unittest.TestCase):
         game.inputs.pressed = {sdl2.SDLK_f}
         game.update(.02)
         self.assertEqual(game.saved_room, 4)
+        game.inputs.pressed = {sdl2.SDLK_ESCAPE}
+        game.update(.02)  # 중앙 좌판에서 열린 상점창을 닫는다.
         self.exit_room(game)
         game.projectiles.append(Spiritfire(__import__("monsters").Monster("ember", 800, 120)))
         game.player.hp = 0

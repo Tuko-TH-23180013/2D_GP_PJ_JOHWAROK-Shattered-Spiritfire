@@ -146,6 +146,10 @@ class HUD:
         self.draw_boss(game)
         self.draw_location(game)
         self.draw_notifications(game)
+        if getattr(game,'shop_menu',None):
+            from shop import draw_menu
+            draw_menu(self,game)
+            return
         if hasattr(game, 'gear'):
             from equipment_ui import draw
             if not game.gear.presentation.taking:

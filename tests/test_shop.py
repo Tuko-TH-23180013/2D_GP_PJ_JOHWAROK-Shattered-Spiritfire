@@ -1,0 +1,53 @@
+import unittest
+from main import MapGame
+import shop
+from growth_settings import CONVERT_GOLD
+
+
+class ShopTests(unittest.TestCase):
+    def setUp(self):
+        self.game = MapGame()
+        self.game.enter_room(4)
+        self.market = self.game.shops[4]
+        self.game.rewards.gold = 200
+
+    def test_purchase_reroll_and_revisit(self):
+        g, m = self.game, self.market
+        stock = m.stock[:]
+        m.trade(g,'items')
+        m.trade(g,'items')
+        self.assertEqual(g.gear.equipment.slots[0],stock[0])
+        self.assertEqual(g.rewards.gold,200-shop.ITEM_PRICE)
+        m.trade(g,'reroll')
+        self.assertFalse(m.sold or set(stock).intersection(m.stock))
+        g.enter_room(4)
+        self.assertIs(g.shops[4],m)
+        self.assertEqual(m.reroll_price,shop.REROLL_BASE+shop.REROLL_STEP)
+        g.rewards.gold = 0
+        before = m.stock[:]
+        m.trade(g,'reroll')
+        self.assertEqual((m.stock,m.rolls),(before,1))
+        g.restart()
+        self.assertFalse(g.shops)
+
+    def test_potion_only_once_and_full_hp_free(self):
+        g,m = self.game,self.market
+        m.trade(g,'potion')
+        self.assertFalse(m.potion_sold)
+        self.assertEqual(g.rewards.gold,200)
+        g.player.hp -= 10
+        m.trade(g,'potion')
+        m.trade(g,'reroll')
+        m.trade(g,'potion')
+        self.assertEqual(g.player.hp,g.player.max_hp)
+        self.assertEqual(g.rewards.gold,200-shop.POTION_PRICE-shop.REROLL_BASE)
+
+    def test_full_slots_deliver_once_only_purchased_drops_settle(self):
+        g,m = self.game,self.market
+        g.gear.equipment.slots[:] = ['fang'] * len(g.gear.equipment.slots)
+        m.trade(g,'items')
+        m.trade(g,'items')
+        self.assertEqual(len(g.gear.drops),1)
+        g.gear.bank_drops(g.rewards)
+        g.gear.bank_drops(g.rewards)
+        self.assertEqual(g.rewards.gold,200-shop.ITEM_PRICE+CONVERT_GOLD)

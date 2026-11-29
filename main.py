@@ -238,6 +238,9 @@ class Game:
                 draw_world(solid.left, solid.bottom, solid.right, solid.top,
                                   *color, filled=True)
         player = self.player
+        if getattr(self.stage,'category',None) in ('save','shop'):
+            from shop import draw_stalls
+            draw_stalls(self)
         # 지역 표식은 충돌하지 않는 임시 장승/문 형태다.
         for start, _ in self.stage.regions[1:]:
             draw_world(start, 100, start + 20, 195, 100, 70, 45, filled=True)
@@ -440,6 +443,7 @@ class MapGame(Game):
         from special_abilities import Abilities
         self.abilities = Abilities()
         self.run_dead = False
+        self.shops = {}
         from gamtu import HOME
         self.enter_room(HOME if start_at_home else 0)
 
@@ -464,6 +468,8 @@ class MapGame(Game):
         from encounter_flow import EncounterFlow
         self.room_index = index
         self.talking_to = None
+        self.shop_menu = None
+        self.shop_message = ''
         self.departure_open = False
         self.life = None
         self.gear.reset_room()
@@ -472,6 +478,9 @@ class MapGame(Game):
         self.rewards.reset_room()
         from gamtu import HOME, ROOMS as prelude_rooms
         self.stage = prelude_rooms[index] if index < 0 else ROOMS[index]
+        if self.stage.category in ('save','shop') and index not in self.shops:
+            from shop import Shop
+            self.shops[index] = Shop()
         from hahoe_precinct import GateOpening
         self.gate_opening=GateOpening()
         if self.stage.category == 'save' and self.saved_room is None:
@@ -525,6 +534,7 @@ class MapGame(Game):
         self.enter_room(0)
 
     def clear_run(self):
+        self.shops.clear()
         from combat_skills import CombatSkills
         self.player.skills.cancel(self.player)
         self.player.skills = CombatSkills()
@@ -616,6 +626,10 @@ class MapGame(Game):
             from departure_map import update
             update(self)
             return
+        if self.shop_menu:
+            from shop import update_menu
+            update_menu(self)
+            return
         if self.pause.update(self.inputs, self.return_home):
             if self.visuals is not None:
                 self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
@@ -694,6 +708,12 @@ class MapGame(Game):
         if stopped:
             return
         item_interaction = self.gear.update_field(self, dt)
+        if not item_interaction and sdl2.SDLK_f in self.inputs.pressed:
+            from shop import nearby
+            self.shop_menu = nearby(self)
+            if self.shop_menu:
+                self.shop_message = ''
+                return
         if self.gear.open or self.gear.chest_open is not None:
             return
         self.elapsed += dt

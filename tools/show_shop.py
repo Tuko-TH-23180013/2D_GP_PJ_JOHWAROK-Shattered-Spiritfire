@@ -1,0 +1,49 @@
+"""실제 SDL 창에 위치와 입력을 주입해 세 판매대의 거래를 시연한다."""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import sdl2
+from pico2d import pico2d as p
+from main import MapGame, poll_events
+from shop import STALLS
+from tools.demo_pause import capture
+
+
+def main():
+    p.open_canvas(1280,720,sync=True)
+    present = p.update_canvas
+    game = MapGame()
+    try:
+        p.update_canvas = lambda: None
+        game.enter_room(4,hp=40)
+        game.rewards.gold = 100
+        for key,(pos,_) in STALLS.items():
+            game.player.x = pos-game.player.width/2
+            game.camera.follow(game.player)
+            for tick in range(86):
+                game.inputs.collect(poll_events())
+                if game.inputs.quit_requested:
+                    return
+                if tick==20:
+                    game.inputs.pressed.add(sdl2.SDLK_f)
+                if tick==42:
+                    game.inputs.clicks=[(350 if key=='items' else 640,350)]
+                if tick==82:
+                    game.inputs.pressed.add(sdl2.SDLK_ESCAPE)
+                game.update(1/60)
+                game.draw()
+                if tick in (12,60):
+                    capture(f'gamtu-shop-{key}-{tick}.png')
+                present()
+                p.delay(.015)
+        assert game.rewards.gold==25 and game.player.hp==80
+        assert game.shops[4].rolls==1 and any(game.gear.equipment.slots)
+        print('PASS potion, purchase, reroll, close')
+    finally:
+        p.update_canvas=present
+        game.release_assets()
+        p.close_canvas()
+
+
+if __name__=='__main__':
+    main()
