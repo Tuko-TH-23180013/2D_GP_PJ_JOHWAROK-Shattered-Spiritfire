@@ -19,6 +19,8 @@ class DemoSprites:
         from basic_combo_visual import ROOT
         self.basic_combo = p2d.load_image(str(ROOT / 'hero_basic_combo.png'))
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
+        from combat_skill_visual import ROOT as SKILL_ROOT
+        self.skill_hero = p2d.load_image(str(SKILL_ROOT/'skills.png'))
         from air_attack_visual import ROOT as AIR_ROOT
         self.air_hero = p2d.load_image(str(AIR_ROOT / 'hero_air.png'))
         from life_visual import ROOT as LIFE_ROOT
@@ -39,7 +41,7 @@ class DemoSprites:
         sdl2.SDL_SetTextureScaleMode(self.portal_image.texture,sdl2.SDL_ScaleModeNearest)
         for asset in (self.altar_image,self.chest_image,self.reward_items):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
-        for asset in (self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values(),*self.life_images.values()):
+        for asset in (self.skill_hero,self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values(),*self.life_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
