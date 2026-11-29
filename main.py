@@ -546,6 +546,8 @@ class MapGame(Game):
 
     def return_home(self):
         from gamtu import HOME
+        if self.victory:
+            self.rewards.bank_pending()
         self.clear_run()
         self.run_dead = False
         self.enter_room(HOME)
@@ -618,6 +620,12 @@ class MapGame(Game):
             if self.visuals is not None:
                 self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
             return
+        if self.victory:
+            self.rewards.update(dt,self.world,self.player)
+            self.return_delay -= dt
+            if self.return_delay <= 0:
+                self.return_home()
+            return
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
             return
@@ -684,9 +692,6 @@ class MapGame(Game):
         stopped=feedback.tick(dt)
         self.camera.shake=feedback.offset
         if stopped:
-            return
-        if self.victory:
-            self.rewards.update(dt,self.world,self.player)
             return
         item_interaction = self.gear.update_field(self, dt)
         if self.gear.open or self.gear.chest_open is not None:
@@ -758,6 +763,7 @@ class MapGame(Game):
             self.cleared_rooms.add(self.room_index)
             if self.stage.category == 'main':
                 self.victory = True
+                self.return_delay = 2.4
                 self.player.skills.cancel(self.player)
                 self.player.attack = None
                 self.player.attack_queued = self.player.switch_queued = False

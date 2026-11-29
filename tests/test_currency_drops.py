@@ -57,7 +57,9 @@ class CurrencyDropTests(unittest.TestCase):
         self.assertTrue(game.victory)
         from reward_system import CurrencyDrop
         game.rewards.currency_drops.append(CurrencyDrop('gold',7,game.player.x+100,180,0,100))
-        before = (game.elapsed,game.player.x,game.player.y)
+        game.gear.equipment.equip(0,'fang')
         for _ in range(120): game.update(1/60)
-        self.assertEqual(before,(game.elapsed,game.player.x,game.player.y))
-        self.assertEqual((game.rewards.gold,game.rewards.jade),(157,30))
+        from gamtu import HOME
+        self.assertEqual(game.room_index,HOME)
+        self.assertFalse(any(game.gear.equipment.slots))
+        self.assertEqual((game.rewards.gold,game.rewards.jade),(0,30))
