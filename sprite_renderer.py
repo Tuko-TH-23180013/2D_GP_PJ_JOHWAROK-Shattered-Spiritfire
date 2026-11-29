@@ -10,6 +10,11 @@ class DemoSprites:
         self.dummy = p2d.load_image(str(ASSET_ROOT / "dummy.png"))
         self.font = p2d.load_font(str(ASSET_ROOT / "font.ttf"), 18)
         self.monster_images = {}
+        import hahoe_fx
+        self.hahoe_effects=p2d.load_image(str(hahoe_fx.ROOT/'effects.png'))
+        import sdl2
+        sdl2.SDL_SetTextureScaleMode(self.hahoe_effects.texture,sdl2.SDL_ScaleModeNearest)
+        hahoe_fx.bind(self.hahoe_effects)
         # 보스 접근/첫 공격 중 디스크 로딩으로 프레임이 끊기지 않도록 미리 로드.
         from hahoe_visual import ROOT as HAHOE_ROOT, ATLAS as HAHOE_ATLAS
         for name in HAHOE_ATLAS:

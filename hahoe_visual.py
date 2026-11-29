@@ -74,31 +74,5 @@ def draw(visuals,actor,camera):
 
 
 def draw_cut(actor,camera):
-    """짧고 선명한 칼날 궤적. 면을 채우지 않으며 캐릭터 뒤 레이어에 표시."""
-    a=actor.attack
-    if actor.hp<=0 or actor.pattern!='COMBO' or a is None or a.phase!='ACTIVE':return
-    from pico2d import pico2d as p2d
-    progress=(a.elapsed-a.data.startup)/a.data.active
-    b=a.bounds
-    cy=(b.bottom+b.top)/2
-    edge=b.left if a.facing>0 else b.right
-    for i in range(64):
-        t=i/63
-        # 칼끝으로 갈수록 밝고 굵어지는 짧은 궤적. 2타는 대각선.
-        x=edge+a.facing*a.data.reach*t
-        y=cy+(sin(t*pi)*12 if actor.combo_index==0 else (0.5-t)*a.data.height*.8)
-        y+=(.5-progress)*7
-        sx,sy=camera.screen_point(x,y)
-        size=(1.1+1.5*t)*camera.zoom
-        color=(160+int(90*t),195+int(55*t),225+int(25*t))
-        p2d.draw_rectangle(sx-size,sy-size*.45,sx+size,sy+size*.45,*color,filled=True)
-    # 실제 명중 지점에만 작고 날카로운 튐. 추가 피해/정지 없음.
-    if a.hit_targets and progress<.6:
-        for target in a.hit_targets:
-            x=target.x+(target.width if a.facing<0 else 0)
-            y=max(b.bottom,min(cy,target.y+target.height*.7))
-            for n in range(4):
-                angle=pi/4+n*pi/2
-                for radius in (3,5,7):
-                    sx,sy=camera.screen_point(x+cos(angle)*radius,y+sin(angle)*radius)
-                    p2d.draw_rectangle(sx-1,sy-1,sx+1,sy+1,235,245,255,filled=True)
+    from hahoe_fx import attack
+    attack(actor,camera)

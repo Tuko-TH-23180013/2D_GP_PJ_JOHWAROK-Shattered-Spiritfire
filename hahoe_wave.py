@@ -42,15 +42,5 @@ class SwordWave(Attack):
 
 
 def draw(shot,camera):
-    from pico2d import pico2d as p2d
-    from math import sin,pi
-    for i in range(52):
-        t=i/51
-        x=shot.x+shot.width*(sin(t*pi) if shot.facing>0 else 1-sin(t*pi))
-        y=shot.y+shot.height*t
-        sx,sy=camera.screen_point(x,y)
-        r=1.8*camera.zoom
-        p2d.draw_rectangle(sx-r,sy-r,sx+r,sy+r,200,245,255,filled=True)
-        for tail in (6,12):
-            tx,ty=camera.screen_point(x-shot.facing*tail,y)
-            p2d.draw_rectangle(tx-1,ty-1,tx+1,ty+1,55,145,215,filled=True)
+    from hahoe_fx import wave
+    wave(shot,camera)
