@@ -15,6 +15,8 @@ def draw(sprites,p,camera):
     k=p.skills
     if not k.kind or not k.kind.startswith('giant_'):return False
     a=p.attack
+    from giant_skill_effects import cast
+    cast(sprites,p,camera)
     if k.kind=='giant_thrust':
         index=0 if k.age<.11 else 1 if a.phase=='STARTUP' else 2 if a.phase=='ACTIVE' else 3
     else:
@@ -59,13 +61,6 @@ def draw(sprites,p,camera):
                              b.bottom+(3+(j%3)*3)*p.body_scale)
                         p2d.draw_line(*camera.screen_point(*last),*camera.screen_point(*end),255,207,105)
                         last=end
-                for i in range(14):
-                    t=(i*.17+k.age*2)%1
-                    sx=b.left+(b.right-b.left)*(i+.5)/14
-                    sy=b.bottom+(7+t*18)*p.body_scale
-                    width=(8+5*math.sin(i))*p.body_scale
-                    p2d.draw_rectangle(*camera.screen_rect(sx-width,sy-3,sx+width,sy+5),
-                                       140,80,180,a=int(100*(1-t)),filled=True)
         finally:
             image.opacify(1);sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
         for i in range(18):

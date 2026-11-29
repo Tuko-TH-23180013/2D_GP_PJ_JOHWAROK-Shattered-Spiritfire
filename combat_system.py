@@ -44,6 +44,9 @@ class CombatSystem:
                     continue
                 attack.hit_targets.add(target)
                 self.damaged_this_frame.add(target)
+                skills=getattr(attack.owner,'skills',None)
+                if skills is not None:
+                    skills.feedback.hit(attack,target,skills.kind)
                 damage = (attack.data.damage * getattr(attack.owner, 'damage_multiplier', 1)
                           * (1 - getattr(target, 'damage_reduction', 0)))
                 # 시험 정책: 최종 피해만 사사오입, 내부 HP는 정수로 유지.

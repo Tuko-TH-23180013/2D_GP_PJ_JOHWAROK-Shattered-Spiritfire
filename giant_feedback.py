@@ -1,0 +1,41 @@
+"""실제 거대 스킬 명중만 만드는 연출. 피해/경직/넉백 수치와 독립."""
+import math
+import giant_skill_settings as cfg
+
+
+class GiantFeedback:
+    def __init__(self):
+        self.clear()
+
+    def clear(self):
+        self.hits=[]
+        self.stop=0.
+        self.shake_time=0.
+        self.clock=0.
+        self.attack=None
+
+    def hit(self,attack,target,kind):
+        if kind not in ('giant_thrust','giant_slam_hit'):return
+        b=target.hurt_bounds if hasattr(target,'hurt_bounds') else target.bounds
+        a=attack.bounds
+        x=(max(a.left,b.left)+min(a.right,b.right))/2
+        y=(max(a.bottom,b.bottom)+min(a.top,b.top))/2
+        self.hits.append((x,y,0.,kind))
+        if self.attack is not attack:
+            self.attack=attack
+            self.stop=cfg.HITSTOP_A if kind=='giant_thrust' else cfg.HITSTOP_S
+            self.shake_time=cfg.HIT_SHAKE_TIME
+            self.clock=0.
+
+    def tick(self,dt):
+        stopped=self.stop>0
+        self.stop=max(0,self.stop-dt)
+        self.shake_time=max(0,self.shake_time-dt)
+        self.clock+=dt
+        self.hits=[(x,y,age+dt,k) for x,y,age,k in self.hits if age+dt<.32]
+        return stopped
+
+    @property
+    def offset(self):
+        power=cfg.HIT_SHAKE_PIXELS*self.shake_time/max(.001,cfg.HIT_SHAKE_TIME)
+        return (math.sin(self.clock*110)*power,math.cos(self.clock*135)*power*.6)

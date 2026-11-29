@@ -23,6 +23,9 @@ class DemoSprites:
         self.skill_hero = p2d.load_image(str(SKILL_ROOT/'skills.png'))
         from giant_skill_visual import ROOT as GIANT_SKILL_ROOT
         self.giant_skill_hero=p2d.load_image(str(GIANT_SKILL_ROOT/'skills.png'))
+        self.giant_skill_fx=p2d.load_image(str(GIANT_SKILL_ROOT/'effects.png'))
+        import sdl2
+        sdl2.SDL_SetTextureScaleMode(self.giant_skill_fx.texture,sdl2.SDL_ScaleModeLinear)
         self.rush_fx = p2d.load_image(str(SKILL_ROOT/'rush_fx.png'))
         from air_attack_visual import ROOT as AIR_ROOT
         self.air_hero = p2d.load_image(str(AIR_ROOT / 'hero_air.png'))

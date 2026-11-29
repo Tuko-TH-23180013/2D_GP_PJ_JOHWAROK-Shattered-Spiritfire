@@ -17,6 +17,8 @@ class CombatSkills:
         self.power = 0.0
         self.direction = 1
         self.trail = []
+        from giant_feedback import GiantFeedback
+        self.feedback=GiantFeedback()
 
     @property
     def busy(self):
@@ -97,6 +99,7 @@ class CombatSkills:
         return True
 
     def cancel(self, p, keep_trail=False):
+        self.feedback.clear()
         if self.busy:
             p.attack = None
             p.attack_queued = False

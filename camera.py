@@ -15,6 +15,7 @@ class Camera:
         self.follow_screen_y = follow_screen_y
         self.x = 0.0
         self.y = 0.0
+        self.shake=(0.,0.)
 
     @property
     def visible_width(self):
@@ -30,8 +31,8 @@ class Camera:
             self.y = max(0.0, player.y + player.height - 100 - (self.follow_screen_y-self.ground_screen_y) / self.zoom)
 
     def screen_point(self, x, y):
-        return ((x - self.x) * self.zoom,
-                self.ground_screen_y + (y - 100 - self.y) * self.zoom)
+        return ((x - self.x) * self.zoom+self.shake[0],
+                self.ground_screen_y + (y - 100 - self.y) * self.zoom+self.shake[1])
 
     def screen_rect(self, left, bottom, right, top):
         return (*self.screen_point(left, bottom), *self.screen_point(right, top))

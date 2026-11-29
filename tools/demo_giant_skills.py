@@ -15,6 +15,11 @@ def main():
     try:
         p2d.update_canvas=lambda:None
         g.enter_room(4,weapon='giant');g.player.x=520
+        from monsters import Monster
+        target=Monster('jangseung',650,100)
+        target.max_hp=target.hp=1000
+        g.enemies=[target]
+        g.player.spawn_protected=True  # 명중 시연용 정지 대상. 피해 판정은 실제 CombatSystem.
         captured=set()
         for tick in range(350):
             if tick==10:event(sdl2.SDLK_a,True)
@@ -34,13 +39,19 @@ def main():
             g.update(1/60);g.draw()
             if tick in (18,26,40,305,335):capture('johwarok-giant-ui-'+str(tick)+'.png')
             kind=g.player.skills.kind
+            if g.player.skills.feedback.hits:
+                name='hit-'+str(kind)+('-left' if tick>160 else '-right')
+                if name not in captured:
+                    capture('johwarok-giant-'+name+'.png');captured.add(name)
             if kind in ('giant_slam_fall','giant_slam_hit'):
                 key=kind+('-left' if tick>160 else '-right')
                 if key not in captured:
                     capture('johwarok-'+key+'.png');captured.add(key)
             if tick==26:assert g.player.skills.kind=='giant_thrust'
             present();p2d.delay(.016)
-        assert len(captured)==4
+        assert len([key for key in captured if key.startswith('giant_slam')])==4
+        assert any(key.startswith('hit-giant_thrust') for key in captured)
+        assert any(key.startswith('hit-giant_slam_hit') for key in captured)
         assert g.player.skills.giant_s_cooldown>0
         print('PASS: giant A / S ground right + air left / dedicated poses / cooldown / TAB A,S')
     finally:

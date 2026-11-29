@@ -353,6 +353,8 @@ class Game:
             self.visuals.draw_hero(player, self.hero_animation, self.camera)
         self.visuals.draw_basic_effect(player,self.camera)
         self.visuals.draw_giant_effect(player,self.camera,self.world)
+        from giant_skill_effects import hits as draw_giant_hits
+        draw_giant_hits(self.visuals,player,self.camera)
         from ability_visual import draw_effects
         draw_effects(player.abilities.effects,self.camera)
         # 데모 포즈와 독립적인 기존 충돌/무적 상태를 확인할 수 있다.
@@ -549,6 +551,7 @@ class MapGame(Game):
             self.restart()
             return
         if self.life is not None:
+            self.camera.shake=(0.,0.)
             self.update_life(dt)
             return
         if self.player.hp <= 0 and not self.run_dead:
@@ -576,6 +579,11 @@ class MapGame(Game):
         if sdl2.SDLK_F2 in self.inputs.pressed:
             self.show_hitboxes = not self.show_hitboxes
         if self.player.hp <= 0:
+            return
+        feedback=self.player.skills.feedback
+        stopped=feedback.tick(dt)
+        self.camera.shake=feedback.offset
+        if stopped:
             return
         if self.victory:
             self.rewards.update(dt,self.world,self.player)
