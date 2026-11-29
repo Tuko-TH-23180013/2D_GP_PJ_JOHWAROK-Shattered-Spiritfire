@@ -19,6 +19,10 @@ class HUD:
         self.images = {name: p2d.load_image(str(path)) for name, path in ASSETS.items()}
         for image in self.images.values():
             sdl2.SDL_SetTextureScaleMode(image.texture, sdl2.SDL_ScaleModeNearest)
+        from skill_catalog import SKILLS
+        for name in {info.icon for info in SKILLS.values()}:
+            # 고해상도 아이콘을 45~78px로 줄일 때 세부 픽셀이 점 잡음이 되지 않게 한다.
+            sdl2.SDL_SetTextureScaleMode(self.images[name].texture,sdl2.SDL_ScaleModeLinear)
         # 시스템 한글 폰트는 복제/배포하지 않는다. 없는 환경은 동봉 폰트/영문 사용.
         korean_font = Path(os.environ.get('WINDIR', '')) / 'Fonts' / 'malgun.ttf'
         self.korean = korean_font.is_file()

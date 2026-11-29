@@ -34,6 +34,17 @@ def pointer(game,point):
     return point[0],point[1]-game.gear.menu.offset
 
 
+def skill_slots():
+    return (('A',(110,375,230,430)),('S',(242,375,362,430)))
+
+
+def hovered_skill(game):
+    if not game.gear.open:
+        return None
+    return next((key for key,rect in skill_slots()
+                 if inside(pointer(game,game.inputs.mouse),rect)),None)
+
+
 def handle_clicks(game):
     gear=game.gear
     if not gear.open:
@@ -90,9 +101,9 @@ def draw_portrait(game):
     px,py=data['foot']
     # Fit both idle frames including the giant club below the section title.
     tallest=max(f['foot'][1]-f['content'][1] for f in ATLAS[form+'_motion']['frames'][:2])
-    scale=min(160/BODY_HEIGHT[form],175/tallest)
+    scale=min(125/BODY_HEIGHT[form],130/tallest)
     game.visuals.motion_images[form].clip_draw(*source_rect(form,index),
-        235+(w/2-(px-x))*scale,390+((py-y)-h/2)*scale,w*scale,h*scale)
+        235+(w/2-(px-x))*scale,439+((py-y)-h/2)*scale,w*scale,h*scale)
 
 
 def draw_board(hud,game):
@@ -107,10 +118,10 @@ def draw_board(hud,game):
         frame(rect,color=(94,82,83),fill=(16,20,34))
     for x,ko,en in ((240,'현재 폼','Current form'),(560,'장착 아이템','Equipment'),(960,'아이템 정보','Item details')):
         hud.text(x,578,ko,en,centered=True,color=GOLD)
-    p2d.draw_rectangle(153,380,323,386,*GOLD,filled=True)
+    p2d.draw_rectangle(153,433,323,437,*GOLD,filled=True)
     draw_portrait(game)
     for i in range(7):
-        x,y=170+i*22,385+int(5*sin(cue.clock*2+i))
+        x,y=170+i*22,438+int(3*sin(cue.clock*2+i))
         p2d.draw_rectangle(x,y,x+3,y+7,*CYAN,filled=True)
     can_change=gear.can_change_form(game)
     hud.text(240,260,'폼·능력 변경 가능' if can_change else '전투 중 폼·능력 변경 잠김',
@@ -193,12 +204,51 @@ def draw_board(hud,game):
                  ('Active / ' if active else 'Inactive / ')+f'ATK {bonus.attack:.0%} DR {bonus.reduction:.0%} STG {bonus.stagger:.0%}',font=hud.small,color=color)
         for n in range(cfg.INSCRIPTION_THRESHOLD):
             hud.asset('dash_ready' if counts[name]>n else 'dash_empty',1105+n*26,y-4,21,27)
+    draw_skill_slots(hud,game)
     hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 닫으면 교체 취소',
              'Tab close / Mouse select / Closing cancels pending replacement',centered=True,font=hud.small,color=GOLD)
     if cue.progress<1:
         x=100+1080*cue.progress
         p2d.draw_rectangle(100,661,x,664,*CYAN,filled=True)
         p2d.draw_rectangle(x-3,655,x+3,669,*CYAN,filled=True)
+
+
+def draw_skill_slots(hud,game):
+    from skill_catalog import get_skill,state
+    from Ui.HUD.skill_icons import draw as draw_icon
+    hover=hovered_skill(game)
+    for key,rect in skill_slots():
+        l,b,r,t=rect
+        info=get_skill(game.player.weapon,key)
+        frame(rect,CYAN if hover==key else GOLD if info else MUTED)
+        draw_icon(hud,info,l+27,(b+t)/2,45)
+        hud.text(l+82,t-15,key+' 스킬',key+' Skill',centered=True,font=hud.small,color=CYAN)
+        hud.text(l+82,b+17,info.name if info else '준비 중',
+                 info.english if info else 'Coming soon',centered=True,font=hud.small)
+    if hover is None:
+        return
+    info=get_skill(game.player.weapon,hover)
+    # 기존 상세 영역을 호버 동안 사용한다. 슬롯 선택/교체 후보는 변경하지 않는다.
+    frame((748,178,1172,592),CYAN,fill=(16,20,34))
+    hud.text(960,570,'전투 스킬 정보','Combat skill',centered=True,color=GOLD)
+    draw_icon(hud,info,803,516,78)
+    hud.text(860,540,info.name if info else hover+' 스킬 준비 중',
+             info.english if info else hover+' skill coming soon',font=hud.title)
+    hud.text(860,514,hover+' · 현재 폼 전투 스킬',hover+' / Current form skill',font=hud.small,color=CYAN)
+    if info is None:
+        hud.text(770,460,'현재 폼의 이 스킬은 아직 구현되지 않았습니다.',
+                 'This skill is not implemented for the current form.',font=hud.small,color=MUTED)
+        return
+    remaining,charges,_=state(game.player,info)
+    status=(f'남은 횟수 {charges}/{info.max_charges()} · 다음 회복 {remaining:.1f}초'
+            if charges is not None else f'남은 재사용 시간 {remaining:.1f}초')
+    english=(f'Charges {charges}/{info.max_charges()} / Recharge {remaining:.1f}s'
+             if charges is not None else f'Cooldown remaining {remaining:.1f}s')
+    hud.text(770,464,status,english,font=hud.small,color=CYAN)
+    for i,(ko,en) in enumerate(info.details()):
+        hud.text(770,435-i*22,ko,en,font=hud.small)
+    hud.text(770,190,'표시 수치는 밸런스 시험값입니다.',
+             'Values are provisional balance settings.',font=hud.small,color=MUTED)
 
 
 def draw(hud,game):

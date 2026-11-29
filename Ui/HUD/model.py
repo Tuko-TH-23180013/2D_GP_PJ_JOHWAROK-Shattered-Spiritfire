@@ -3,7 +3,7 @@ from pathlib import Path
 from settings import DASH_RECHARGE
 
 ROOT = Path(__file__).resolve().parent
-ASSET_FOLDERS = ('abilities', 'boss', 'common', 'currency', 'dash', 'location', 'player', 'weapons')
+ASSET_FOLDERS = ('abilities', 'boss', 'common', 'currency', 'dash', 'location', 'player', 'weapons', 'skills')
 ASSETS = {p.stem: p for folder in ASSET_FOLDERS for p in (ROOT / folder).glob('*.png')}
 
 

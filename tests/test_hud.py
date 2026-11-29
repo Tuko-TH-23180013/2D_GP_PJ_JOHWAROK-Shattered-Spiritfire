@@ -9,8 +9,10 @@ from settings import DASH_RECHARGE
 class HUDTests(unittest.TestCase):
     def test_assets_are_unchanged_supplied_pngs(self):
         source = Path(__file__).resolve().parents[1] / 'UI_DEMO/JOHWAROK_HUD_v0_3/assets'
-        self.assertEqual(set(ASSETS), {p.stem for p in source.glob('*.png')})
-        for name, path in ASSETS.items():
+        supplied={p.stem for p in source.glob('*.png')}
+        self.assertTrue(supplied <= set(ASSETS))
+        for name in supplied:
+            path=ASSETS[name]
             self.assertEqual(hashlib.sha256(path.read_bytes()).digest(),
                              hashlib.sha256((source / (name + '.png')).read_bytes()).digest())
 
