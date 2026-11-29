@@ -516,7 +516,9 @@ class MapGame(Game):
         self.camera = Camera(self.stage.width, zoom=self.stage.camera_zoom,
                              ground_screen_y=140, vertical_follow=True,
                              follow_screen_y=440 if self.stage.height > 720 else 620)
+        switch_cooldown = self.player.switch_cooldown
         self.player = Player(*self.stage.start_position, weapon=weapon)
+        self.player.switch_cooldown = switch_cooldown
         if index < 0:
             self.camera.vertical_follow = False
             self.camera.ground_screen_y = 161 if index == HOME else 194
@@ -556,6 +558,7 @@ class MapGame(Game):
         self.enter_room(0)
 
     def clear_run(self):
+        self.player.switch_cooldown = 0.0
         self.shops.clear()
         from combat_skills import CombatSkills
         self.player.skills.cancel(self.player)

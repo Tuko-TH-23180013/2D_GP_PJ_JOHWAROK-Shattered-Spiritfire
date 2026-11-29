@@ -8,7 +8,7 @@ from settings import (GRAVITY, JUMP_SPEED, MAX_FALL_SPEED, MOVE_SPEED,
                       PHYSICS_STEP, PLAYER_HEIGHT, PLAYER_WIDTH,
                       DASH_SPEED, DASH_DURATION, DASH_INVULNERABLE,
                       DASH_GAP, DASH_RECHARGE, DASH_MAX_CHARGES, SWITCH_DURATION,
-                      SWITCH_INVULNERABLE)
+                      SWITCH_INVULNERABLE, SWITCH_COOLDOWN)
 
 
 class Player:
@@ -45,6 +45,7 @@ class Player:
         self.attack = None
         self.attack_queued = False
         self.switch_queued = False
+        self.switch_cooldown = 0.0
         self.switch_remaining = 0.0
         self.switch_invulnerability = 0.0
         from equipment import Equipment
@@ -87,7 +88,7 @@ class Player:
     def request_switch(self):
         if self.skills.busy:
             return False
-        if self.hp <= 0 or self.switch_remaining > 1e-9:
+        if self.hp <= 0 or self.switch_cooldown > 1e-9 or self.switch_remaining > 1e-9:
             return False
         if self.attack is not None:
             self.switch_queued = True
@@ -100,6 +101,7 @@ class Player:
         self.attack = None
         self.attack_queued = False
         self.switch_queued = False
+        self.switch_cooldown = SWITCH_COOLDOWN
         self.switch_remaining = SWITCH_DURATION
         self.switch_invulnerability = SWITCH_INVULNERABLE
         self.end_dash_invulnerability()
@@ -304,6 +306,7 @@ class Player:
                 self.hazard_hits += 1
             self.hazard_exposed = exposed
             self.advance_dash_timers(step)
+            self.switch_cooldown = max(0.0,self.switch_cooldown-step)
             self.switch_remaining = max(0.0, self.switch_remaining - step)
             self.switch_invulnerability = max(0.0, self.switch_invulnerability - step)
             self.advance_attack(step)

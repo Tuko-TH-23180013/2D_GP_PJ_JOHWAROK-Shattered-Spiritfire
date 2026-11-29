@@ -1,5 +1,6 @@
 """Compact HUD with independent basic-form skills and equipped ability."""
 from pico2d import pico2d as p2d
+from settings import SWITCH_COOLDOWN
 from .model import ratio, dash_levels
 
 GOLD=(188,151,104)
@@ -30,6 +31,13 @@ def player(hud,game):
         frame((x-17,35,x+17,69),CYAN if p.weapon==weapon else (81,77,90))
         hud.asset('weapon_basic' if weapon=='basic' else 'weapon_heavy',x,52,30,30)
     key(hud,'Space',438,18,52)
+    if p.switch_cooldown > 1e-9:
+        ready = 1-ratio(p.switch_cooldown,SWITCH_COOLDOWN)
+        frame((400,72,476,79),GOLD)
+        width = round(72*ready)
+        if width:
+            p2d.draw_rectangle(402,74,402+width,77,*CYAN,filled=True)
+        hud.text(438,92,f'{p.switch_cooldown:.1f}s',centered=True,font=hud.small)
     if p.switch_queued:
         hud.text(438,83,'전환 예약','Queued',centered=True,font=hud.small,color=CYAN)
     key(hud,'Z',139,17,23)

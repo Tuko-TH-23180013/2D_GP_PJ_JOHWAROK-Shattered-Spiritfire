@@ -6,6 +6,23 @@ from world import World, Rect
 
 
 class WeaponTests(unittest.TestCase):
+    def test_switch_cooldown_survives_room_and_blocks_buffer_until_ready(self):
+        from main import MapGame
+        from settings import SWITCH_COOLDOWN
+        game = MapGame()
+        self.assertTrue(game.player.request_switch())
+        game.enter_room(1,weapon='giant')
+        p = game.player
+        p.update(SWITCH_COOLDOWN-.05,0,False,World([]))
+        p.request_attack()
+        self.assertFalse(p.request_switch())
+        self.assertFalse(p.switch_queued)
+        p.advance_attack(1)
+        p.update(.05,0,False,World([]))
+        self.assertTrue(p.request_switch())
+        game.restart()
+        self.assertTrue(game.player.request_switch())
+
     def test_switch_invulnerability_has_own_timer(self):
         p = Player(y=1000)
         p.start_dash()

@@ -24,5 +24,6 @@ DASH_RECHARGE = 1.0
 DASH_MAX_CHARGES = 2
 
 # 무기 전환 연출 동안 새 공격/재전환을 막는 임시 시간.
+SWITCH_COOLDOWN = 3.0  # 실제 Space 전환 시작부터 다음 전환까지의 시험값.
 SWITCH_DURATION = 0.18
 SWITCH_INVULNERABLE = 0.10
