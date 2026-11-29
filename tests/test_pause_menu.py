@@ -51,5 +51,11 @@ class PauseTests(unittest.TestCase):
         g.rewards.gold, g.rewards.jade = 65, 12
         press(g,sdl2.SDLK_ESCAPE)
         click(g,'new')
+        self.assertEqual(g.pause.state,'new_confirm')
+        click(g,'no')
+        self.assertEqual(g.rewards.gold,65)
+        click(g,'new');press(g,sdl2.SDLK_ESCAPE)
+        self.assertEqual(g.pause.state,'menu')
+        click(g,'new');click(g,'yes')
         self.assertEqual((g.room_index,g.rewards.gold,g.rewards.jade),(HOME,0,12))
         self.assertIsNone(g.pause.state)
