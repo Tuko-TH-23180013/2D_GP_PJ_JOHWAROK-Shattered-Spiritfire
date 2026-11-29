@@ -18,8 +18,8 @@ class SpawnCalmTests(unittest.TestCase):
             self.assertTrue(g.player.spawn_protected)
             self.assertEqual(g.player.hp,g.player.max_hp)
             self.assertFalse(g.projectiles)
-            self.assertTrue(all(e.attack is None and e.state=='IDLE' for e in g.enemies))
-            self.assertEqual(positions,[(e.x,e.y) for e in g.enemies])
+            self.assertTrue(all(e.attack is None and e.state=='PATROL' for e in g.enemies))
+            self.assertNotEqual(positions,[(e.x,e.y) for e in g.enemies])
 
     def test_leaving_or_attacking_releases_once_and_restart_resets(self):
         for attack in (False,True):

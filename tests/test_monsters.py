@@ -108,8 +108,8 @@ class MonsterTests(unittest.TestCase):
                 enemy = Monster('ember', 500, 100)
                 self.player.x, self.player.y = x, y
                 self.advance(enemy, 5)
-                self.assertEqual(enemy.state, 'IDLE')
-                self.assertEqual(enemy.x, 500)
+                self.assertEqual(enemy.state, 'PATROL')
+                self.assertLessEqual(abs(enemy.x-500),88)
                 self.assertIsNone(enemy.attack)
                 self.assertEqual(enemy.projectiles, [])
 
@@ -126,7 +126,7 @@ class MonsterTests(unittest.TestCase):
                     enemy.update(1 / fps, self.player, self.world)
                 self.assertIsNone(enemy.attack)
                 self.assertEqual(enemy.projectiles, [])
-                self.assertEqual(enemy.state, 'IDLE')
+                self.assertEqual(enemy.state, 'PATROL')
 
     def test_ember_reacquires_with_new_windup(self):
         enemy = Monster('ember', 500, 100)

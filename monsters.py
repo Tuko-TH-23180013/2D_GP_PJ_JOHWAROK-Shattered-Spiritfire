@@ -87,6 +87,8 @@ class Monster(DemoLife, Enemy):
         self.width, self.height = self.spec.size
         self.max_hp = self.hp = self.spec.hp
         self.flying = kind in ('sotdae', 'ember')
+        self.patrol_center = x
+        self.patrol_direction = -1 if int(x)%2 else 1
         self.home_y = y
         self.triggered = False
         self.dive_velocity = (0, 0)
@@ -125,6 +127,21 @@ class Monster(DemoLife, Enemy):
         if self.supported_ahead(world, distance):
             world.move_x(self, distance)
         return abs(self.x - old - distance) < 1e-6
+
+    def patrol(self, dt, world):
+        self.state = 'PATROL'
+        self.facing = self.patrol_direction
+        distance = self.facing*self.spec.speed*.43*dt
+        if abs(self.x+distance-self.patrol_center) > 88:
+            self.patrol_direction *= -1
+            return
+        old_x = self.x
+        if self.flying:
+            world.move_x(self,distance)
+        else:
+            self.move_ground(world,distance)
+        if abs(self.x-old_x-distance) > 1e-6:
+            self.patrol_direction *= -1
 
     def recover(self):
         if self.attack:
@@ -170,6 +187,7 @@ class Monster(DemoLife, Enemy):
             self.state, self.attack = 'IDLE', None
             self.projectiles.clear()
             self.triggered = False
+            self.patrol(dt,world)
             return
         if self.kind == 'ember' and not self.detects_player(player,world):
             # 공격 시작뿐 아니라 발사 직전에도 현재 위치의 인식 여부를 확인한다.
@@ -177,6 +195,7 @@ class Monster(DemoLife, Enemy):
                 self.cooldown = max(self.cooldown, .5)
             self.state, self.attack = 'IDLE', None
             self.triggered = False
+            self.patrol(dt,world)
             return
         if self.attack:
             self.attack.advance(dt)
@@ -217,9 +236,10 @@ class Monster(DemoLife, Enemy):
             world.move_y(self, max(-100 * dt, min(100 * dt, self.home_y - self.y)))
         dx = player.x + player.width / 2 - self.x - self.width / 2
         dy = player.y + player.height / 2 - self.y - self.height / 2
-        if abs(dx) > 640 or not self.can_see(player,world):
-            self.state = 'IDLE'
+        if abs(dx) > 640 or abs(dy) > 320 or not self.can_see(player,world):
+            self.patrol(dt,world)
             return
+        self.patrol_center = self.x
         self.facing = 1 if dx >= 0 else -1
         if abs(dx) > self.spec.distance:
             self.state = 'CHASE'

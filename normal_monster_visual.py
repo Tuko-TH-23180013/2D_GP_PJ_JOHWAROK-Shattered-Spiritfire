@@ -19,7 +19,7 @@ def frame(actor):
         if a.phase == 'STARTUP':
             return 2 if a.elapsed < a.data.startup*.45 else 3
         return 4 if a.phase == 'ACTIVE' else 5
-    return 1 if actor.state == 'CHASE' else 0
+    return 1 if actor.state in ('CHASE','PATROL') else 0
 
 
 def source_rect(kind,index):
