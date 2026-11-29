@@ -45,7 +45,7 @@ class Hahoe(DemoBoss):
     def __init__(self, x=1000, y=100):
         super().__init__(x, y)
         self.init_demo('hahoe')
-        self.max_hp = self.hp = 300
+        self.max_hp = self.hp = hahoe.MAX_HP
         self.stagger_limit = 90
         self.pattern = 'SLASH'
         self.combo_index = None
