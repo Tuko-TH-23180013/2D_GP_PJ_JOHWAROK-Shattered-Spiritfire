@@ -73,6 +73,8 @@ class EnvironmentVisual:
         import sdl2
         self.backgrounds={}
         from hahoe_precinct import ROOT as HAHOE_ROOT
+        self.court_wall=p2d.load_image(str(HAHOE_ROOT/'court_wall.png'))
+        sdl2.SDL_SetTextureScaleMode(self.court_wall.texture,sdl2.SDL_ScaleModeNearest)
         for theme,file in (('hahoe_approach','approach.png'),('hahoe_arena','arena.png')):
             self.backgrounds[theme]=p2d.load_image(str(HAHOE_ROOT/file))
             sdl2.SDL_SetTextureScaleMode(self.backgrounds[theme].texture,sdl2.SDL_ScaleModeNearest)
@@ -121,6 +123,15 @@ class EnvironmentVisual:
 
     def draw_props(self,room,camera,gust=0.):
         import sdl2
+        if room.art_theme=='hahoe_arena':
+            gate=room.boss_entrance
+            # 담장 끝을 문턱 아래까지 겹쳐 하나의 기단처럼 보이게 한다.
+            right=(gate.left+gate.right)/2+36
+            width=420
+            height=width*self.court_wall.h/self.court_wall.w
+            if visible((right-width,gate.bottom,right,gate.bottom+height),camera):
+                self.court_wall.draw(*camera.screen_point(right-width/2,gate.bottom-7+height/2),
+                                     width*camera.zoom,height*camera.zoom)
         from guard_aftermath import draw as draw_traces
         draw_traces(self.guard_traces,room,camera,gust)
         for index,x,y,height in decorations(room):
