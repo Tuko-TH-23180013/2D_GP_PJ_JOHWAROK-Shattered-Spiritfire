@@ -135,6 +135,16 @@ class HUD:
             self.text(640, 565, '↑ 보스 도전', 'UP: challenge boss', centered=True)
 
     def draw(self, game):
+        life = getattr(game,'life',None)
+        if life and life.state == 'dead':
+            from equipment_ui import frame
+            sdl2.SDL_SetRenderDrawBlendMode(p2d.renderer,sdl2.SDL_BLENDMODE_BLEND)
+            p2d.draw_rectangle(0,0,1279,719,8,9,21,a=150,filled=True)
+            frame((365,274,915,446),color=GOLD)
+            self.text(640,395,'혼불이 꺼졌습니다','Your spiritfire faded',font=self.title,centered=True)
+            p2d.draw_line(462,362,818,362,*GOLD)
+            self.text(640,324,'아무 키나 눌러 감투로 돌아가기','Press any key to return to the Gamtu',centered=True)
+            return
         if getattr(game,'intro',None) is not None:
             from hahoe_intro import draw_overlay
             from pause_menu import draw as draw_pause

@@ -68,6 +68,26 @@ class LifeVisualTests(unittest.TestCase):
             self.assertEqual(g.room_index,0)
             self.assertFalse(g.revive_available)
 
+    def test_final_death_requires_new_key_then_returns_home(self):
+        from gamtu import HOME
+        for key in (sdl2.SDLK_ESCAPE,sdl2.SDLK_r,sdl2.SDLK_x):
+            g=MapGame()
+            g.rewards.gold,g.rewards.jade=12,7
+            g.player.hp=0
+            g.inputs.pressed={sdl2.SDLK_r}
+            g.update(.01)
+            self.assertEqual(g.life.state,'dying')
+            finish_life(g)
+            g.inputs.held={key}
+            g.inputs.clicks=[(640,324)]
+            g.update(.1)
+            self.assertEqual(g.life.state,'dead')
+            g.inputs.pressed={key}
+            g.update(.01)
+            self.assertEqual((g.room_index,g.life.state),(HOME,'reviving'))
+            self.assertFalse(g.inputs.pressed or g.pause.state)
+            self.assertEqual((g.rewards.gold,g.rewards.jade),(0,7))
+
     def test_frames_are_contained_and_final_pose_is_club_cell(self):
         for weapon in ('basic','giant'):
             sheet=ATLAS[weapon+'_life']

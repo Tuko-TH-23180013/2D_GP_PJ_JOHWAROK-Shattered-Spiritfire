@@ -647,6 +647,16 @@ class MapGame(Game):
     def update(self, dt):
         if self.visuals is not None:
             self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
+        if self.life and self.life.state == 'dead':
+            if self.inputs.pressed and not self.inputs.quit_requested and sdl2.SDLK_q not in self.inputs.pressed:
+                self.return_home()
+            return
+        if self.run_dead and self.life:
+            self.update_life(dt)
+            return
+        if self.player.hp <= 0 and not self.revive_available and not self.life and not self.victory and self.intro is None:
+            self.handle_death()
+            return
         if self.departure_open:
             from departure_map import update
             update(self)
