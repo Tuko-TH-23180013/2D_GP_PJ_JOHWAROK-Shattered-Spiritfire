@@ -78,6 +78,9 @@ class EnvironmentVisual:
             sdl2.SDL_SetTextureScaleMode(self.backgrounds[theme].texture,sdl2.SDL_ScaleModeNearest)
         self.tiles=p2d.load_image(str(ROOT/'tiles.png'))
         self.props=p2d.load_image(str(ROOT/'props.png'))
+        from guard_aftermath import ROOT as TRACES_ROOT
+        self.guard_traces=p2d.load_image(str(TRACES_ROOT/'props.png'))
+        sdl2.SDL_SetTextureScaleMode(self.guard_traces.texture,sdl2.SDL_ScaleModeNearest)
         self.route_props=p2d.load_image(str(ROUTE_ROOT/'props.png'))
         for image in (self.tiles,self.props,self.route_props):
             sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
@@ -118,6 +121,8 @@ class EnvironmentVisual:
 
     def draw_props(self,room,camera):
         import sdl2
+        from guard_aftermath import draw as draw_traces
+        draw_traces(self.guard_traces,room,camera)
         for index,x,y,height in decorations(room):
             sheet=ROUTE_PROPS if index>=9 else PROPS
             image=self.route_props if index>=9 else self.props
