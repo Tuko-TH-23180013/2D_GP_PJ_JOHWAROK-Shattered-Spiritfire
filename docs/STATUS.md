@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 플레이 상태·입력·게임 루프를 play_mode.py로 이동하고 main.py는 실행 진입점과 기존 import 호환만 담당한다. 전체 검사 375개 통과. tools/show_startup.py에서 실제 SDL 입력 주입으로 타이틀→로딩→거점 진입 및 Q 종료 확인.
+
 - 거점·라운드 옥석 HUD가 같은 우측 하단 표시 함수와 지갑을 사용한다. 실제 SDL 창에 옥석 37개를 지급하고 라운드→사망→거점 화면을 캡처했다(TEMP/jade-round-position.png, jade-home-position.png). 전체 검사 375개 통과.
 
 - 감투 거점 우측 상단에 현재 지갑의 옥석 보유량을 표시한다. 실제 SDL 창에서 옥석 37개 지급 후 사망·거점 복귀를 시연하고 TEMP/gamtu-jade-return.png를 캡처했다. 전체 검사 375개 통과.
