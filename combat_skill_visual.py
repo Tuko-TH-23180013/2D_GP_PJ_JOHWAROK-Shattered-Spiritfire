@@ -12,6 +12,8 @@ PIVOTS = ((191,322),(186,322),(190,322),(193,322),
           (181,339),(181,337),(181,335),(181,339))
 RUSH_BURST_TIME = .11  # 연출 전용 시험값. 이동/판정 수치와 분리.
 RUSH_TRAIL_ALPHA = .42
+# 몸에 두르는 혼의 고정 자리. 시간에 따라 각도/자리를 순환하지 않는다.
+SOUL_ANCHORS = ((-35,48),(-24,69),(-3,78),(21,64),(31,34))
 
 
 def pose(p):
@@ -154,22 +156,10 @@ def draw_rush(sprites,p,camera):
     if k.kind=='charge':
         cx=p.x+p.width/2-p.facing*16*scale
         cy=p.y+30*scale
-        # 혼이 먼 곳에서 회전하며 몸/방망이로 수렴한다. 탭 구간에는 생략.
+        # 혼은 몸 주변의 고정 자리에 머물며 차징에 따라 가까이 모인다.
         if k.charge_ratio>0:
             q=k.charge_ratio
-            for i in range(5):
-                t=(k.age*1.8+i/5)%1
-                radius=(6+78*(1-t)*(1-.4*q))*scale
-                angle=i*2.4+k.age*4+t*2
-                x=cx+math.cos(angle)*radius
-                y=cy+20*scale+math.sin(angle)*radius*.65
-                for j in range(1,4):
-                    a=angle-j*.08
-                    r=radius+j*3*scale
-                    tx,ty=cx+math.cos(a)*r,cy+20*scale+math.sin(a)*r*.65
-                    p2d.draw_rectangle(*camera.screen_rect(tx-1,ty-1,tx+1,ty+1),
-                                       90,200,250,a=140-j*25,filled=True)
-                wisp(sprites,camera,x,y,(13-7*t)*scale,.45+.5*q)
+            soul_mantle(sprites,p,camera,q,k.age)
             flame(sprites,p,camera,4,cx+p.facing*10*scale,cy+5*scale,
                   (55+22*q)*scale,(42+35*q)*scale,.35+.3*q)
             p2d.draw_rectangle(*camera.screen_rect(p.x,p.y+90*scale,p.x+40*scale*k.charge_ratio,p.y+92*scale),100,235,255,filled=True)
@@ -201,11 +191,7 @@ def draw_rush(sprites,p,camera):
         flame(sprites,p,camera,index,cx,cy,width,height,alpha)
     body(sprites,p,camera,pose(p),tint=(255,140,140) if p.hit_flash else (255,255,255))
     if p.attack.phase=='ACTIVE':
-        # 얼굴을 가리지 않고 어깨/방망이 아래에 짧은 혼불 갈래를 얹는다.
-        for i in range(2+int(k.power*2)):
-            x=p.x+p.width/2-p.facing*(10+i*9)*scale
-            y=p.y+(18+i*9)*scale
-            wisp(sprites,camera,x,y,(8+5*k.power)*scale,.65)
+        soul_mantle(sprites,p,camera,k.power,k.age,rushing=True)
         for target in p.attack.hit_targets:
             cx=target.x+target.width/2
             cy=target.y+target.height/2
@@ -215,6 +201,25 @@ def draw_rush(sprites,p,camera):
                 spark(camera,cx+math.cos(a)*r,cy+math.sin(a)*r,1.5*scale,.8,
                       (225,255,245) if i%2 else (100,225,255))
     return True
+
+
+def soul_mantle(sprites,p,camera,power,age,rushing=False):
+    """고정된 혼의 띠. 작은 수직 부유만 허용하여 공전처럼 보이지 않게 한다."""
+    scale=p.body_scale
+    center=p.x+p.width/2
+    for i,(dx,dy) in enumerate(SOUL_ANCHORS):
+        if rushing and power<.15 and i%2:
+            continue
+        spread=1.12-.12*power
+        x=center+p.facing*dx*spread*scale
+        y=p.y+(dy+math.sin(age*5+i*1.7)*1.5)*scale
+        size=(8+5*power)*(1+.05*math.sin(age*9+i))*scale
+        wisp(sprites,camera,x,y,size,.5+.35*power)
+        # 돌진 때 꼬리만 뒤로 흐르고 혼의 중심은 몸의 같은 자리를 유지한다.
+        if rushing:
+            for j in range(1,4):
+                spark(camera,x-p.facing*j*4*scale,y+(j%2)*scale,
+                      max(.6,1.7-j*.3)*scale,(.45-j*.09)*(.5+.5*power),(115,225,255))
 
 
 FX_CONTENT=((121,184,322,253),(98,158,342,280),(67,134,353,304),(79,137,367,310),
