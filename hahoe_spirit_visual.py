@@ -18,7 +18,16 @@ def draw(actor,camera):
             r=(1+2*t)*camera.zoom
             p.draw_rectangle(sx-r,sy-r,sx+r,sy+r,85,195,255,a=int(100+140*t),filled=True)
         return
-    a=actor.attack;b=a.warning
+    a=actor.attack
+    for cut in getattr(a,'cuts',(a,)):
+        draw_cut(cut,camera)
+    draw_hits(a,camera)
+
+
+def draw_cut(a,camera):
+    from pico2d import pico2d as p
+    import sdl2
+    b=a.warning
     if a.phase=='STARTUP':
         progress=a.elapsed/a.data.startup
         # 실제 사선 판정과 같은 평행사변형. 바깥 사각형까지 위험하다고 표시하지 않는다.
@@ -50,6 +59,8 @@ def draw(actor,camera):
             halo=camera.zoom*cfg_half(a)
             p.draw_rectangle(sx-halo,sy-camera.zoom*1.5,sx+halo,sy+camera.zoom*1.5,
                              60,140,230,a=int(45*fade),filled=True)
+def draw_hits(a,camera):
+    from pico2d import pico2d as p
     for x,y,age in a.hit_effects:
         for i in range(8):
             r=5+age*65;angle=i*pi/4

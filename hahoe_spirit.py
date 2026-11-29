@@ -2,6 +2,8 @@
 from attack import Attack
 from world import Rect
 import random
+from dataclasses import replace
+from types import SimpleNamespace
 import hahoe_settings as cfg
 
 
@@ -89,14 +91,72 @@ class SpiritCycle:
             self.remaining=max(0,self.remaining-dt)
             if self.remaining<=1e-9:
                 self.mode='BURST';self.index=0;boss.invulnerable=True
-                boss.attack=SpiritCut(boss,world,player,0,self.rng);boss.state='STARTUP'
+                boss.attack=SpiritWave(boss,world,player,0,self.rng);boss.state='STARTUP'
             return True
         boss.attack.update(dt);boss.state=boss.attack.phase
         if boss.state=='DONE':
             self.index+=1
-            if self.index<cfg.SPIRIT_RANDOM_CUT_COUNT:
-                boss.attack=SpiritCut(boss,world,player,self.index,self.rng);boss.state='STARTUP'
+            if self.index<len(cfg.SPIRIT_WAVES):
+                boss.attack=SpiritWave(boss,world,player,self.index,self.rng);boss.state='STARTUP'
             else:
                 self.stop(boss);boss.attack=None;boss.state='NORMAL'
                 boss.cooldown=cfg.SPIRIT_REST;boss.draw_cooldown=cfg.DRAW_INTERVAL
+        return True
+
+
+class SpiritWave(Attack):
+    """동시에 베는 검흔 묶음. 공유 명중 집합과 도달 가능한 지상 안전 위치 유지."""
+    def __init__(self,owner,world,player,index,rng):
+        count,startup,recovery=cfg.SPIRIT_WAVES[index]
+        super().__init__(owner,replace(cfg.SPIRIT_RANDOM_HIT,startup=startup,recovery=recovery))
+        self.index=index;self.cuts=[];self.hit_effects=[]
+        self.x=player.x+player.width/2;self.width=0
+        # 인지 여유0.12초 제외, 보수적 지상속도200. 벽 너머/발판 없는 위치는 후보 제외.
+        distance=max(0,(startup-.12)*200)
+        safe=[]
+        for direction in (-1,1):
+            for fraction in (0,.25,.5,.75,1):
+                body=SimpleNamespace(x=player.x,y=player.y,width=player.width,height=player.height)
+                world.move_x(body,direction*distance*fraction)
+                floors=[s for s in world.solids if s.left<=body.x and s.right>=body.x+body.width and s.top<=body.y+.1]
+                if not floors:continue
+                floor=max(floors,key=lambda s:s.top)
+                # 현재 평지 보스방 기준. 낭떠러지로 떨어져 피하는 후보는 채택하지 않는다.
+                if abs(floor.top-player.y)>2:continue
+                scale=getattr(player,'body_scale',1)
+                half=player.width*scale/2;center=body.x+player.width/2
+                safe.append(Rect(center-half,floor.top,center+half,floor.top+player.height*scale))
+        # 공중일 때는 같은 x 아래 실제 지면을 기준으로 안전한 착지 공간을 남긴다.
+        if not safe:
+            floors=[s for s in world.solids if s.left<=player.x and s.right>=player.x+player.width and s.top<=player.y]
+            if floors:
+                floor=max(floors,key=lambda s:s.top)
+                safe=[Rect(player.x,floor.top,player.x+player.width,floor.top+player.height*getattr(player,'body_scale',1))]
+        for attempt in range(120):
+            cut=SpiritCut(owner,world,player,index+attempt,rng)
+            remaining=[b for b in safe if not cut.overlaps_target(b)]
+            if safe and not remaining:continue
+            if any(abs(cut.x-c.x)<35 for c in self.cuts):continue
+            safe=remaining;cut.data=self.data;self.cuts.append(cut)
+            if len(self.cuts)>=count:break
+        self.safe_positions=tuple(safe)
+        # 좁은 미래 지형에서 동시 수보다 안전 공간을 우선한다. 빈 묶음은 피해 없음.
+        self.warning=Rect(min((c.bounds.left for c in self.cuts),default=self.x),
+                          min((c.bounds.bottom for c in self.cuts),default=player.y),
+                          max((c.bounds.right for c in self.cuts),default=self.x),
+                          max((c.bounds.top for c in self.cuts),default=player.y))
+
+    @property
+    def bounds(self):return self.warning
+
+    def overlaps_target(self,b):return any(c.overlaps_target(b) for c in self.cuts)
+
+    def on_hit_target(self,target):
+        self.hit_effects.append((target.x+target.width/2,target.y+target.height*.55,0))
+
+    def update(self,dt):
+        self.advance(dt)
+        self.hit_effects=[(x,y,t+dt) for x,y,t in self.hit_effects if t+dt<.22]
+        for cut in self.cuts:
+            cut.data=self.data;cut.elapsed=self.elapsed
         return True

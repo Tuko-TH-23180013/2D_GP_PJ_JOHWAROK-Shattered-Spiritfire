@@ -2,7 +2,7 @@ import unittest
 import random
 from attack import Attack,AttackData
 from demo_bosses import Hahoe
-from hahoe_spirit import SpiritCut
+from hahoe_spirit import SpiritCut,SpiritWave
 from combat_system import CombatSystem
 from player import Player
 from world import World,Rect
@@ -95,3 +95,24 @@ class SpiritTests(unittest.TestCase):
         for _ in range(3):
             self.p.hurt_invulnerability=0;self.c.begin_frame();self.c.resolve([a],[self.p])
         self.assertEqual(self.p.hp,78);self.assertEqual(len(a.hit_effects),1)
+
+    def test_waves_accelerate_and_keep_shared_safe_position(self):
+        for seed in range(40):
+            self.p.x=(10,650,1750)[seed%3]
+            previous=2
+            for i,(count,startup,recovery) in enumerate(cfg.SPIRIT_WAVES):
+                wave=SpiritWave(self.b,self.w,self.p,i,random.Random(seed))
+                self.assertEqual(len(wave.cuts),count,(seed,i))
+                self.assertLess(wave.data.startup,previous);previous=wave.data.startup
+                self.assertTrue(wave.safe_positions)
+                for safe in wave.safe_positions:self.assertFalse(wave.overlaps_target(safe))
+
+    def test_simultaneous_intersections_damage_once_per_wave(self):
+        wave=SpiritWave(self.b,self.w,self.p,4,random.Random(7))
+        first=wave.cuts[0];wave.cuts=[first,first,first]
+        self.p.x=(first.polygon[0][0]+first.polygon[1][0])/2-18
+        wave.update(wave.data.startup)
+        for _ in range(3):
+            self.p.hurt_invulnerability=0;self.c.begin_frame();self.c.resolve([wave],[self.p])
+        self.assertEqual(self.p.hp,78)
+        self.assertEqual(len(wave.hit_effects),1)

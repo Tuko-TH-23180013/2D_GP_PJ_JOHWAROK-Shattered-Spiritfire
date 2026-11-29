@@ -31,7 +31,7 @@ def main():
                 label=None
                 if tick==70:label='charge'
                 if case=='success' and tick==110:label='down'
-                if mode=='BURST' and a.phase=='STARTUP' and a.elapsed>.6:label='warning-'+str(a.index)
+                if mode=='BURST' and a.phase=='STARTUP' and a.elapsed>a.data.startup*.65:label='warning-'+str(a.index)
                 if mode=='BURST' and a.phase=='ACTIVE':label='cut-'+str(a.index)
                 if label and label not in seen:
                     name='hahoe-spirit-'+case+'-'+label+'.png';capture(name)
