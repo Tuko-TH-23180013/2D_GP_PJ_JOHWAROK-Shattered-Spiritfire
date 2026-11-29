@@ -3,7 +3,8 @@ import sdl2
 
 def menu_needs_cursor(game):
     if getattr(game,'shop_menu',None):
-        return True
+        from shop import VOICES
+        return game.shop_menu not in VOICES
     if getattr(game,'departure_open',False):
         return True
     if getattr(getattr(game,'pause',None),'state',None) is not None:

@@ -712,10 +712,15 @@ class MapGame(Game):
             return
         item_interaction = self.gear.update_field(self, dt)
         if not item_interaction and sdl2.SDLK_f in self.inputs.pressed:
-            from shop import nearby
+            from shop import nearby, VOICES
             self.shop_menu = nearby(self)
             if self.shop_menu:
                 self.shop_message = ''
+                if self.shop_menu in VOICES:
+                    turns = self.shops[self.room_index].chat_turn
+                    lines = VOICES[self.shop_menu][1]
+                    self.shop_message = lines[turns[self.shop_menu]]
+                    turns[self.shop_menu] = (turns[self.shop_menu]+1) % len(lines)
                 return
         if self.gear.open or self.gear.chest_open is not None:
             return

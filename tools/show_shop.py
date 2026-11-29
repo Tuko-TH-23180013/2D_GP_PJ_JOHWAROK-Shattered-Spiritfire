@@ -28,15 +28,13 @@ def main():
                     game.inputs.pressed.add(sdl2.SDLK_f)
                 if tick==42:
                     game.inputs.clicks=[(350 if key=='items' else 640,350)]
-                if tick==28 and key in ('meal','items'):
-                    game.inputs.clicks=[(312,177)]
                 if tick==65 and key=='items':
                     game.inputs.clicks=[(575,543)]
                 if tick==82:
                     game.inputs.pressed.add(sdl2.SDLK_ESCAPE)
                 game.update(1/60)
                 game.draw()
-                if tick==29 and key in ('meal','items'):
+                if tick==29 and key in ('cook','merchant'):
                     assert game.shops[4].chat_turn[key]==1
                     capture(f'gamtu-shop-chat-{key}.png')
                 if tick in (12,60):

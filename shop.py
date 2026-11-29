@@ -15,12 +15,12 @@ REROLL_BASE = 10
 REROLL_STEP = 5
 DRAW_PRICE = 15
 DRAW_LIMIT = 2
-STALLS = {'meal': (340, '감투 요리사'), 'items': (655, '유물 진열판'), 'draw': (940, '유물 뽑기')}
+STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
+          'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
 REFRESH = (475, 521, 674, 565)
-CHAT = (250,150,375,205)
 VOICES = {
-    'meal': ('감투 요리사', ('찬바람을 잔뜩 맞았구나. 솥 가까이 와서 손 좀 녹여라.', '잔뜩 끓여도 꼭 한 그릇씩 모자라더라. 오늘은 네 몫을 빼뒀지.')),
-    'items': ('매듭 상인', ('그 실, 여기까지 잘 따라왔구나. 내 물건들도 그렇게 왔지.', '저 방울은 아무도 흔들지 않을 때 한 번씩 운다네.')),
+    'cook': ('감투 요리사', ('찬바람을 잔뜩 맞았구나. 솥 가까이 와서 손 좀 녹여라.', '오늘은 네 몫을 빼뒀지. 저 식탁에서 마음에 드는 걸 골라.')),
+    'merchant': ('매듭 상인', ('그 실, 여기까지 잘 따라왔구나. 내 물건들도 그렇게 왔지.', '저 방울은 아무도 흔들지 않을 때 한 번씩 운다네.')),
 }
 CLOSE = (928, 521, 1020, 565)
 
@@ -80,7 +80,7 @@ class Shop:
 def nearby(game):
     if game.stage.category in ('save', 'shop') and abs(game.player.y - 100) < 40:
         x = game.player.x + game.player.width / 2
-        return next((key for key,(pos,_) in STALLS.items() if abs(x-pos) < 85), None)
+        return next((key for key,(pos,_) in STALLS.items() if abs(x-pos) < 65), None)
 
 
 def cards(stall):
@@ -91,17 +91,14 @@ def cards(stall):
 
 def update_menu(game):
     inputs = game.inputs
+    if game.shop_menu in VOICES:
+        if inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}:
+            game.shop_menu = None
+        return
     if sdl2.SDLK_ESCAPE in inputs.pressed or any(inside(pt,CLOSE) for pt in inputs.clicks):
         game.shop_menu = None
         return
     for point in inputs.clicks:
-        if game.shop_menu in VOICES and inside(point,CHAT):
-            shop = game.shops[game.room_index]
-            name, lines = VOICES[game.shop_menu]
-            turn = shop.chat_turn[game.shop_menu]
-            game.shop_message = name + '  ·  ' + lines[turn]
-            shop.chat_turn[game.shop_menu] = (turn+1) % len(lines)
-            return
         if game.shop_menu=='items' and inside(point,REFRESH):
             game.shop_message = game.shops[game.room_index].trade(game,'reroll')
             return
@@ -140,14 +137,17 @@ def draw_stalls(game):
     for key,(pos,name) in STALLS.items():
         x,y = game.camera.screen_point(pos,100)
         height = (165 if key=='items' else 128)*game.camera.zoom
-        prop(game,key,x,y,height)
-        if key=='items':
+        if key=='meal':
+            food_sprite(game,0,x,y+height*.36,height*.9)
+        elif key=='merchant':
             if not hasattr(game.visuals,'shop_merchant'):
                 from pico2d import pico2d as p
                 game.visuals.shop_merchant = p.load_image(str(Path(__file__).parent/'Ui'/'Shop'/'merchant.png'))
             merchant = game.visuals.shop_merchant
             h = 99 * game.camera.zoom
-            merchant.draw(x+65*game.camera.zoom,y+h/2,h*merchant.w/merchant.h,h)
+            merchant.draw(x,y+h/2,h*merchant.w/merchant.h,h)
+        else:
+            prop(game,'meal' if key=='cook' else key,x,y,height)
         if nearby(game)==key and not game.shop_menu and not game.life:
             game.visuals.hud.text(x,y+height+18,'F  '+name,'F  Shop',centered=True)
 
@@ -159,11 +159,27 @@ def item_effect(stats):
         (stats.stagger,f'강인도 피해 +{stats.stagger:.0%}')) if value)
 
 
+def food_sprite(game,cell,x,y,size):
+    if not hasattr(game.visuals,'shop_food'):
+        from pico2d import pico2d as p
+        game.visuals.shop_food = p.load_image(str(Path(__file__).parent/'Ui'/'Shop'/'food.png'))
+    image = game.visuals.shop_food
+    w,h = image.w//2,image.h//2
+    image.clip_draw(cell%2*w,(1-cell//2)*h,w,h,x,y,size,size)
+
+
 def draw_menu(hud,game):
     from equipment_ui import frame
     from reward_icons import draw as draw_item
     stall = game.shop_menu
     shop = game.shops[game.room_index]
+    if stall in VOICES:
+        name, lines = VOICES[stall]
+        frame((245,32,1035,150))
+        hud.text(275,124,name)
+        hud.text(275,83,game.shop_message)
+        hud.text(912,55,'F  닫기')
+        return
     frame((210,140,1070,585))
     hud.text(260,548,STALLS[stall][1],font=hud.title)
     if stall=='items':
@@ -196,7 +212,4 @@ def draw_menu(hud,game):
             hud.text(x,320,f'버섯장국 · 즉시 체력 {MEAL_HP} 회복' if meal else f'무작위 유물 하나 · 남은 기회 {DRAW_LIMIT-shop.draws}회',centered=True)
             cost = ('품절' if shop.meal_sold else f'구매  {MEAL_PRICE} 골드') if meal else ('기회 소진' if shop.draws>=DRAW_LIMIT else f'뽑기  {DRAW_PRICE} 골드')
         hud.text(x,244,cost,centered=True,color=(238,196,117))
-    if stall in VOICES:
-        frame(CHAT)
-        hud.text(312,177,'이야기 듣기',centered=True)
     hud.text(704,177,game.shop_message or '상품을 클릭해 거래합니다',centered=True)
