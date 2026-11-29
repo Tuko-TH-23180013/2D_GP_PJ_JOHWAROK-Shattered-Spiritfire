@@ -223,6 +223,9 @@ class Game:
             self.visuals.environment.draw_background(self.stage,self.camera)
             intro=getattr(self,'intro',None)
             self.visuals.environment.draw_props(self.stage,self.camera,intro.gust if intro else 0.)
+            if self.stage.art_theme=='granary':
+                from hahoe_precinct import draw_granary_arrival
+                draw_granary_arrival(self.visuals.granary_link,self.stage,self.camera)
             self.visuals.environment.draw_terrain(self.stage,self.world,self.camera)
         else:
             self.visuals.draw_background(self.camera)
@@ -249,8 +252,9 @@ class Game:
                 from hahoe_precinct import draw_gate
                 draw_gate(self.visuals.hahoe_gate,gate,self.gate_opening,self.camera)
             elif self.stage.art_theme=='hahoe_arena':
-                from hahoe_precinct import draw_threshold
+                from hahoe_precinct import draw_threshold, draw_granary_departure
                 draw_threshold(self.visuals.hahoe_gate,gate,self.camera,1,self.portal_visual.progress,190)
+                draw_granary_departure(self.visuals.granary_link,gate,self.camera,self.portal_visual.progress)
             else:
                 from stage_portal import draw_portal
                 draw_portal(gate,self.camera,self.portal_open,self.elapsed)
