@@ -67,13 +67,15 @@ class SkillInfo:
     max_charges: Callable[[], int] | None = None
     charge_kind: str | None = None
     icon_columns: int = 2
+    cooldown_seconds: Callable[[], float] = lambda: 0.
 
 
 SKILLS = {
     ('basic','A'): SkillInfo('A','귀무난타','Ghost Flurry','basic_skills_demo',0,
-                            'a_cooldown',flurry_details),
+                            'a_cooldown',flurry_details,cooldown_seconds=lambda:cfg.A_COOLDOWN),
     ('basic','S'): SkillInfo('S','혼불 폭쇄','Soul Rush','basic_skills_demo',1,
-                            's_recharge',rush_details,'s_charges',lambda:cfg.S_MAX_CHARGES,'charge'),
+                            's_recharge',rush_details,'s_charges',lambda:cfg.S_MAX_CHARGES,'charge',
+                            cooldown_seconds=lambda:cfg.S_RECHARGE),
 }
 
 

@@ -44,6 +44,7 @@ def player(hud,game):
 
 
 def skills(hud,game):
+    from .cooldown import draw as draw_cooldown
     from skill_catalog import get_skill,state
     from .skill_icons import draw as draw_skill_icon
     for label,x in (('A',162),('S',237)):
@@ -57,9 +58,8 @@ def skills(hud,game):
             remaining,charges,progress=state(game.player,info)
             hud.text(x,88,info.name,info.english,centered=True,font=hud.small,color=CYAN)
             if remaining > 0:
-                if charges is None or charges==0:
-                    p2d.draw_rectangle(x-29,98,x+29,139,9,12,23,a=165,filled=True)
-                hud.text(x,118,f'{remaining:.1f}',centered=True,font=hud.small)
+                draw_cooldown(hud,x,118,44,remaining,info.cooldown_seconds(),
+                              usable=charges is not None and charges>0)
             if charges is not None:
                 p2d.draw_rectangle(x-16,96,x+16,107,9,12,23,a=200,filled=True)
                 hud.text(x,102,f'{charges}/{info.max_charges()}',centered=True,font=hud.small)
@@ -77,8 +77,9 @@ def skills(hud,game):
     if name:
         remaining=abilities.cooldowns[name]
         if remaining>0:
-            p2d.draw_rectangle(x-30,80,x+30,140,8,12,24,a=165,filled=True)
-            hud.text(x,y,f'{remaining:.1f}',centered=True)
+            import growth_settings as cfg
+            total=cfg.GIANT_COOLDOWN if name=='enlarge' else cfg.BLINK_COOLDOWN
+            draw_cooldown(hud,x,y,48,remaining,total)
         elif not abilities.available(game.player,game.world,game.inputs.ability_direction):
             hud.text(x,y,'대기','Wait',centered=True,font=hud.small)
     if abilities.giant_remaining>0:
