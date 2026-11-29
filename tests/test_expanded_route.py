@@ -5,7 +5,7 @@ from Ui.HUD.location import ROOM_NAMES
 
 class ExpandedRouteTests(unittest.TestCase):
     def test_story_order_scale_and_hud_names(self):
-        self.assertEqual(len(ROOMS),12)
+        self.assertEqual(len(ROOMS),13)
         self.assertEqual(len(ROOM_NAMES),len(ROOMS))
         self.assertEqual([r.art_theme for r in ROOMS if r.category=='normal'],
             ['courtyard','workshop','pottery','market','granary','cloister','forest','shrine'])

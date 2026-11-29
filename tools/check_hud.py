@@ -45,7 +45,7 @@ def main():
         game.draw()
         capture('johwarok-camera-high-platform.png')
         present()
-        game.enter_room(11)
+        game.enter_room(12)
         game.player.x = game.boss.x - 180
         game.camera.zoom = .75
         game.camera.follow(game.player)

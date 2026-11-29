@@ -38,6 +38,16 @@ def main():
                 p.delay(.015)
         assert game.rewards.gold==25 and game.player.hp==80
         assert game.shops[4].rolls==1 and any(game.gear.equipment.slots)
+        from map_route import ROOMS
+        game.enter_room(len(ROOMS)-2)
+        assert game.stage.category=='shop' and game.saved_room==4
+        assert not game.shops[game.room_index].potion_sold
+        game.player.x=650
+        game.camera.follow(game.player)
+        game.draw()
+        capture('gamtu-root-market.png')
+        present()
+        p.delay(1)
         print('PASS potion, purchase, reroll, close')
     finally:
         p.update_canvas=present

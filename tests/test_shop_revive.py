@@ -46,7 +46,7 @@ class ShopReviveTests(unittest.TestCase):
         self.assertFalse(g.revive_available)
 
     def test_death_keeps_build_and_wallet_and_retries_failed_room(self):
-        for target in (6, 7, 8, 9, 10, 11):
+        for target in (6, 7, 8, 9, 10, 12):
             with self.subTest(target=target):
                 g = MapGame()
                 g.gear.equipment.equip(0, 'guard_knot')

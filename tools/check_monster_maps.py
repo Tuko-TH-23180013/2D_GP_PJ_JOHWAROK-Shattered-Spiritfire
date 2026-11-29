@@ -76,7 +76,7 @@ def main():
         game.draw()
         capture('johwarok-mid-down.png')
         present()
-        game.enter_room(11)
+        game.enter_room(12)
         game.player.x = 950
         game.camera.follow(game.player)
         game.boss.attack = Attack(game.boss, SWING)

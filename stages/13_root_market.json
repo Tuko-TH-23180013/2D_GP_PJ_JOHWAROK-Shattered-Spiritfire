@@ -1,0 +1,9 @@
+{
+  "name": "Root lantern market",
+  "category": "shop",
+  "width": 1280,
+  "height": 720,
+  "art_theme": "shrine",
+  "exit_position": [1150, 100],
+  "route": [[100,100],[1165,100]]
+}

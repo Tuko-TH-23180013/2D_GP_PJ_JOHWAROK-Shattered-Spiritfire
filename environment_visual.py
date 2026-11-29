@@ -37,7 +37,7 @@ STYLES={
 
 
 def enabled(room):
-    return room.category in ('normal','save','passage','mid') and room.art_theme in STYLES
+    return room.category in ('normal','save','shop','passage','mid') and room.art_theme in STYLES
 
 
 def decorations(room):

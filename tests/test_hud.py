@@ -78,7 +78,7 @@ class HUDTests(unittest.TestCase):
         hud.asset, hud.text, hud.meter = Mock(), Mock(), Mock()
         hud.small, hud.title = Mock(), Mock()
         game = MapGame()
-        for index in (6, 11):
+        for index in (6, 12):
             game.enter_room(index)
             game.boss.hp = game.boss.max_hp / 2
             game.boss.stagger = game.boss.stagger_limit / 4
