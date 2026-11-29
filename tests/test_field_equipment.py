@@ -11,8 +11,13 @@ class FieldTests(unittest.TestCase):
             gear.equipment.equip(i, 'fang')
         drop = gear.add_drop('mirror', game.player, 'reward')
         game.inputs.pressed = {sdl2.SDLK_f}
+        game.inputs.held = {sdl2.SDLK_f}
+        gear.update_field(game,.01)
+        game.inputs.pressed.clear()
+        game.inputs.held.clear()
+        game.inputs.released = {sdl2.SDLK_f}
         before = game.elapsed
-        game.update(.1)
+        game.update(.01)
         self.assertTrue(gear.open)
         self.assertEqual(game.elapsed, before)
         self.assertIs(gear.pending, drop)

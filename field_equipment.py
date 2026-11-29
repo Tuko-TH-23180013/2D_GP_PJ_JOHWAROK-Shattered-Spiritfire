@@ -19,14 +19,26 @@ class Drop:
     width: float = 24
     height: float = 24
     vy: float = 0
+    vx: float = 0
 
     def __post_init__(self):
         self.uid = next(_ids)
 
     def update(self, dt, world):
+        while dt>1e-9:
+            step=min(dt,1/120)
+            self.advance(step,world)
+            dt-=step
+
+    def advance(self,dt,world):
+        old_x=self.x
+        world.move_x(self,self.vx*dt)
+        if abs(self.x-old_x-self.vx*dt)>1e-6:
+            self.vx=0
         self.vy = max(-600, self.vy - 900 * dt)
         if world.move_y(self, self.vy * dt)[1]:
             self.vy = 0
+            self.vx = 0
 
 
 class FieldEquipment:
@@ -60,7 +72,8 @@ class FieldEquipment:
         self.reset_hold()
 
     def add_drop(self, item_id, player, source='equipment'):
-        drop = Drop(item_id, player.x + player.width / 2 - 12, player.y, source)
+        drop = Drop(item_id, player.x + player.width / 2 - 12, player.y, source,
+                    vy=cfg.DROP_UP_SPEED,vx=player.facing*cfg.DROP_FORWARD_SPEED)
         self.drops.append(drop)
         return drop
 
@@ -110,6 +123,12 @@ class FieldEquipment:
         for drop in self.drops:
             if not drop.consumed:
                 drop.update(dt, game.world)
+        gate=game.stage.boss_entrance
+        if (game.portal_open and player.x+player.width>gate.left and player.x<gate.right
+                and player.y+player.height>gate.bottom and player.y<gate.top):
+            # 열린 포탈 안에서는 주변 상자/드랍이 이동 입력을 가로채지 않는다.
+            self.reset_hold()
+            return False
         target = self.nearest(player)
         chest = self.nearest_chest(player)
         if chest and (target is None or abs(chest.x-player.x) < abs(target.x-player.x)):
@@ -121,9 +140,6 @@ class FieldEquipment:
         if inputs.focus_lost or target is not self.hold_target:
             self.reset_hold()
         if sdl2.SDLK_f in inputs.pressed and target:
-            if target.item_id not in self.equipment.slots:
-                self.take(target, player)
-                return True
             self.hold_target = target
         if self.hold_target is not None:
             target = self.hold_target
@@ -141,6 +157,18 @@ class FieldEquipment:
                 self.reset_hold()
             return True
         return target is not None
+
+    def bank_drops(self, rewards):
+        """정상 포탈 이동 때만 호출. 같은 드랍은 한 번만 정산한다."""
+        for drop in self.drops:
+            if not drop.consumed:
+                drop.consumed = True
+                rewards.gold += cfg.CONVERT_GOLD
+        for chest in self.chests:
+            if chest.kind=='item' and chest.opened and not chest.claimed:
+                chest.claimed=True
+                rewards.gold += cfg.CONVERT_GOLD
+        self.reset_hold()
 
     def award(self, game):
         # Stage reward, not individual group rewards. Boss drops remain separate.

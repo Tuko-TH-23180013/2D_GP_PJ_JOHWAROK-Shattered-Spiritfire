@@ -138,4 +138,4 @@ class HUDTests(unittest.TestCase):
             hud.text.reset_mock()
             hud.draw_location(game)
             self.assertTrue(game.room_clear)
-            self.assertTrue(any('포탈 앞 보상을 모두 획득하세요' in c.args for c in hud.text.call_args_list))
+            self.assertTrue(any('포탈 앞 상자를 모두 여세요' in c.args for c in hud.text.call_args_list))

@@ -25,6 +25,7 @@ class RewardChest:
         if not 0 <= self.selected < len(self.choices):
             return False
         chosen = self.choices[self.selected]
+        self.opened = True
         if self.kind == 'ability':
             if gear.special_claimed:
                 return False
@@ -34,8 +35,8 @@ class RewardChest:
         else:
             drop = gear.add_drop(chosen, game.player, 'chest')
             self.delivered_drop = drop
-            # 기존 보유 중복은 바닥에 남겨 F 획득/전환 선택을 유지한다.
-            if chosen not in gear.equipment.slots:
+            # 중복도 빈 슬롯이 있으면 바로 장착한다.
+            if None in gear.equipment.slots:
                 gear.take(drop, game.player)
         self.claimed = True
         gear.chest_open = None

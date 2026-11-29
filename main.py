@@ -411,7 +411,7 @@ class MapGame(Game):
         if self.stage.category == 'normal':
             return (self.room_clear and self.room_index in self.gear.rewarded
                     and bool(self.gear.chests)
-                    and all(chest.received for chest in self.gear.chests))
+                    and all(chest.opened for chest in self.gear.chests))
         return self.stage.category == 'save' or self.room_clear
 
     def enter_room(self, index, hp=None, weapon='basic'):
@@ -665,6 +665,7 @@ class MapGame(Game):
                 target = self.room_index + 1
                 if self.stage.category == 'save' and self.retry_room is not None:
                     target, self.retry_room = self.retry_room, None
+                self.gear.bank_drops(self.rewards)
                 self.enter_room(target, self.player.hp, self.player.weapon)
 
 

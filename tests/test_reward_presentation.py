@@ -62,5 +62,5 @@ class RewardPresentationTests(unittest.TestCase):
         g.gear.chest_open=c
         g.inputs.clicks=[(600,460),(640,200)]
         handle_clicks(g)
-        self.assertFalse(c.received)
-        self.assertEqual(g.gear.presentation.target,g.camera.screen_point(c.delivered_drop.x+12,c.delivered_drop.y+12))
+        self.assertTrue(c.received)
+        self.assertEqual(g.gear.presentation.target,g.camera.screen_point(g.player.x+g.player.width/2,g.player.y+45))

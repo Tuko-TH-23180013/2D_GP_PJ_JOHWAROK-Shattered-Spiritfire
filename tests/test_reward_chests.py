@@ -19,8 +19,8 @@ class ChestTests(unittest.TestCase):
         chest.selected = 0
         chest.claim(game)
         self.assertFalse(chest.received)
-        game.gear.toggle()  # Cancel replacement: reward remains on the floor.
-        self.assertFalse(game.portal_open)
+        self.assertFalse(game.gear.open)
+        self.assertTrue(game.portal_open)
         game.gear.take(chest.delivered_drop, game.player)
         game.gear.replace(0, game.player)
         game.gear.open = False
@@ -34,7 +34,7 @@ class ChestTests(unittest.TestCase):
         chest.selected = 0
         game.gear.chest_open = chest
         chest.claim(game)
-        self.assertFalse(game.portal_open)
+        self.assertTrue(game.portal_open)
         game.gear.drops = [chest.delivered_drop]
         game.inputs.pressed = {sdl2.SDLK_f}
         game.inputs.held = {sdl2.SDLK_f}
@@ -117,9 +117,8 @@ class ChestTests(unittest.TestCase):
         chest = RewardChest('item',('mirror',),100,selected=0)
         game.gear.chest_open = chest
         chest.claim(game)
-        self.assertTrue(game.gear.open)
-        drop = game.gear.pending
-        game.gear.toggle()
+        self.assertFalse(game.gear.open)
+        drop = chest.delivered_drop
         self.assertFalse(drop.consumed)
         self.assertIn(drop,game.gear.drops)
         self.assertTrue(chest.claimed)
@@ -130,8 +129,8 @@ class ChestTests(unittest.TestCase):
         chest = RewardChest('item',('fang',),100,selected=0)
         game.gear.chest_open = chest
         chest.claim(game)
-        self.assertEqual(game.gear.equipment.slots.count('fang'),1)
-        self.assertFalse(game.gear.drops[-1].consumed)
+        self.assertEqual(game.gear.equipment.slots.count('fang'),2)
+        self.assertTrue(game.gear.drops[-1].consumed)
         for name in ('enlarge','blink'):
             lines = details(RewardChest('ability',(name,),100),0)
             self.assertGreaterEqual(len(lines),4)

@@ -85,7 +85,7 @@ class HUD:
         elif game.room_clear:
             ko, en = (('전투 완료', 'Battle complete') if game.victory else
                       ('출구 열림 · F 이동', 'Exit open / F to enter') if game.portal_open else
-                      ('포탈 앞 보상을 모두 획득하세요', 'Collect all portal rewards'))
+                      ('포탈 앞 상자를 모두 여세요', 'Open all portal chests'))
         else:
             alive = sum(e.hp > 0 for e in game.enemies) + int(game.boss is not None and game.boss.hp > 0)
             ko, en = (f'남은 적 {alive} · 포탈 F 이동', f'Enemies {alive} / F at portal') if game.portal_open else (f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked')
@@ -118,8 +118,8 @@ class HUD:
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
                 retry = game.stage.category == 'save' and game.retry_room is not None
-                self.text(x, y, 'F 사망한 맵 재도전' if retry else 'F 다음 맵' if game.portal_open else '보상 획득 필요' if game.room_clear else '전투 완료 필요',
-                          'F: retry failed room' if retry else 'F: next map' if game.portal_open else 'Collect rewards' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
+                self.text(x, y, 'F 사망한 맵 재도전' if retry else 'F 다음 맵' if game.portal_open else '상자 열기 필요' if game.room_clear else '전투 완료 필요',
+                          'F: retry failed room' if retry else 'F: next map' if game.portal_open else 'Open chests' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
         elif game.checkpoint.can_activate(game.player):
             self.text(640, 565, '체크포인트 활성' if game.checkpoint.active else '↑ 체크포인트 활성화',
                       'Checkpoint active' if game.checkpoint.active else 'UP: activate checkpoint', centered=True)
