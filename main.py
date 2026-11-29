@@ -248,6 +248,9 @@ class Game:
             elif self.stage.category=='passage':
                 from hahoe_precinct import draw_gate
                 draw_gate(self.visuals.hahoe_gate,gate,self.gate_opening,self.camera)
+            elif self.stage.art_theme=='hahoe_arena':
+                from hahoe_precinct import draw_threshold
+                draw_threshold(self.visuals.hahoe_gate,gate,self.camera,1,self.portal_visual.progress,190)
             else:
                 from stage_portal import draw_portal
                 draw_portal(gate,self.camera,self.portal_open,self.elapsed)

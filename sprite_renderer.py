@@ -16,10 +16,11 @@ class DemoSprites:
         self.hahoe_intro_atlas=json.loads((INTRO_ROOT/'atlas.json').read_text(encoding='utf-8'))
         self.intro_audio=IntroAudio()
         from hahoe_precinct import ROOT as PRECINCT_ROOT
-        self.hahoe_gate=p2d.load_image(str(PRECINCT_ROOT/'gate.png'))
+        self.hahoe_gate=p2d.load_image(str(PRECINCT_ROOT/'thresholds.png'))
         import hahoe_fx
         self.hahoe_effects=p2d.load_image(str(hahoe_fx.ROOT/'effects.png'))
         import sdl2
+        sdl2.SDL_SetTextureScaleMode(self.hahoe_gate.texture,sdl2.SDL_ScaleModeNearest)
         sdl2.SDL_SetTextureScaleMode(self.hahoe_intro_image.texture,sdl2.SDL_ScaleModeNearest)
         sdl2.SDL_SetTextureScaleMode(self.hahoe_effects.texture,sdl2.SDL_ScaleModeNearest)
         hahoe_fx.bind(self.hahoe_effects)

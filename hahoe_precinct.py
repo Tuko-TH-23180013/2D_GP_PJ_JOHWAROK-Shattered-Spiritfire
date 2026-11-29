@@ -13,8 +13,17 @@ class GateOpening:
 
 
 def draw_gate(image,gate,state,camera):
-    frame=min(7,int(state.age/OPEN_SECONDS*8)) if state.opening else 0
-    l,r=round(frame%4*image.w/4),round((frame%4+1)*image.w/4)
-    t,b=round(frame//4*image.h/2),round((frame//4+1)*image.h/2)
-    image.clip_draw(l,image.h-b,r-l,b-t,*camera.screen_point((gate.left+gate.right)/2,gate.bottom+185),
-                    400*camera.zoom,400*camera.zoom)
+    progress=state.age/OPEN_SECONDS if state.opening else 0
+    draw_threshold(image,gate,camera,0,progress,360)
+
+
+def draw_threshold(image,gate,camera,row,progress,width):
+    column=min(3,int(max(0,progress)*4))
+    left=round(column*image.w/4)+6
+    right=round((column+1)*image.w/4)-6
+    top=round(row*image.h/2)+8
+    bottom=round((row+1)*image.h/2)-(23 if row==0 else 46)
+    height=width*(bottom-top)/(right-left)
+    center=camera.screen_point((gate.left+gate.right)/2,gate.bottom+height/2)
+    image.clip_draw(left,image.h-bottom,right-left,bottom-top,*center,
+                    width*camera.zoom,height*camera.zoom)
