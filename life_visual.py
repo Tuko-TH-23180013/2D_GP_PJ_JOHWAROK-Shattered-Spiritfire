@@ -21,6 +21,8 @@ class LifeVisual:
     vy: float = 0
     width: float = 36
     height: float = 56
+    items: tuple = ()
+    inscriptions: tuple = ()
 
     @property
     def frame(self):

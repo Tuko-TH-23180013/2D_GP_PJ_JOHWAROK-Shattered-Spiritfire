@@ -88,6 +88,28 @@ class LifeVisualTests(unittest.TestCase):
             self.assertFalse(g.inputs.pressed or g.pause.state)
             self.assertEqual((g.rewards.gold,g.rewards.jade),(0,7))
 
+    def test_final_record_keeps_elapsed_and_duplicate_relics(self):
+        g=MapGame()
+        g.update(.05)
+        before=g.play_seconds
+        g.gear.open=True
+        g.update(.1)
+        self.assertEqual(g.play_seconds,before)
+        g.enter_room(2)
+        self.assertEqual(g.play_seconds,before)
+        for i in range(4):
+            g.gear.equipment.equip(i,'seed')
+        g.player.hp=0
+        g.update(.01)
+        finish_life(g)
+        self.assertEqual(g.life.items,('seed',)*4)
+        self.assertEqual(g.life.inscriptions,(('생명',4),))
+        self.assertEqual(g.play_seconds,before)
+        self.assertFalse(any(g.gear.equipment.slots))
+        g.inputs.pressed={sdl2.SDLK_f}
+        g.update(.01)
+        self.assertEqual(g.play_seconds,0)
+
     def test_frames_are_contained_and_final_pose_is_club_cell(self):
         for weapon in ('basic','giant'):
             sheet=ATLAS[weapon+'_life']

@@ -610,6 +610,8 @@ class MapGame(Game):
         self.gear.chest_open = None
         self.inputs = InputState()
         if not cue.can_revive:
+            cue.items = tuple(item for item in self.gear.equipment.slots if item)
+            cue.inscriptions = tuple(self.gear.equipment.counts().items())
             self.clear_run()
         self.life = cue
 
