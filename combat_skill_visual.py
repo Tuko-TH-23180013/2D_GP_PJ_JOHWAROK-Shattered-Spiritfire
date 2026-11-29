@@ -181,6 +181,7 @@ def draw_rush(sprites,p,camera):
         cy=p.y+max(35*scale,height/2)
         alpha=.85 if active else .5*max(0,1-(k.age-cfg.S_DURATION)/cfg.S_RECOVERY)
         rush_burst(p,camera)
+        rear_flame(sprites,p,camera,index,alpha)
         # 몸 가까이에 겹치는 청록/보라 불꽃. 범위 밖으로 빛줄기를 늘리지 않는다.
         for i in range(2):
             flame(sprites,p,camera,index,
@@ -201,6 +202,28 @@ def draw_rush(sprites,p,camera):
                 spark(camera,cx+math.cos(a)*r,cy+math.sin(a)*r,1.5*scale,.8,
                       (225,255,245) if i%2 else (100,225,255))
     return True
+
+
+def rear_flame(sprites,p,camera,index,alpha):
+    """후방 추진 꼬리. 이동한 만큼 길어지며 벽 앞에서는 길게 늘어나지 않는다."""
+    k=p.skills
+    if not k.trail:return
+    scale=p.body_scale
+    distance=abs(p.x-k.trail[0][0])
+    width=min((105+40*k.power)*scale,distance+22*scale)
+    height=(30+27*k.power)*scale
+    cx=p.x+p.width/2-p.facing*(width*.5+8*scale)
+    cy=p.y+35*scale
+    # 끝이 본체에 닿고 가는 갈래가 뒤로 향하는 동일 방향의 불꽃.
+    flame(sprites,p,camera,index,cx,cy,width,height,alpha*.8,
+          tint=(115,235,255))
+    flame(sprites,p,camera,index,cx-p.facing*5*scale,cy+13*scale,
+          width*.85,height*.58,alpha*.5,tint=(180,140,255))
+    for i in range(7):
+        t=(i/7+k.age*3)%1
+        x=p.x+p.width/2-p.facing*(12*scale+width*t)
+        y=cy+math.sin(i*2.2)*height*.38
+        spark(camera,x,y,(2.2-1.3*t)*scale,alpha*(1-t),(155,240,255))
 
 
 def soul_mantle(sprites,p,camera,power,age,rushing=False):
