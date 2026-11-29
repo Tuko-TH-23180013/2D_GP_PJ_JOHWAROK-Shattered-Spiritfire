@@ -2,6 +2,19 @@
 from dataclasses import dataclass
 from typing import Callable
 import combat_skill_settings as cfg
+import giant_skill_settings as giant
+
+
+def giant_thrust_details():
+    return (
+        ('방망이를 굵은 도깨비 뿔로 바꿔 전방을 한 번 찌릅니다.', 'Transform the club into a heavy horn and thrust once.'),
+        (f'피해 {giant.A_HIT.damage} · 재사용 {giant.A_COOLDOWN:g}초',f'Damage {giant.A_HIT.damage} / Cooldown {giant.A_COOLDOWN:g}s'),
+        (f'전방 범위 {giant.A_HIT.reach:g} · 짧은 피격 경직 {giant.A_HIT.hitstun:g}초','Wide melee thrust / Brief hitstun'),
+        ('A 한 번으로 발동 · 차징 없음 · 시전 방향 고정','Press A once / No charging / Direction locked'),
+        ('시전 중 이동·점프·대시·전환 불가','No movement, new jumps, dash or form switch during cast'),
+        ('공중 사용 가능 · 중력 유지 · 추가 무적 없음','Usable in air / Gravity continues / No extra invincibility'),
+        ('벽 너머 피해 없음 · 별도 기절 없음','No damage through walls / No separate stun'),
+    )
 
 
 def flurry_details():
@@ -71,6 +84,8 @@ class SkillInfo:
 
 
 SKILLS = {
+    ('giant','A'): SkillInfo('A','귀왕 파쇄','Horn Breaker','giant_skills_demo',0,
+                            'giant_a_cooldown',giant_thrust_details,cooldown_seconds=lambda:giant.A_COOLDOWN),
     ('basic','A'): SkillInfo('A','귀무난타','Ghost Flurry','basic_skills_demo',0,
                             'a_cooldown',flurry_details,cooldown_seconds=lambda:cfg.A_COOLDOWN),
     ('basic','S'): SkillInfo('S','혼불 폭쇄','Soul Rush','basic_skills_demo',1,

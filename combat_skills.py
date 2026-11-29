@@ -9,6 +9,8 @@ class CombatSkills:
         self.age = 0.0
         self.hit_index = 0
         self.a_cooldown = 0.0
+        self.giant_a_cooldown = 0.0
+        self.giant_s_cooldown = 0.0
         self.s_charges = cfg.S_MAX_CHARGES
         self.s_recharge = 0.0
         self.charge = 0.0
@@ -21,11 +23,20 @@ class CombatSkills:
         return self.kind is not None
 
     def available(self, p):
-        return (p.hp > 0 and p.weapon == 'basic' and not self.busy
+        return (p.hp > 0 and p.weapon in ('basic','giant') and not self.busy
                 and p.attack is None and p.dash_remaining <= 1e-9
                 and p.switch_remaining <= 1e-9)
 
     def start_a(self, p):
+        if p.weapon=='giant':
+            import giant_skill_settings as giant
+            if not self.available(p) or self.giant_a_cooldown>1e-9:return False
+            self.kind,self.age,self.direction='giant_thrust',0.,p.facing
+            self.giant_a_cooldown=giant.A_COOLDOWN
+            p.attack=Attack(p,giant.A_HIT,not p.grounded)
+            p.attack_queued=False
+            p.end_dash_invulnerability()
+            return True
         if not self.available(p) or self.a_cooldown > 1e-9:
             return False
         self.kind, self.age, self.hit_index = 'flurry', 0.0, 0
@@ -51,6 +62,7 @@ class CombatSkills:
         return self.kind == 'rush' and self.age < cfg.S_DURATION-1e-9
 
     def start_s(self, p):
+        if p.weapon=='giant':return False  # S는 착지 판정 연결 후 활성화.
         if not self.available(p) or self.s_charges == 0:
             return False
         if self.s_charges == cfg.S_MAX_CHARGES:
@@ -85,6 +97,8 @@ class CombatSkills:
             self.trail.clear()
 
     def update(self, p, dt):
+        self.giant_a_cooldown=max(0,self.giant_a_cooldown-dt)
+        self.giant_s_cooldown=max(0,self.giant_s_cooldown-dt)
         self.trail = [(x,y,f,s,age+dt,power) for x,y,f,s,age,power in self.trail if age+dt < .18]
         if self.rushing and (not self.trail or
                              self.trail[-1][4] >= .018 and abs(p.x-self.trail[-1][0]) > 2):
@@ -103,6 +117,9 @@ class CombatSkills:
             return
         p.attack.advance(dt)
         if p.attack.phase == 'DONE':
+            if self.kind=='giant_thrust':
+                self.cancel(p)
+                return
             if self.kind == 'rush':
                 self.cancel(p, keep_trail=True)
                 return

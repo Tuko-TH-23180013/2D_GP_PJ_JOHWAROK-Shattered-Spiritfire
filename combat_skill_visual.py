@@ -53,6 +53,8 @@ def body(sprites, p, camera, index, dx=0, dy=0, alpha=1, tint=(255,255,255), spi
 
 def draw(sprites, p, camera):
     """원거리 발사체 없이 본체와 전방 근접 판정에만 겹친다."""
+    from giant_skill_visual import draw as draw_giant
+    if p.hp>0 and draw_giant(sprites,p,camera):return True
     draw_trail(sprites,p,camera)
     if not p.skills.busy or p.hp <= 0:
         return False

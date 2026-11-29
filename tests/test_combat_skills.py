@@ -76,7 +76,9 @@ class SkillTests(unittest.TestCase):
 
     def test_giant_form_cannot_use_basic_skill(self):
         self.p.weapon = 'giant'
-        self.assertFalse(self.p.skills.start_a(self.p))
+        self.assertTrue(self.p.skills.start_a(self.p))
+        self.assertEqual(self.p.skills.kind,'giant_thrust')
+        self.assertEqual(self.p.skills.a_cooldown,0)
 
     def test_dash_cancel_discards_remaining_hits_without_refund(self):
         self.p.skills.start_a(self.p)

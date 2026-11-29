@@ -13,7 +13,8 @@ class SkillUITests(unittest.TestCase):
             info=get_skill('basic',key)
             self.assertTrue(ASSETS[info.icon].is_file())
             self.assertTrue(info.details())
-            self.assertIsNone(get_skill('giant',key))
+            if key=='A':self.assertTrue(ASSETS[get_skill('giant',key).icon].is_file())
+            else:self.assertIsNone(get_skill('giant',key))
         self.assertNotEqual(get_skill('basic','A').icon_index,get_skill('basic','S').icon_index)
 
     def test_settings_drive_description_and_actual_state(self):

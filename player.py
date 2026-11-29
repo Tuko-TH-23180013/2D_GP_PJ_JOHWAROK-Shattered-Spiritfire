@@ -213,7 +213,7 @@ class Player:
             self.jumps_used = 0
         else:
             self.jumps_used = max(1, self.jumps_used)
-        if direction and self.skills.kind != 'rush':
+        if direction and self.skills.kind not in ('rush','giant_thrust','giant_slam_prepare','giant_slam_fall','giant_slam_hit'):
             self.facing = 1 if direction > 0 else -1
             if self.attack is not None:
                 self.attack.facing = self.facing

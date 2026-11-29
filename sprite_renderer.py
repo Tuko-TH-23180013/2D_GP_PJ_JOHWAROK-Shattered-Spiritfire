@@ -21,6 +21,8 @@ class DemoSprites:
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
         from combat_skill_visual import ROOT as SKILL_ROOT
         self.skill_hero = p2d.load_image(str(SKILL_ROOT/'skills.png'))
+        from giant_skill_visual import ROOT as GIANT_SKILL_ROOT
+        self.giant_skill_hero=p2d.load_image(str(GIANT_SKILL_ROOT/'skills.png'))
         self.rush_fx = p2d.load_image(str(SKILL_ROOT/'rush_fx.png'))
         from air_attack_visual import ROOT as AIR_ROOT
         self.air_hero = p2d.load_image(str(AIR_ROOT / 'hero_air.png'))
@@ -42,7 +44,7 @@ class DemoSprites:
         sdl2.SDL_SetTextureScaleMode(self.portal_image.texture,sdl2.SDL_ScaleModeNearest)
         for asset in (self.altar_image,self.chest_image,self.reward_items):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
-        for asset in (self.rush_fx,self.skill_hero,self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values(),*self.life_images.values()):
+        for asset in (self.giant_skill_hero,self.rush_fx,self.skill_hero,self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values(),*self.life_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         from Ui.HUD.renderer import HUD
         self.hud = HUD()
@@ -302,7 +304,7 @@ class DemoSprites:
             sdl2.SDL_SetTextureColorMod(image.texture, 255, 255, 255)
 
     def draw_giant_effect(self, player, camera, world):
-        if player.weapon != 'giant':
+        if player.weapon != 'giant' or player.skills.busy:
             return
         from giant_visual import effect, source_rect, ground_impact
         cue = effect(player)
