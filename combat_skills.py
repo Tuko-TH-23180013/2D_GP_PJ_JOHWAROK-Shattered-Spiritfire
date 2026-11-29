@@ -1,5 +1,5 @@
 """방망이 전투 스킬. 공격 객체는 기존 CombatSystem으로 판정한다."""
-from attack import Attack
+from attack import Attack, AttackData
 import combat_skill_settings as cfg
 
 
@@ -9,6 +9,12 @@ class CombatSkills:
         self.age = 0.0
         self.hit_index = 0
         self.a_cooldown = 0.0
+        self.s_charges = cfg.S_MAX_CHARGES
+        self.s_recharge = 0.0
+        self.charge = 0.0
+        self.power = 0.0
+        self.direction = 1
+        self.trail = []
 
     @property
     def busy(self):
@@ -33,19 +39,72 @@ class CombatSkills:
         p.attack_queued = False
         p.end_dash_invulnerability()
 
-    def cancel(self, p):
+    @property
+    def charge_ratio(self):
+        if self.charge >= cfg.S_CHARGE_TIME-1e-9:
+            return 1.0
+        return max(0, min(1, (self.charge-cfg.S_TAP_WINDOW) /
+                          (cfg.S_CHARGE_TIME-cfg.S_TAP_WINDOW)))
+
+    @property
+    def rushing(self):
+        return self.kind == 'rush' and self.age < cfg.S_DURATION-1e-9
+
+    def start_s(self, p):
+        if not self.available(p) or self.s_charges == 0:
+            return False
+        if self.s_charges == cfg.S_MAX_CHARGES:
+            self.s_recharge = cfg.S_RECHARGE
+        self.s_charges -= 1
+        self.kind, self.age, self.charge, self.power = 'charge', 0.0, 0.0, 0.0
+        p.end_dash_invulnerability()
+        return True
+
+    def release_s(self, p):
+        if self.kind != 'charge':
+            return False
+        self.power = self.charge_ratio
+        self.kind, self.age, self.direction = 'rush', 0.0, p.facing
+        self.trail = [(p.x,p.y,p.facing,p.body_scale,0.0,self.power)]
+        def lerp(pair):
+            return pair[0]+(pair[1]-pair[0])*self.power
+        data = AttackData('혼불 폭쇄',0,cfg.S_DURATION,cfg.S_RECOVERY,
+                          round(lerp(cfg.S_DAMAGE)),4,lerp(cfg.S_REACH),
+                          lerp(cfg.S_HEIGHT),cfg.S_HITSTUN)
+        p.attack = Attack(p,data,not p.grounded)
+        p.attack_queued = False
+        return True
+
+    def cancel(self, p, keep_trail=False):
         if self.busy:
             p.attack = None
             p.attack_queued = False
         self.kind = None
+        if not keep_trail:
+            self.trail.clear()
 
     def update(self, p, dt):
+        self.trail = [(x,y,f,s,age+dt,power) for x,y,f,s,age,power in self.trail if age+dt < .18]
+        if self.rushing and (not self.trail or
+                             self.trail[-1][4] >= .018 and abs(p.x-self.trail[-1][0]) > 2):
+            self.trail.append((p.x,p.y,p.facing,p.body_scale,0.0,self.power))
         self.a_cooldown = max(0, self.a_cooldown - dt)
+        if self.s_charges < cfg.S_MAX_CHARGES:
+            self.s_recharge -= dt
+            while self.s_recharge <= 1e-9 and self.s_charges < cfg.S_MAX_CHARGES:
+                self.s_charges += 1
+                self.s_recharge = self.s_recharge+cfg.S_RECHARGE if self.s_charges < cfg.S_MAX_CHARGES else 0
         if not self.busy:
             return
         self.age += dt
+        if self.kind == 'charge':
+            self.charge = min(cfg.S_CHARGE_TIME,self.charge+dt)
+            return
         p.attack.advance(dt)
         if p.attack.phase == 'DONE':
+            if self.kind == 'rush':
+                self.cancel(p, keep_trail=True)
+                return
             self.hit_index += 1
             if self.hit_index == len(cfg.A_HITS):
                 self.cancel(p)

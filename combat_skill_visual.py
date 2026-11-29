@@ -23,12 +23,13 @@ def pose(p):
     return 0 if k.age < .10 else 1
 
 
-def body(sprites, p, camera, index, dx=0, dy=0, alpha=1, tint=(255,255,255), spirit=False):
+def body(sprites, p, camera, index, dx=0, dy=0, alpha=1, tint=(255,255,255), spirit=False, origin=None):
     w = h = CELL
     px,py = PIVOTS[index]
-    if p.facing < 0:
+    ox,oy,facing,body_scale = origin or (p.x,p.y,p.facing,p.body_scale)
+    if facing < 0:
         px = w-px
-    scale = 82/270*p.body_scale
+    scale = 82/270*body_scale
     image = sprites.skill_hero
     image.opacify(alpha)
     sdl2.SDL_SetTextureColorMod(image.texture,*tint)
@@ -37,9 +38,9 @@ def body(sprites, p, camera, index, dx=0, dy=0, alpha=1, tint=(255,255,255), spi
         if spirit:
             sdl2.SDL_SetTextureBlendMode(image.texture,sdl2.SDL_BLENDMODE_ADD)
         image.clip_composite_draw(*rect,0,
-            'h' if p.facing < 0 else '',
-            *camera.screen_point(p.x+p.width/2+(w/2-px)*scale+dx,
-                                 p.y+(py-h/2)*scale+dy),w*scale*camera.zoom,h*scale*camera.zoom)
+            'h' if facing < 0 else '',
+            *camera.screen_point(ox+p.width/2+(w/2-px)*scale+dx,
+                                 oy+(py-h/2)*scale+dy),w*scale*camera.zoom,h*scale*camera.zoom)
     finally:
         image.opacify(1)
         sdl2.SDL_SetTextureBlendMode(image.texture,sdl2.SDL_BLENDMODE_BLEND)
@@ -48,6 +49,7 @@ def body(sprites, p, camera, index, dx=0, dy=0, alpha=1, tint=(255,255,255), spi
 
 def draw(sprites, p, camera):
     """원거리 발사체 없이 본체와 전방 근접 판정에만 겹친다."""
+    draw_trail(sprites,p,camera)
     if not p.skills.busy or p.hp <= 0:
         return False
     k = p.skills
@@ -92,47 +94,89 @@ def draw(sprites, p, camera):
     return True
 
 
+def wisp(sprites,camera,x,y,size,opacity=1):
+    image=sprites.hud.images['dash_ready']
+    image.opacify(opacity)
+    try:
+        image.draw(*camera.screen_point(x,y),size*camera.zoom,size*1.4*camera.zoom)
+    finally:
+        image.opacify(1)
+    # 두 점의 눈으로 단순한 불꽃과 모여드는 혼을 구분한다.
+    for dx in (-size*.14,size*.14):
+        p2d.draw_rectangle(*camera.screen_rect(x+dx-.7,y-.7,x+dx+.7,y+1),
+                           20,45,95,a=int(255*opacity),filled=True)
+
+
+def draw_trail(sprites,p,camera):
+    if p.hp<=0:return
+    for x,y,facing,scale,age,power in getattr(p.skills,'trail',()):
+        fade=(1-age/.18)**2
+        body(sprites,p,camera,6,alpha=.28*fade,tint=(120,230,255),
+             origin=(x,y,facing,scale))
+        if power>.15:
+            wisp(sprites,camera,x+p.width/2,y+(28+age*80)*scale,
+                 (8+7*power)*scale,.65*fade)
+
+
 def draw_rush(sprites,p,camera):
     k=p.skills
     scale=p.body_scale
     if k.kind=='charge':
-        body(sprites,p,camera,pose(p),tint=(255,140,140) if p.hit_flash else (255,255,255))
-        # 탭 구간은 예비 모션/불씨를 강조하지 않는다. 이후 수렴하며 완충을 알린다.
+        cx=p.x+p.width/2-p.facing*16*scale
+        cy=p.y+30*scale
+        # 혼이 먼 곳에서 회전하며 몸/방망이로 수렴한다. 탭 구간에는 생략.
         if k.charge_ratio>0:
-            cx=p.x+p.width/2-p.facing*16*scale
-            cy=p.y+35*scale
-            for i in range(20):
-                t=(k.age*2+i/20)%1
-                radius=(34*(1-t)+3)*scale
-                angle=i*2.4+k.age*5
+            q=k.charge_ratio
+            for i in range(5):
+                t=(k.age*1.8+i/5)%1
+                radius=(6+78*(1-t)*(1-.4*q))*scale
+                angle=i*2.4+k.age*4+t*2
                 x=cx+math.cos(angle)*radius
-                y=cy+math.sin(angle)*radius
-                size=(1+k.charge_ratio*2)*scale
-                p2d.draw_rectangle(*camera.screen_rect(x-size,y-size,x+size,y+size),
-                                   120,225,255,a=int(80+160*t),filled=True)
-            if k.charge_ratio>=1:
-                for dx,dy in ((12,2),(2,12)):
-                    p2d.draw_rectangle(*camera.screen_rect(cx-dx,cy-dy,cx+dx,cy+dy),240,255,225,filled=True)
+                y=cy+20*scale+math.sin(angle)*radius*.65
+                for j in range(1,4):
+                    a=angle-j*.08
+                    r=radius+j*3*scale
+                    tx,ty=cx+math.cos(a)*r,cy+20*scale+math.sin(a)*r*.65
+                    p2d.draw_rectangle(*camera.screen_rect(tx-1,ty-1,tx+1,ty+1),
+                                       90,200,250,a=140-j*25,filled=True)
+                wisp(sprites,camera,x,y,(13-7*t)*scale,.45+.5*q)
+            flame(sprites,p,camera,4,cx+p.facing*10*scale,cy+5*scale,
+                  (55+22*q)*scale,(42+35*q)*scale,.35+.3*q)
             p2d.draw_rectangle(*camera.screen_rect(p.x,p.y+90*scale,p.x+40*scale*k.charge_ratio,p.y+92*scale),100,235,255,filled=True)
+        body(sprites,p,camera,pose(p),tint=(255,140,140) if p.hit_flash else (255,255,255))
+        if k.charge_ratio>0:
+            wisp(sprites,camera,cx,cy,(6+8*k.charge_ratio)*scale,.9)
+            if k.charge_ratio>=1:
+                wisp(sprites,camera,p.x+p.width/2+p.facing*3*scale,p.y+54*scale,11*scale,.8)
         return True
-    if k.rushing:
-        body(sprites,p,camera,6,-p.facing*18*scale,0,.30,(120,210,255))
-    body(sprites,p,camera,pose(p),tint=(255,140,140) if p.hit_flash else (255,255,255))
-    if p.attack.phase=='ACTIVE':
+    if p.attack.phase in ('ACTIVE','RECOVERY'):
+        import combat_skill_settings as cfg
+        active=p.attack.phase=='ACTIVE'
+        index=min(2,int(k.age/cfg.S_DURATION*3)) if active else 3
+        if k.power>=.4:index+=4
         b=p.attack.bounds
-        # 폭쇄 전용 수평 청염: 뒤쪽 실선/앞쪽 불꽃 갈래. 평타 원호와 구분한다.
-        for layer,color in enumerate(((70,75,190),(50,160,235),(135,245,255),(245,255,235))):
-            for i in range(28):
-                t=i/27
-                x=(b.left+(b.right-b.left)*t if p.facing>0 else b.right-(b.right-b.left)*t)
-                half=(b.top-b.bottom)*(.46-layer*.095)*(1-.65*t)
-                y=(b.bottom+b.top)/2+math.sin(t*10+k.age*40)*3*scale
-                width=(b.right-b.left)/28
-                p2d.draw_rectangle(*camera.screen_rect(x-width/2,y-half,x+width/2,y+half),
-                                   *color,a=155+layer*25,filled=True)
-        for i in range(15):
-            t=(i*.193+k.age*3)%1
-            x=b.left+t*(b.right-b.left)
-            y=b.bottom+(b.top-b.bottom)*(.5+.46*math.sin(i*3+k.age*20))
-            p2d.draw_rectangle(*camera.screen_rect(x-2,y-2,x+2,y+2),165,245,255,filled=True)
+        width=b.right-b.left+p.width*scale
+        height=(b.top-b.bottom)*(.65+.35*k.power)
+        cx=p.x+p.width/2+p.facing*(width/2-p.width*.75*scale)
+        cy=p.y+max(35*scale,height/2)
+        alpha=.85 if active else .5*max(0,1-(k.age-cfg.S_DURATION)/cfg.S_RECOVERY)
+        flame(sprites,p,camera,index,cx,cy,width,height,alpha)
+    body(sprites,p,camera,pose(p),tint=(255,140,140) if p.hit_flash else (255,255,255))
     return True
+
+
+FX_CONTENT=((121,184,322,253),(98,158,342,280),(67,134,353,304),(79,137,367,310),
+            (90,153,346,287),(32,92,384,345),(17,53,407,386),(26,48,391,370))
+
+
+def flame(sprites,p,camera,index,x,y,w,h,alpha):
+    image=sprites.rush_fx
+    left,top,right,bottom=FX_CONTENT[index]
+    sx=index%4*image.w//4+left-4
+    sy=image.h-(index//4*image.h//2+bottom+4)
+    image.opacify(alpha)
+    try:
+        image.clip_composite_draw(sx,sy,right-left+8,bottom-top+8,0,
+            'h' if p.facing<0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
+    finally:
+        image.opacify(1)

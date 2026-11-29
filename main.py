@@ -155,7 +155,10 @@ class Game:
                                dash_pressed=first and sdl2.SDLK_z in self.inputs.pressed,
                                attack_pressed=first and sdl2.SDLK_x in self.inputs.pressed,
                                switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed,
-                               skill_a_pressed=first and sdl2.SDLK_a in self.inputs.pressed)
+                               skill_a_pressed=first and sdl2.SDLK_a in self.inputs.pressed,
+                               skill_s_pressed=first and sdl2.SDLK_s in self.inputs.pressed,
+                               skill_s_held=sdl2.SDLK_s in self.inputs.held,
+                               skill_s_released=first and not self.inputs.focus_lost and sdl2.SDLK_s in self.inputs.released)
             self.combat.update_target(self.dummy, step)
             for enemy in self.enemies:
                 self.combat.update_target(enemy, step)
@@ -484,6 +487,7 @@ class MapGame(Game):
         from life_visual import LifeVisual
         if self.life is not None:
             return
+        self.player.skills.cancel(self.player)
         cue = LifeVisual('dying',self.player.weapon,self.player.facing,
                          self.player.x,self.player.y,
                          self.revive_available and self.saved_room is not None and not self.victory)
@@ -587,7 +591,7 @@ class MapGame(Game):
             remaining -= step
             self.combat.update_target(self.player, step)
             if (first and self.inputs.pressed & {sdl2.SDLK_LSHIFT, sdl2.SDLK_RSHIFT}
-                    and not self.inputs.pressed & {sdl2.SDLK_x, sdl2.SDLK_z, sdl2.SDLK_SPACE}):
+                    and not self.inputs.pressed & {sdl2.SDLK_x, sdl2.SDLK_z, sdl2.SDLK_SPACE, sdl2.SDLK_a, sdl2.SDLK_s}):
                 if direction:
                     self.player.facing = 1 if direction > 0 else -1
                 self.abilities.use(self.player, self.world, self.inputs.ability_direction)
@@ -596,13 +600,16 @@ class MapGame(Game):
                                dash_pressed=first and sdl2.SDLK_z in self.inputs.pressed,
                                attack_pressed=first and sdl2.SDLK_x in self.inputs.pressed,
                                switch_pressed=first and sdl2.SDLK_SPACE in self.inputs.pressed,
-                               skill_a_pressed=first and sdl2.SDLK_a in self.inputs.pressed)
+                               skill_a_pressed=first and sdl2.SDLK_a in self.inputs.pressed,
+                               skill_s_pressed=first and sdl2.SDLK_s in self.inputs.pressed,
+                               skill_s_held=sdl2.SDLK_s in self.inputs.held,
+                               skill_s_released=first and not self.inputs.focus_lost and sdl2.SDLK_s in self.inputs.released)
             actors = self.enemies + ([self.boss] if self.boss else [])
             if getattr(self.player,'spawn_protected',False):
                 from encounter_settings import SPAWN_CALM_RADIUS
                 sx,sy = self.stage.start_position
                 if ((self.player.x-sx)**2+(self.player.y-sy)**2 > SPAWN_CALM_RADIUS**2
-                        or self.player.attack is not None):
+                        or self.player.attack is not None or self.player.skills.busy):
                     self.player.spawn_protected = False
             for actor in actors:
                 self.combat.update_target(actor, step)

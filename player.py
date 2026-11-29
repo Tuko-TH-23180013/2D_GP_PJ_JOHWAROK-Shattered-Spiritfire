@@ -198,7 +198,8 @@ class Player:
 
     def update(self, dt, direction, jump_pressed, world, down_held=False,
                dash_pressed=False, attack_pressed=False, switch_pressed=False,
-               skill_a_pressed=False):
+               skill_a_pressed=False, skill_s_pressed=False, skill_s_held=False,
+               skill_s_released=False):
         if dt <= 0 or self.hp <= 0:
             return
         # 발판에서 걸어 나간 경우에도 공중 추가 점프는 한 번만 허용한다.
@@ -212,7 +213,7 @@ class Player:
             self.jumps_used = 0
         else:
             self.jumps_used = max(1, self.jumps_used)
-        if direction:
+        if direction and self.skills.kind != 'rush':
             self.facing = 1 if direction > 0 else -1
             if self.attack is not None:
                 self.attack.facing = self.facing
@@ -224,7 +225,14 @@ class Player:
             self.request_attack()
         elif skill_a_pressed and not dash_pressed:
             self.skills.start_a(self)
-        if self.skills.busy:
+        elif skill_s_pressed and not dash_pressed:
+            self.skills.start_s(self)
+        if skill_s_released:
+            self.skills.release_s(self)
+        elif self.skills.kind == 'charge' and not skill_s_held and not skill_s_pressed:
+            # 포커스/메뉴가 입력을 지웠다면 의도하지 않은 자동 돌진 대신 취소.
+            self.skills.cancel(self)
+        if self.skills.busy and self.skills.kind != 'charge':
             jump_pressed = False
         dropping = (jump_pressed and down_held and self.grounded
                     and all(s.one_way for s in supports))
@@ -248,13 +256,20 @@ class Player:
                           self.switch_invulnerability, self.abilities.giant_remaining):
                 if timer > 1e-9:
                     step = min(step, timer)
+            if self.skills.rushing:
+                import combat_skill_settings as skill_cfg
+                step = min(step,skill_cfg.S_DURATION-self.skills.age)
             remaining -= step
             speed = (self.dash_direction * DASH_SPEED * self.dash_multiplier if self.dash_remaining > 1e-9
                      else direction * MOVE_SPEED * self.move_multiplier)
             if self.skills.busy:
-                speed = 0.0
+                import combat_skill_settings as skill_cfg
+                speed = (self.skills.direction*skill_cfg.S_DISTANCE/skill_cfg.S_DURATION*self.dash_multiplier
+                         if self.skills.rushing else
+                         direction*MOVE_SPEED*self.move_multiplier*skill_cfg.S_CHARGE_MOVE
+                         if self.skills.kind == 'charge' else 0.0)
             world.move_x(self, speed * step)
-            if self.dash_remaining > 1e-9:
+            if self.dash_remaining > 1e-9 or self.skills.rushing:
                 # ?? ??? ??/?? ??? ??? ?? ?? ??? ????.
                 self.grounded = self.vy <= 0 and any(
                     s not in self.drop_platforms and abs(self.y - s.top) < 1e-7

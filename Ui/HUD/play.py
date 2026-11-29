@@ -1,4 +1,4 @@
-"""Large, compact corner HUD. Weapon skills remain unimplemented placeholders."""
+"""Compact HUD with independent basic-form skills and equipped ability."""
 from pico2d import pico2d as p2d
 from .model import ratio, dash_levels
 
@@ -54,14 +54,22 @@ def skills(hud,game):
         hud.asset('weapon_basic' if game.player.weapon=='basic' else 'weapon_heavy',x,113,45,45)
         p2d.draw_rectangle(x-29,80,x+29,140,9,12,23,a=125,filled=True)
         key(hud,label,x,145,25)
-        implemented = game.player.weapon == 'basic' and label == 'A'
+        implemented = game.player.weapon == 'basic'
         if implemented:
-            hud.asset('skill_slash',x,113,42,42)
-            remaining = game.player.skills.a_cooldown
-            hud.text(x,88,'귀무난타','Flurry',centered=True,font=hud.small,color=CYAN)
+            k=game.player.skills
+            hud.asset('skill_slash' if label=='A' else 'skill_spirit',x,113,42,42)
+            remaining = k.a_cooldown if label=='A' else k.s_recharge
+            hud.text(x,88,'귀무난타' if label=='A' else '혼불 폭쇄',
+                     'Flurry' if label=='A' else 'Rush',centered=True,font=hud.small,color=CYAN)
             if remaining > 0:
-                p2d.draw_rectangle(x-29,98,x+29,139,9,12,23,a=165,filled=True)
-                hud.text(x,118,f'{remaining:.1f}',centered=True)
+                if label=='A' or k.s_charges==0:
+                    p2d.draw_rectangle(x-29,98,x+29,139,9,12,23,a=165,filled=True)
+                hud.text(x,118,f'{remaining:.1f}',centered=True,font=hud.small)
+            if label=='S':
+                from combat_skill_settings import S_MAX_CHARGES
+                hud.text(x,102,f'{k.s_charges}/{S_MAX_CHARGES}',centered=True,font=hud.small)
+                if k.kind=='charge':
+                    p2d.draw_rectangle(x-29,80,x-29+58*k.charge_ratio,83,*CYAN,filled=True)
         else:
             hud.text(x,88,'미구현','N/A',centered=True,font=hud.small,color=(175,165,155))
     abilities=game.abilities

@@ -1,0 +1,7 @@
+# 폭쇄 청염 궤적 데모
+
+Built-in image_gen, 2026-11-29. rush_fx.png, 4×2. 상단 탭/하단 완충의 점화→휘감김→확장→소멸. 발사체가 아니라 몸 주변과 근접 타격에 붙이는 연출이다.
+
+## 생성 프롬프트
+
+Use case: stylized-concept. Asset type: 2D pixel art game combat VFX sprite sheet on genuine transparent alpha. ONE strict 4-column 2-row grid, 8 separate effects, all facing right, no text no labels no border. Each equal square cell has generous EMPTY transparent margin, effect never touches edges. Crisp detailed pixel clusters with dark indigo outer pixels, cobalt/cyan flame edges, small white luminous core, slight violet sparks. Top row four sequential frames of a SMALL SHORT melee dash slash: hair-thin swept crescent/hook, curved scratch streak that opens and quickly dissipates into embers. Bottom row four sequential frames of a POWERFUL CHARGED melee dash slash: two or three layered curved flame claws curling around a hollow crescent, first compressed ignition then broad crescent swipe then irregular curling flames then scattered embers. Shape is compact sideways arc / curling hook, empty transparent center, clear see-through negative space. Left-to-right movement, tapered horizontal tails on LEFT and hooked crescent leading edge RIGHT. NO solid beam NO filled cone NO laser NO sword NO person NO background glow panels NO rings around full circle. Important: maximum opacity just on thin edges, not a solid white mass. For a wooden club wielding Korean dark fantasy heroine with cyan ghost-fire skill. Match detailed pixel sprite style not smooth vector. Square sheet approximately 1536x768.
