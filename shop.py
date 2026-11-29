@@ -7,6 +7,7 @@ from equipment import ITEMS
 from growth_settings import INSCRIPTION_THRESHOLD
 from reward_system import heal
 from reward_chest_ui import inside
+import npc_idle
 
 ITEM_PRICE = 25
 MEALS = (('조죽', 20, 20), ('버섯장국', 40, 40), ('생선구이 한상', 65, 70))
@@ -144,9 +145,13 @@ def draw_stalls(game):
                 game.visuals.shop_merchant = p.load_image(str(Path(__file__).parent/'Ui'/'Shop'/'merchant.png'))
             merchant = game.visuals.shop_merchant
             h = 99 * game.camera.zoom
-            merchant.draw(x,y+h/2,h*merchant.w/merchant.h,h)
+            npc_idle.draw(game,key,merchant,(0,0,merchant.w,merchant.h),x,y,h*merchant.w/merchant.h,h)
+        elif key=='cook':
+            image = stall_image(game)
+            w = round(image.w*.31)
+            npc_idle.draw(game,key,image,(0,0,w,image.h),x,y,height*w/image.h,height)
         else:
-            prop(game,'meal' if key=='cook' else key,x,y,height)
+            prop(game,key,x,y,height)
         if nearby(game)==key and not game.shop_menu and not game.life:
             game.visuals.hud.text(x,y+height+18,'F  '+name,'F  Shop',centered=True)
 

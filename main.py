@@ -471,6 +471,7 @@ class MapGame(Game):
         from map_route import ROOMS
         from encounter_flow import EncounterFlow
         self.room_index = index
+        self.room_started_at = self.elapsed
         self.talking_to = None
         self.shop_menu = None
         self.shop_message = ''

@@ -1,7 +1,7 @@
 """장승마을에 들어가기 전 거점과 출정 통로."""
 from pathlib import Path
 from dataclasses import dataclass
-from math import sin
+import npc_idle
 
 import sdl2
 from pico2d import pico2d as p2d
@@ -46,10 +46,10 @@ def draw_residents(game, images):
         if npc.asset not in images:
             images[npc.asset] = p2d.load_image(str(ROOT / (npc.asset + '.png')))
         sprite = images[npc.asset]
-        rise = 3 * sin(game.elapsed * 2) if npc is SPIRIT else 0
         width = npc.width * game.camera.zoom
-        sprite.draw(*game.camera.screen_point(npc.x, npc.center_y + rise),
-                    width, width * sprite.h / sprite.w)
+        x,y = game.camera.screen_point(npc.x,npc.center_y)
+        height = width*sprite.h/sprite.w
+        npc_idle.draw(game,npc.asset,sprite,(0,0,sprite.w,sprite.h),x,y-height/2,width,height)
 
 
 def near_door(game):
