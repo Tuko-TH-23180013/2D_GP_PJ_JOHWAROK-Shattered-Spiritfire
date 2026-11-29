@@ -10,6 +10,12 @@ GOLD = (181, 144, 92)
 CYAN = (100, 222, 241)
 
 
+def play_time(seconds):
+    minutes,seconds = divmod(int(seconds),60)
+    hours,minutes = divmod(minutes,60)
+    return f'{hours:02}:{minutes:02}:{seconds:02}'
+
+
 class HUD:
     def __init__(self):
         self.images = {name: p2d.load_image(str(path)) for name, path in ASSETS.items()}
@@ -153,6 +159,11 @@ class HUD:
             return
         from .play import draw as draw_play
         draw_play(self, game)
+        if hasattr(game,'play_seconds') and game.room_index >= 0:
+            from .play import frame
+            frame((16,671,211,706))
+            self.text(29,689,'플레이 시간','Play time',font=self.small,color=GOLD)
+            self.text(158,689,play_time(game.play_seconds),centered=True)
         self.draw_boss(game)
         self.draw_location(game)
         self.draw_notifications(game)

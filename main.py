@@ -448,6 +448,7 @@ class MapGame(Game):
     """실행 기본 모드. 기존 Game은 이전 장승마을 회귀 검사용으로 보존한다."""
     def __init__(self, *, start_at_home=False):
         super().__init__()
+        self.play_seconds = 0.0
         self.saved_room = None
         self.revive_available = False
         self.retry_room = None
@@ -554,6 +555,7 @@ class MapGame(Game):
 
     def restart(self):
         self.clear_run()
+        self.play_seconds = 0.0
         self.run_dead = False
         self.enter_room(0)
 
@@ -584,6 +586,7 @@ class MapGame(Game):
         if self.victory:
             self.rewards.bank_pending()
         self.clear_run()
+        self.play_seconds = 0.0
         self.run_dead = False
         self.enter_room(HOME)
 
@@ -758,6 +761,7 @@ class MapGame(Game):
                 return
         if self.gear.open or self.gear.chest_open is not None:
             return
+        self.play_seconds += dt
         self.elapsed += dt
         previous_x = self.player.x
         direction = int(sdl2.SDLK_RIGHT in self.inputs.held) - int(sdl2.SDLK_LEFT in self.inputs.held)
