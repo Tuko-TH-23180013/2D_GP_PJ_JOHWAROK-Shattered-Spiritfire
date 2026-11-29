@@ -17,6 +17,11 @@ DRAW_PRICE = 15
 DRAW_LIMIT = 2
 STALLS = {'meal': (340, '감투 요리사'), 'items': (655, '유물 진열판'), 'draw': (940, '유물 뽑기')}
 REFRESH = (475, 521, 674, 565)
+CHAT = (250,150,375,205)
+VOICES = {
+    'meal': ('감투 요리사', ('찬바람을 잔뜩 맞았구나. 솥 가까이 와서 손 좀 녹여라.', '잔뜩 끓여도 꼭 한 그릇씩 모자라더라. 오늘은 네 몫을 빼뒀지.')),
+    'items': ('매듭 상인', ('그 실, 여기까지 잘 따라왔구나. 내 물건들도 그렇게 왔지.', '저 방울은 아무도 흔들지 않을 때 한 번씩 운다네.')),
+}
 CLOSE = (928, 521, 1020, 565)
 
 
@@ -26,6 +31,7 @@ class Shop:
         self.sold = set()
         self.rolls = 0
         self.draws = 0
+        self.chat_turn = dict.fromkeys(VOICES,0)
         self.meal_sold = False
 
     @property
@@ -89,6 +95,13 @@ def update_menu(game):
         game.shop_menu = None
         return
     for point in inputs.clicks:
+        if game.shop_menu in VOICES and inside(point,CHAT):
+            shop = game.shops[game.room_index]
+            name, lines = VOICES[game.shop_menu]
+            turn = shop.chat_turn[game.shop_menu]
+            game.shop_message = name + '  ·  ' + lines[turn]
+            shop.chat_turn[game.shop_menu] = (turn+1) % len(lines)
+            return
         if game.shop_menu=='items' and inside(point,REFRESH):
             game.shop_message = game.shops[game.room_index].trade(game,'reroll')
             return
@@ -128,6 +141,13 @@ def draw_stalls(game):
         x,y = game.camera.screen_point(pos,100)
         height = (165 if key=='items' else 128)*game.camera.zoom
         prop(game,key,x,y,height)
+        if key=='items':
+            if not hasattr(game.visuals,'shop_merchant'):
+                from pico2d import pico2d as p
+                game.visuals.shop_merchant = p.load_image(str(Path(__file__).parent/'Ui'/'Shop'/'merchant.png'))
+            merchant = game.visuals.shop_merchant
+            h = 99 * game.camera.zoom
+            merchant.draw(x+65*game.camera.zoom,y+h/2,h*merchant.w/merchant.h,h)
         if nearby(game)==key and not game.shop_menu and not game.life:
             game.visuals.hud.text(x,y+height+18,'F  '+name,'F  Shop',centered=True)
 
@@ -176,4 +196,7 @@ def draw_menu(hud,game):
             hud.text(x,320,f'버섯장국 · 즉시 체력 {MEAL_HP} 회복' if meal else f'무작위 유물 하나 · 남은 기회 {DRAW_LIMIT-shop.draws}회',centered=True)
             cost = ('품절' if shop.meal_sold else f'구매  {MEAL_PRICE} 골드') if meal else ('기회 소진' if shop.draws>=DRAW_LIMIT else f'뽑기  {DRAW_PRICE} 골드')
         hud.text(x,244,cost,centered=True,color=(238,196,117))
-    hud.text(640,177,game.shop_message or '상품을 클릭해 거래합니다',centered=True)
+    if stall in VOICES:
+        frame(CHAT)
+        hud.text(312,177,'이야기 듣기',centered=True)
+    hud.text(704,177,game.shop_message or '상품을 클릭해 거래합니다',centered=True)
