@@ -243,6 +243,9 @@ class Game:
                 from stage_portal import draw_reward_chest
                 for chest in self.gear.chests:
                     draw_reward_chest(self.visuals.chest_image,chest,self.camera)
+            elif self.stage.category=='passage':
+                from hahoe_precinct import draw_gate
+                draw_gate(self.visuals.hahoe_gate,gate,self.gate_opening,self.camera)
             else:
                 from stage_portal import draw_portal
                 draw_portal(gate,self.camera,self.portal_open,self.elapsed)
@@ -442,6 +445,8 @@ class MapGame(Game):
             self.rewards.bank_pending()
         self.rewards.reset_room()
         self.stage = ROOMS[index]
+        from hahoe_precinct import GateOpening
+        self.gate_opening=GateOpening()
         if self.stage.category == 'save' and self.saved_room is None:
             self.saved_room = index
             self.revive_available = True
@@ -564,6 +569,10 @@ class MapGame(Game):
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
             return
+        if self.gate_opening.opening:
+            if self.gate_opening.update(dt):
+                self.enter_room(self.room_index+1,hp=self.player.hp,weapon=self.player.weapon)
+            return
         if self.life is not None:
             self.camera.shake=(0.,0.)
             self.update_life(dt)
@@ -684,6 +693,12 @@ class MapGame(Game):
                             and self.player.y < gate.top and self.player.grounded)
         if sdl2.SDLK_f in self.inputs.pressed and not item_interaction and self.player.hp > 0 and not self.victory:
             if self.at_boss_gate and self.portal_open:
+                if self.stage.category=='passage':
+                    self.gate_opening.opening=True
+                    self.player.skills.cancel(self.player)
+                    self.player.attack=None
+                    self.inputs=InputState()
+                    return
                 target = self.room_index + 1
                 if self.stage.category == 'save' and self.retry_room is not None:
                     target, self.retry_room = self.retry_room, None

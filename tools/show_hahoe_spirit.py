@@ -16,7 +16,7 @@ def main():
     try:
         p2d.update_canvas=lambda:None
         for case in ('success','failure'):
-            g.enter_room(5);g.boss.x=700;g.player.x=650;g.player.y=100;g.player.grounded=True
+            g.enter_room(6);g.boss.x=700;g.player.x=650;g.player.y=100;g.player.grounded=True
             g.boss.cooldown=0;g.boss.spirit.cooldown=0
             g.boss.spirit.rng.seed(7)
             seen=set()

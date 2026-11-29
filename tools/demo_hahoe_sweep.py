@@ -16,7 +16,7 @@ def main():
     try:
         p2d.update_canvas=lambda:None
         for case in ('front','back','jump','retreat','wall','cancel','wave_left','wave_right'):
-            g.enter_room(5);g.player.x=820;g.player.y=100;g.player.grounded=True
+            g.enter_room(6);g.player.x=820;g.player.y=100;g.player.grounded=True
             g.boss.x=700;g.boss.cooldown=g.boss.draw_cooldown=0;g.boss.next_skill='SWEEP'
             if case=='wall':
                 g.world.solids.append(Rect(800,100,820,300));g.player.x=840

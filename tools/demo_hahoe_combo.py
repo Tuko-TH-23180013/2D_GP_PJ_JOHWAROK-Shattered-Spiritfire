@@ -13,7 +13,7 @@ def main():
     g=MapGame();present=p2d.update_canvas
     try:
         p2d.update_canvas=lambda:None
-        g.enter_room(5);g.player.x=700;g.player.y=100;g.player.grounded=True
+        g.enter_room(6);g.player.x=700;g.player.y=100;g.player.grounded=True
         g.player.hp=100
         g.boss.x=980;g.boss.cooldown=.7
         seen=set();frames=set();lowest_hp=g.player.hp

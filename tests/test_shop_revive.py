@@ -46,7 +46,7 @@ class ShopReviveTests(unittest.TestCase):
         self.assertFalse(g.revive_available)
 
     def test_death_keeps_build_and_wallet_and_retries_failed_room(self):
-        for target in (5, 6, 7, 8, 9, 10):
+        for target in (6, 7, 8, 9, 10, 11):
             with self.subTest(target=target):
                 g = MapGame()
                 g.gear.equipment.equip(0, 'guard_knot')
@@ -82,7 +82,7 @@ class ShopReviveTests(unittest.TestCase):
     def test_real_combat_death_starts_animation_then_revives(self):
         g = MapGame()
         g.enter_room(4)
-        g.enter_room(6)
+        g.enter_room(7)
         actor = g.enemies[0]
         actor.facing = -1
         g.player.x, g.player.y = actor.x-50, actor.y
@@ -91,7 +91,7 @@ class ShopReviveTests(unittest.TestCase):
         actor.attack.elapsed = actor.spec.attack.startup
         g.update(.02)
         self.assertEqual(g.life.state,'dying')
-        self.assertEqual(g.room_index,6)
+        self.assertEqual(g.room_index,7)
         finish_life(g)
         self.assertEqual(g.room_index,4)
         self.assertEqual(g.player.hp,g.player.max_hp)
@@ -99,7 +99,7 @@ class ShopReviveTests(unittest.TestCase):
     def test_retry_respawns_and_pays_duplicate_currency(self):
         g = MapGame()
         g.enter_room(4)
-        g.enter_room(6)
+        g.enter_room(7)
         for attempt in range(2):
             actor = g.enemies[0]
             actor.hp = 0
@@ -111,13 +111,13 @@ class ShopReviveTests(unittest.TestCase):
                 g.player.hp = 0
                 g.update(.01)
                 exit_shop(g)
-                self.assertEqual(g.room_index,6)
+                self.assertEqual(g.room_index,7)
                 self.assertIsNot(g.enemies[0],actor)
 
     def test_manual_restart_is_new_run_not_revive(self):
         g = MapGame()
         g.enter_room(4)
-        g.enter_room(5)
+        g.enter_room(6)
         g.player.hp = 0
         g.inputs.pressed = {sdl2.SDLK_r}
         g.update(.01)

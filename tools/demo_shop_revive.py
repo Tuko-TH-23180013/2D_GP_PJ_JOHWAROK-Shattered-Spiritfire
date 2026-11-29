@@ -22,7 +22,7 @@ def main():
         game.camera.follow(game.player)
         assert game.revive_available
         show('johwarok-shop-revive-ready.png')
-        game.enter_room(6)
+        game.enter_room(7)
         game.gear.equipment.equip(0,'guard_knot')
         game.player.refresh_stats()
         for attempt in range(2):

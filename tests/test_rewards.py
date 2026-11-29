@@ -16,14 +16,14 @@ class CurrencyTests(unittest.TestCase):
         self.assertEqual((game.rewards.gold,game.rewards.jade),(0,10))
         game.restart()
         self.assertEqual((game.rewards.gold,game.rewards.jade),(0,10))
-        game.enter_room(5)
+        game.enter_room(6)
         self.assertEqual(game.rewards.jade,10)
         self.assertEqual(MapGame().rewards.jade,0)  # 파일 저장은 후속 범위.
 
     def test_boss_and_normal_jade_rewards_are_independent(self):
         game = MapGame()
         expected = 0
-        for room, amount in ((0,1),(5,10),(10,30)):
+        for room, amount in ((0,1),(6,10),(11,30)):
             game.enter_room(room)
             actor = game.boss or game.enemies[0]
             actor.hp = 0
@@ -36,7 +36,7 @@ class CurrencyTests(unittest.TestCase):
     def test_defeat_once_and_tiers(self):
         game = MapGame()
         expected = 0
-        for room, amount in ((0, 5), (5, 50), (10, 150)):
+        for room, amount in ((0, 5), (6, 50), (11, 150)):
             game.enter_room(room)
             actor = game.boss or game.enemies[0]
             game.update(.01)
@@ -98,7 +98,7 @@ class HealingTests(unittest.TestCase):
         self.assertEqual(game.player.hp, 50)
 
     def test_boss_heals_once_before_victory(self):
-        for room, expected in ((5, 70), (10, 100)):
+        for room, expected in ((6, 70), (11, 100)):
             game = MapGame()
             game.enter_room(room, hp=30)
             game.boss.hp = 0
@@ -110,7 +110,7 @@ class HealingTests(unittest.TestCase):
             for _ in range(120):
                 game.update(1 / 60)
             self.assertEqual(game.player.hp, expected - 5)
-            self.assertEqual(game.victory, room == 10)
+            self.assertEqual(game.victory, room == 11)
 
     def test_heal_preserves_combat_timers_and_does_not_revive(self):
         player = Player()

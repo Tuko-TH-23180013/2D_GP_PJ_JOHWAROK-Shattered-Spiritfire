@@ -1,6 +1,7 @@
 {
   "name": "Hahoe courtyard",
   "category": "mid",
+  "art_theme": "hahoe_arena",
   "width": 1600,
   "height": 720,
   "camera_zoom": 1.25,

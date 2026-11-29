@@ -8,10 +8,10 @@ from environment_visual import enabled,decorations,STYLES,EnvironmentVisual
 class EnvironmentVisualTests(unittest.TestCase):
     def test_nine_unique_profiles_and_boss_exclusion(self):
         rooms=[r for r in ROOMS if enabled(r)]
-        self.assertEqual(len(rooms),9)
+        self.assertEqual(len(rooms),11)
         self.assertEqual({r.art_theme for r in rooms},set(STYLES))
         for r in ROOMS:
-            if r.category in ('mid','main'):
+            if r.category == 'main':
                 self.assertFalse(enabled(r))
                 self.assertEqual(decorations(r),())
 

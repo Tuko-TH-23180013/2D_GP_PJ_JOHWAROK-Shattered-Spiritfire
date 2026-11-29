@@ -22,6 +22,8 @@ class Style:
 
 
 STYLES={
+    'hahoe_approach':Style(1,3,(),(150,160,185),(110,130,145)),
+    'hahoe_arena':Style(1,3,(),(145,150,175),(105,125,140)),
     'workshop':Style(1,3,(0,5),(235,214,207),(172,157,138)),
     'cloister':Style(1,8,(13,14,15),(195,205,220),(140,159,149)),
     'courtyard':Style(0,3,(9,10,5),(205,220,245),(146,167,169)),
@@ -35,12 +37,13 @@ STYLES={
 
 
 def enabled(room):
-    return room.category in ('normal','save') and room.art_theme in STYLES
+    return room.category in ('normal','save','passage','mid') and room.art_theme in STYLES
 
 
 def decorations(room):
     """Deterministic support-aligned props, kept clear of spawn and reward portal."""
     if not enabled(room):return ()
+    if room.category in ('passage','mid'):return ()
     if room.category=='save':
         return ((7,640,100,200),(6,350,100,95),(6,900,100,95),(5,210,100,40))
     style=STYLES[room.art_theme]
@@ -69,6 +72,10 @@ class EnvironmentVisual:
         from pico2d import pico2d as p2d
         import sdl2
         self.backgrounds={}
+        from hahoe_precinct import ROOT as HAHOE_ROOT
+        for theme,file in (('hahoe_approach','approach.png'),('hahoe_arena','arena.png')):
+            self.backgrounds[theme]=p2d.load_image(str(HAHOE_ROOT/file))
+            sdl2.SDL_SetTextureScaleMode(self.backgrounds[theme].texture,sdl2.SDL_ScaleModeNearest)
         self.tiles=p2d.load_image(str(ROOT/'tiles.png'))
         self.props=p2d.load_image(str(ROOT/'props.png'))
         self.route_props=p2d.load_image(str(ROUTE_ROOT/'props.png'))
@@ -86,6 +93,11 @@ class EnvironmentVisual:
             sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
             self.backgrounds[room.art_theme]=image
         image=self.backgrounds[room.art_theme]
+        if room.art_theme in ('hahoe_approach','hahoe_arena'):
+            crop=round(image.h*(.10 if room.category=='passage' else .18))
+            image.clip_draw(0,crop,image.w,image.h-crop,*camera.screen_point(room.width/2,410),
+                            room.width*camera.zoom,620*camera.zoom)
+            return
         if room.art_theme in ('pottery','workshop','cloister'):
             # Fixed to collision space, not a sliding parallax backdrop.
             p2d.draw_rectangle(0,0,1280,720,12,15,23,filled=True)

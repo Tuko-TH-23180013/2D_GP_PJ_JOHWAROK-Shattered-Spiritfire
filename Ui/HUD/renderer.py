@@ -89,6 +89,8 @@ class HUD:
         if game.stage.category == 'save':
             ko, en = (('지역 부활 1회 · 포탈 F 이동', 'Revive x1 / F at portal') if game.revive_available
                       else ('부활 소진 · 포탈 F 재도전', 'Revive used / F to retry'))
+        elif game.stage.category=='passage':
+            ko,en=('문 앞에서 F · 하회탈 마당 입장','F at the great gate')
         elif game.room_clear:
             ko, en = (('전투 완료', 'Battle complete') if game.victory else
                       ('출구 열림 · F 이동', 'Exit open / F to enter') if game.portal_open else

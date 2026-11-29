@@ -15,7 +15,7 @@ def main():
     try:
         p2d.update_canvas=lambda:None
         for case in ('natural','jump','wall','cancel'):
-            g.enter_room(5);g.player.x=700;g.player.y=100;g.player.grounded=True
+            g.enter_room(6);g.player.x=700;g.player.y=100;g.player.grounded=True
             g.boss.x=1000;g.boss.cooldown=0
             if case!='natural':g.boss.draw_cooldown=0
             if case=='wall':g.boss.x=1450;g.player.x=1520

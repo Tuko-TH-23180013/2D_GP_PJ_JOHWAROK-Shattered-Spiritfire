@@ -15,7 +15,7 @@ def main():
         for weapon,facing in (('basic',1),('giant',-1)):
             g.restart()
             g.enter_room(4)
-            g.enter_room(6,weapon=weapon)
+            g.enter_room(7,weapon=weapon)
             g.player.x,g.player.y=720,310
             g.player.facing=facing
             g.player.hp=0

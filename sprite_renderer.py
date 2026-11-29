@@ -10,6 +10,8 @@ class DemoSprites:
         self.dummy = p2d.load_image(str(ASSET_ROOT / "dummy.png"))
         self.font = p2d.load_font(str(ASSET_ROOT / "font.ttf"), 18)
         self.monster_images = {}
+        from hahoe_precinct import ROOT as PRECINCT_ROOT
+        self.hahoe_gate=p2d.load_image(str(PRECINCT_ROOT/'gate.png'))
         import hahoe_fx
         self.hahoe_effects=p2d.load_image(str(hahoe_fx.ROOT/'effects.png'))
         import sdl2

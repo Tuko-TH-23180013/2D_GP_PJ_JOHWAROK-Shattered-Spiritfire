@@ -8,6 +8,7 @@ import sdl2
 from sdl2.sdlimage import IMG_SavePNG
 from pico2d import pico2d as p2d
 from main import MapGame
+from map_route import ROOMS
 from monster_sprites import CATALOG
 from attack import Attack
 from demo_bosses import SWING, SLASH, RUSH
@@ -32,7 +33,7 @@ def main():
     present = p2d.update_canvas
     try:
         p2d.update_canvas = lambda: None
-        for i in range(11):
+        for i in range(len(ROOMS)):
             game.enter_room(i)
             game.player.x = 450
             game.update(.02)
@@ -67,7 +68,7 @@ def main():
                 present()
                 p2d.get_events()
             del image
-        game.enter_room(5)
+        game.enter_room(6)
         game.player.x = 850
         game.camera.follow(game.player)
         game.boss.stagger_remaining = 2
@@ -75,7 +76,7 @@ def main():
         game.draw()
         capture('johwarok-mid-down.png')
         present()
-        game.enter_room(10)
+        game.enter_room(11)
         game.player.x = 950
         game.camera.follow(game.player)
         game.boss.attack = Attack(game.boss, SWING)
@@ -90,7 +91,7 @@ def main():
         game.update(.02)
         assert game.saved_room == 4
         resources = game.visuals
-        game.enter_room(6)
+        game.enter_room(7)
         game.player.hp = 0
         game.inputs.pressed = {sdl2.SDLK_r}
         game.update(.02)

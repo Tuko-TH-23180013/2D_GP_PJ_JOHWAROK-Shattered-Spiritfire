@@ -15,7 +15,7 @@ def main():
     try:
         p2d.update_canvas=lambda:None
         for case in ('combo','draw','sweep'):
-            g.enter_room(5);g.boss.x=700;g.player.x=820;g.player.y=100;g.player.grounded=True
+            g.enter_room(6);g.boss.x=700;g.player.x=820;g.player.y=100;g.player.grounded=True
             g.boss.facing=1
             if case=='combo':g.boss.begin_cut(0)
             elif case=='draw':g.boss.begin_draw(g.world)

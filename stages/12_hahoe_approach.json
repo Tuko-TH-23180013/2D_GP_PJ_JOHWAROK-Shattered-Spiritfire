@@ -1,0 +1,6 @@
+{
+  "name": "Hall of silent masks", "category": "passage", "art_theme": "hahoe_approach",
+  "width": 1400, "height": 720, "camera_zoom": 1.25,
+  "start_position": [100,100], "exit_position": [1090,100],
+  "route": [[100,100],[1100,100]]
+}

@@ -9,17 +9,17 @@ class LifeVisualTests(unittest.TestCase):
     def test_animation_locks_actions_and_only_revives_once(self):
         g=MapGame()
         g.enter_room(4)
-        g.enter_room(5,weapon='giant')
+        g.enter_room(6,weapon='giant')
         g.player.facing=-1
         g.player.hp=0
         g.update(.01)
         self.assertEqual((g.life.state,g.life.weapon),('dying','giant'))
-        self.assertEqual(g.room_index,5)
+        self.assertEqual(g.room_index,6)
         boss_x=g.boss.x
         g.inputs.held={sdl2.SDLK_RIGHT}
         g.inputs.pressed={sdl2.SDLK_f,sdl2.SDLK_x,sdl2.SDLK_TAB,sdl2.SDLK_LSHIFT}
         for _ in range(30):g.update(1/60)
-        self.assertEqual(g.room_index,5)
+        self.assertEqual(g.room_index,6)
         self.assertEqual(g.boss.x,boss_x)
         self.assertIsNone(g.player.attack)
         self.assertFalse(g.gear.open)
@@ -41,7 +41,7 @@ class LifeVisualTests(unittest.TestCase):
     def test_air_death_rests_on_platform_at_all_frame_rates(self):
         for fps in (20,60,144):
             g=MapGame()
-            g.enter_room(6)
+            g.enter_room(7)
             g.player.x,g.player.y=100,850
             g.player.hp=0
             g.update(1/fps)
@@ -56,7 +56,7 @@ class LifeVisualTests(unittest.TestCase):
         for reviving in (False,True):
             g=MapGame()
             g.enter_room(4)
-            g.enter_room(5)
+            g.enter_room(6)
             g.player.hp=0
             g.update(.01)
             if reviving:
