@@ -9,11 +9,11 @@ from reward_system import heal
 from reward_chest_ui import inside
 
 ITEM_PRICE = 25
-POTION_PRICE = 40
-POTION_HP = 40
+MEAL_PRICE = 40
+MEAL_HP = 40
 REROLL_BASE = 10
 REROLL_STEP = 5
-STALLS = {'potion': (340, '약방'), 'items': (655, '유물 좌판'), 'reroll': (940, '복륜')}
+STALLS = {'meal': (340, '감투 요리사'), 'items': (655, '유물 진열판'), 'reroll': (940, '복륜')}
 CLOSE = (928, 521, 1020, 565)
 
 
@@ -22,7 +22,7 @@ class Shop:
         self.stock = random.sample(list(ITEMS), 3)
         self.sold = set()
         self.rolls = 0
-        self.potion_sold = False
+        self.meal_sold = False
 
     @property
     def reroll_price(self):
@@ -30,10 +30,10 @@ class Shop:
 
     def trade(self, game, stall, index=0):
         wallet = game.rewards
-        price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'potion': POTION_PRICE}[stall]
-        if stall == 'items' and index in self.sold or stall == 'potion' and self.potion_sold:
+        price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'meal': MEAL_PRICE}[stall]
+        if stall == 'items' and index in self.sold or stall == 'meal' and self.meal_sold:
             return '이미 품절되었습니다'
-        if stall == 'potion' and game.player.hp >= game.player.max_hp:
+        if stall == 'meal' and game.player.hp >= game.player.max_hp:
             return '체력이 가득 찼습니다'
         if wallet.gold < price:
             return '골드가 부족합니다'
@@ -46,10 +46,10 @@ class Shop:
             else:
                 result = '앞에 놓인 유물 · F 교체 / F 길게 골드 전환'
             self.sold.add(index)
-        elif stall == 'potion':
-            amount = heal(game.player, POTION_HP)
-            self.potion_sold = True
-            result = f'체력을 {amount:g} 회복했습니다'
+        elif stall == 'meal':
+            amount = heal(game.player, MEAL_HP)
+            self.meal_sold = True
+            result = f'버섯장국을 먹고 체력을 {amount:g} 회복했습니다'
         else:
             candidates = [key for key in ITEMS if key not in self.stock]
             self.stock = random.sample(candidates if len(candidates) >= 3 else list(ITEMS), 3)
@@ -93,7 +93,7 @@ def stall_image(game):
 
 def prop(game,key,x,y,height):
     image = stall_image(game)
-    left,right = {'potion':(0,.306),'items':(.306,.704),'reroll':(.704,1)}[key]
+    left,right = {'meal':(0,.31),'items':(.31,.69),'reroll':(.69,1)}[key]
     start,end = round(image.w*left),round(image.w*right)
     image.clip_draw(start,0,end-start,image.h,x,y+height/2,height*(end-start)/image.h,height)
 
@@ -155,8 +155,8 @@ def draw_menu(hud,game):
             cost = '품절' if i in shop.sold else f'구매  {ITEM_PRICE} 골드'
         else:
             prop(game,stall,x,349,103)
-            potion = stall=='potion'
-            hud.text(x,320,f'즉시 체력 {POTION_HP} 회복' if potion else '유물 세 칸을 새 상품으로 교체',centered=True)
-            cost = ('품절' if shop.potion_sold else f'구매  {POTION_PRICE} 골드') if potion else f'다시 뽑기  {shop.reroll_price} 골드'
+            meal = stall=='meal'
+            hud.text(x,320,f'버섯장국 · 즉시 체력 {MEAL_HP} 회복' if meal else '유물 세 칸을 새 상품으로 교체',centered=True)
+            cost = ('품절' if shop.meal_sold else f'구매  {MEAL_PRICE} 골드') if meal else f'다시 뽑기  {shop.reroll_price} 골드'
         hud.text(x,244,cost,centered=True,color=(238,196,117))
     hud.text(640,177,game.shop_message or '상품을 클릭해 거래합니다',centered=True)

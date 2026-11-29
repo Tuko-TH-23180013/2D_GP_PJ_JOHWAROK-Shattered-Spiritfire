@@ -30,17 +30,17 @@ class ShopTests(unittest.TestCase):
         g.restart()
         self.assertFalse(g.shops)
 
-    def test_potion_only_once_and_full_hp_free(self):
+    def test_meal_only_once_and_full_hp_free(self):
         g,m = self.game,self.market
-        m.trade(g,'potion')
-        self.assertFalse(m.potion_sold)
+        m.trade(g,'meal')
+        self.assertFalse(m.meal_sold)
         self.assertEqual(g.rewards.gold,200)
         g.player.hp -= 10
-        m.trade(g,'potion')
+        m.trade(g,'meal')
         m.trade(g,'reroll')
-        m.trade(g,'potion')
+        m.trade(g,'meal')
         self.assertEqual(g.player.hp,g.player.max_hp)
-        self.assertEqual(g.rewards.gold,200-shop.POTION_PRICE-shop.REROLL_BASE)
+        self.assertEqual(g.rewards.gold,200-shop.MEAL_PRICE-shop.REROLL_BASE)
 
     def test_full_slots_deliver_once_only_purchased_drops_settle(self):
         g,m = self.game,self.market

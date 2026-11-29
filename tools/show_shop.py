@@ -41,14 +41,14 @@ def main():
         from map_route import ROOMS
         game.enter_room(len(ROOMS)-2)
         assert game.stage.category=='shop' and game.saved_room==4
-        assert not game.shops[game.room_index].potion_sold
+        assert not game.shops[game.room_index].meal_sold
         game.player.x=650
         game.camera.follow(game.player)
         game.draw()
         capture('gamtu-root-market.png')
         present()
         p.delay(1)
-        print('PASS potion, purchase, reroll, close')
+        print('PASS meal, purchase, reroll, close')
     finally:
         p.update_canvas=present
         game.release_assets()
