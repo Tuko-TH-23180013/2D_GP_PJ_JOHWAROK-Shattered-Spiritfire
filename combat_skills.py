@@ -62,7 +62,15 @@ class CombatSkills:
         return self.kind == 'rush' and self.age < cfg.S_DURATION-1e-9
 
     def start_s(self, p):
-        if p.weapon=='giant':return False  # S는 착지 판정 연결 후 활성화.
+        if p.weapon=='giant':
+            import giant_skill_settings as giant
+            if not self.available(p) or self.giant_s_cooldown>1e-9:return False
+            self.kind,self.age,self.direction='giant_slam_prepare',0.,p.facing
+            self.giant_s_cooldown=giant.S_COOLDOWN
+            self.slam_from_ground=p.grounded
+            p.drop_platforms.clear()
+            p.end_dash_invulnerability()
+            return True
         if not self.available(p) or self.s_charges == 0:
             return False
         if self.s_charges == cfg.S_MAX_CHARGES:
@@ -112,12 +120,28 @@ class CombatSkills:
         if not self.busy:
             return
         self.age += dt
+        if self.kind=='giant_slam_prepare':
+            import giant_skill_settings as giant
+            if self.age>=giant.S_PREPARE:
+                self.kind,self.age='giant_slam_fall',0.
+                p.vy=giant.S_JUMP if self.slam_from_ground and p.grounded else -giant.S_FALL_SPEED
+                p.grounded=False
+            return
+        if self.kind=='giant_slam_fall':
+            import giant_skill_settings as giant
+            if p.grounded:
+                from giant_slam import LandingAttack
+                p.attack=LandingAttack(p)
+                self.kind,self.age='giant_slam_hit',0.
+            elif self.age>=giant.S_MAX_AIR_TIME:
+                self.cancel(p)  # 바닥 없는 구간에서 시전 상태 고착 방지. 피해 없음.
+            return
         if self.kind == 'charge':
             self.charge = min(cfg.S_CHARGE_TIME,self.charge+dt)
             return
         p.attack.advance(dt)
         if p.attack.phase == 'DONE':
-            if self.kind=='giant_thrust':
+            if self.kind in ('giant_thrust','giant_slam_hit'):
                 self.cancel(p)
                 return
             if self.kind == 'rush':

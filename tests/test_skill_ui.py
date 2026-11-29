@@ -13,8 +13,7 @@ class SkillUITests(unittest.TestCase):
             info=get_skill('basic',key)
             self.assertTrue(ASSETS[info.icon].is_file())
             self.assertTrue(info.details())
-            if key=='A':self.assertTrue(ASSETS[get_skill('giant',key).icon].is_file())
-            else:self.assertIsNone(get_skill('giant',key))
+            self.assertTrue(ASSETS[get_skill('giant',key).icon].is_file())
         self.assertNotEqual(get_skill('basic','A').icon_index,get_skill('basic','S').icon_index)
 
     def test_settings_drive_description_and_actual_state(self):
@@ -59,7 +58,7 @@ class SkillUITests(unittest.TestCase):
         hud.reset_mock()
         with patch('equipment_ui.frame'),patch('Ui.HUD.skill_icons.draw'):
             draw_skill_slots(hud,g)
-        self.assertTrue(any('아직 구현되지' in str(call) for call in hud.text.call_args_list))
+        self.assertTrue(any('혼산 붕괴' in str(call) for call in hud.text.call_args_list))
 
 
 if __name__=='__main__':unittest.main()

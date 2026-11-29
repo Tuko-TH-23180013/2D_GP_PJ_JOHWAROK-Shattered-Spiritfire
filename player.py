@@ -268,6 +268,12 @@ class Player:
                          if self.skills.rushing else
                          direction*MOVE_SPEED*self.move_multiplier*skill_cfg.S_CHARGE_MOVE
                          if self.skills.kind == 'charge' else 0.0)
+                if self.skills.kind=='giant_slam_fall':
+                    import giant_skill_settings as giant_cfg
+                    speed=(self.skills.direction*giant_cfg.S_FORWARD_SPEED*self.move_multiplier
+                           if self.skills.age<giant_cfg.S_FORWARD_TIME else 0.)
+                    if self.vy<=0:
+                        self.vy=min(self.vy,-giant_cfg.S_FALL_SPEED)
             world.move_x(self, speed * step)
             if self.dash_remaining > 1e-9 or self.skills.rushing:
                 # ?? ??? ??/?? ??? ??? ?? ?? ??? ????.

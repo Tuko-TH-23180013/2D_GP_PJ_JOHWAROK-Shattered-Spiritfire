@@ -15,19 +15,34 @@ def main():
     try:
         p2d.update_canvas=lambda:None
         g.enter_room(4,weapon='giant');g.player.x=520
-        for tick in range(150):
+        captured=set()
+        for tick in range(350):
             if tick==10:event(sdl2.SDLK_a,True)
             if tick==11:event(sdl2.SDLK_a,False)
-            if tick==85:event(sdl2.SDLK_TAB,True)
-            if tick==86:event(sdl2.SDLK_TAB,False)
+            if tick==65:event(sdl2.SDLK_s,True)
+            if tick==66:event(sdl2.SDLK_s,False)
+            if tick==165:
+                g.player.y+=170;g.player.vy=0;g.player.facing=-1
+                g.player.skills.giant_s_cooldown=0  # 두 번째 공중 시연 fixture.
+                event(sdl2.SDLK_s,True)
+            if tick==166:event(sdl2.SDLK_s,False)
+            if tick==265:event(sdl2.SDLK_TAB,True)
+            if tick==266:event(sdl2.SDLK_TAB,False)
             g.inputs.collect(poll_events())
-            if tick==110:g.inputs.mouse=(170,400)
+            if tick==290:g.inputs.mouse=(170,400)
+            if tick==320:g.inputs.mouse=(300,400)
             g.update(1/60);g.draw()
-            if tick in (18,26,40,125):capture('johwarok-giant-a-'+str(tick)+'.png')
+            if tick in (18,26,40,305,335):capture('johwarok-giant-ui-'+str(tick)+'.png')
+            kind=g.player.skills.kind
+            if kind in ('giant_slam_fall','giant_slam_hit'):
+                key=kind+('-left' if tick>160 else '-right')
+                if key not in captured:
+                    capture('johwarok-'+key+'.png');captured.add(key)
             if tick==26:assert g.player.skills.kind=='giant_thrust'
             present();p2d.delay(.016)
-        assert g.player.skills.giant_a_cooldown>0
-        print('PASS: giant A input / dedicated poses / cooldown / TAB hover')
+        assert len(captured)==4
+        assert g.player.skills.giant_s_cooldown>0
+        print('PASS: giant A / S ground right + air left / dedicated poses / cooldown / TAB A,S')
     finally:
         p2d.update_canvas=present;g.release_assets();p2d.close_canvas()
 

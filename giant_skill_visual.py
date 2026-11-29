@@ -26,6 +26,15 @@ def draw(sprites,p,camera):
     image.clip_composite_draw(x,image.h-y-h,w,h,0,'h' if p.facing<0 else '',
         *camera.screen_point(p.x+p.width/2+(w/2-px)*scale,p.y+(py-h/2)*scale),
         w*scale*camera.zoom,h*scale*camera.zoom)
+    if k.kind=='giant_slam_fall':
+        image.opacify(.35)
+        sdl2.SDL_SetTextureColorMod(image.texture,180,100,255)
+        try:
+            image.clip_draw(598,image.h-855,133,155,
+                           *camera.screen_point(p.x+p.width/2,p.y+25*p.body_scale),
+                           66*p.body_scale*camera.zoom,110*p.body_scale*camera.zoom)
+        finally:
+            image.opacify(1);sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
     if a and a.phase=='ACTIVE':
         b=a.bounds
         cx,cy=(b.left+b.right)/2,(b.bottom+b.top)/2
@@ -33,9 +42,29 @@ def draw(sprites,p,camera):
         image.opacify(.48)
         sdl2.SDL_SetTextureColorMod(image.texture,190,115,255)
         try:
-            image.clip_composite_draw(700,image.h-285,155,120,0,'h' if p.facing<0 else '',
-                *camera.screen_point(cx,cy),(b.right-b.left)*camera.zoom,
-                (b.top-b.bottom)*camera.zoom*.8)
+            if k.kind=='giant_thrust':
+                image.clip_composite_draw(700,image.h-285,155,120,0,'h' if p.facing<0 else '',
+                    *camera.screen_point(cx,cy),(b.right-b.left)*camera.zoom,
+                    (b.top-b.bottom)*camera.zoom*.8)
+            else:
+                image.clip_draw(598,image.h-855,133,155,
+                    *camera.screen_point(cx+p.facing*42*p.body_scale,b.bottom+45*p.body_scale),
+                    90*p.body_scale*camera.zoom,90*p.body_scale*camera.zoom)
+                # 착지점에서 지면 가까이 펼쳐지는 균열. 판정 밖 투사체 없음.
+                for side in (-1,1):
+                    last=(cx,b.bottom+4)
+                    for j in range(1,9):
+                        end=(cx+side*(b.right-b.left)*.5*j/8,
+                             b.bottom+(3+(j%3)*3)*p.body_scale)
+                        p2d.draw_line(*camera.screen_point(*last),*camera.screen_point(*end),255,207,105)
+                        last=end
+                for i in range(14):
+                    t=(i*.17+k.age*2)%1
+                    sx=b.left+(b.right-b.left)*(i+.5)/14
+                    sy=b.bottom+(7+t*18)*p.body_scale
+                    width=(8+5*math.sin(i))*p.body_scale
+                    p2d.draw_rectangle(*camera.screen_rect(sx-width,sy-3,sx+width,sy+5),
+                                       140,80,180,a=int(100*(1-t)),filled=True)
         finally:
             image.opacify(1);sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
         for i in range(18):

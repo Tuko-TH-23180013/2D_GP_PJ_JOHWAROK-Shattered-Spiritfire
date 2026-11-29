@@ -17,6 +17,19 @@ def giant_thrust_details():
     )
 
 
+def giant_slam_details():
+    return (
+        ('짧게 전방 도약한 뒤 착지 지점을 강타합니다.','Leap forward and slam the landing area.'),
+        (f'피해 {giant.S_HIT.damage} · 재사용 {giant.S_COOLDOWN:g}초',f'Damage {giant.S_HIT.damage} / Cooldown {giant.S_COOLDOWN:g}s'),
+        (f'착지 양옆 각 {giant.S_HIT.reach:g} · 피격경직 {giant.S_HIT.hitstun:g}초','Local impact on both sides / Brief hitstun'),
+        ('공중에서는 다시 뛰지 않고 전방 아래로 낙하','In air: descend forward without another jump'),
+        ('첫 발판에 착지 · 벽/천장 충돌 · 높이 추가 피해 없음','Land on first platform / Walls block / No height damage bonus'),
+        ('낙하 중 피해 없음 · 착지 순간 적마다 한 번','No falling contact damage / One hit per enemy on landing'),
+        ('시전 방향 고정 · 점프/대시/전환 불가','Direction locked / No new jump, dash or form switch'),
+        ('추가 무적·별도 기절 없음 · 취소 시 쿨타임 유지','No extra invincibility or stun / No cooldown refund'),
+    )
+
+
 def flurry_details():
     return (
         ('혼불 분신과 함께 전방을 빠르게 5회 난타합니다.',
@@ -84,6 +97,8 @@ class SkillInfo:
 
 
 SKILLS = {
+    ('giant','S'): SkillInfo('S','혼산 붕괴','Soul Mountain','giant_skills_demo',1,
+                            'giant_s_cooldown',giant_slam_details,cooldown_seconds=lambda:giant.S_COOLDOWN),
     ('giant','A'): SkillInfo('A','귀왕 파쇄','Horn Breaker','giant_skills_demo',0,
                             'giant_a_cooldown',giant_thrust_details,cooldown_seconds=lambda:giant.A_COOLDOWN),
     ('basic','A'): SkillInfo('A','귀무난타','Ghost Flurry','basic_skills_demo',0,
