@@ -64,4 +64,4 @@ class RewardPresentationTests(unittest.TestCase):
         handle_clicks(g)
         self.assertTrue(c.received)
         self.assertIsNone(g.gear.pending)
-        self.assertTrue(g.gear.open)
+        self.assertFalse(g.gear.open)

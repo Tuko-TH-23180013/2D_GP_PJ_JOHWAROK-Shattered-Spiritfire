@@ -55,7 +55,7 @@ class FieldTests(unittest.TestCase):
         game.inputs.released = {sdl2.SDLK_f}
         gear.update_field(game, .01)
         self.assertIsNone(gear.pending)
-        self.assertTrue(gear.open)
+        self.assertFalse(gear.open)
         self.assertTrue(second.consumed)
         self.assertEqual(gear.equipment.slots.count('fang'), 2)
 

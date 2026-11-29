@@ -20,6 +20,10 @@ def main():
         for key,(pos,_) in STALLS.items():
             game.player.x = pos-game.player.width/2
             game.camera.follow(game.player)
+            if key=='draw':
+                for slot in range(1,len(game.gear.equipment.slots)):
+                    game.gear.equipment.equip(slot,'fang')
+                game.player.refresh_stats()
             for tick in range(86):
                 game.inputs.collect(e for e in poll_events() if e.type==sdl2.SDL_QUIT)
                 if game.inputs.quit_requested:
@@ -30,10 +34,12 @@ def main():
                     game.inputs.clicks=[(575,543)]
                 if tick==42:
                     game.inputs.clicks=[(350 if key=='items' else 640,350)]
-                if tick==60 and key in ('items','draw'):
-                    assert game.gear.open and game.gear.pending is None
+                if tick==60 and key=='draw':
+                    assert game.gear.open and game.gear.pending is not None
+                if tick==60 and key=='items':
+                    assert not game.gear.open and game.gear.pending is None
                     assert game.gear.equipment.slots[game.gear.menu.selected]
-                if tick==82:
+                if tick==82 and (game.gear.open or game.shop_menu):
                     game.inputs.pressed.add(sdl2.SDLK_TAB if game.gear.open else sdl2.SDLK_ESCAPE)
                 game.update(1/60)
                 game.draw()

@@ -96,12 +96,15 @@ class FieldEquipment:
     def take(self, drop, player):
         if drop.consumed or drop not in self.drops:
             return False
-        self.pending = drop
-        self.open = True
         slots = self.equipment.slots
-        self.menu.selected = slots.index(None) if None in slots else 0
-        if slots[self.menu.selected] is None:
-            self.replace(self.menu.selected,player)
+        if None in slots:
+            self.equipment.equip(slots.index(None), drop.item_id)
+            drop.consumed = True
+            player.refresh_stats()
+        else:
+            self.pending = drop
+            self.menu.selected = 0
+            self.open = True
         self.reset_hold()
         return True
 
