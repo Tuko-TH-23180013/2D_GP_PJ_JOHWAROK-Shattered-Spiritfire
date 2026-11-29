@@ -20,7 +20,7 @@ def main():
             for _ in range(15):
                 p2d.get_events();game.draw();present();p2d.delay(.016)
             game.draw();capture(f'johwarok-minimap-{index}.png');present()
-        print('PASS SDL minimap: solid rooms, platforms, sanctuary, bosses, camera')
+        print('PASS SDL minimap: solid rooms, platforms, sanctuary, bosses')
     finally:
         p2d.update_canvas=present
         game.release_assets();p2d.close_canvas()

@@ -34,13 +34,6 @@ def draw(hud,game):
             p2d.draw_rectangle(*rect,135,148,163)
         else:
             p2d.draw_rectangle(*rect,128,210,186,filled=True)
-    # Current camera window helps distinguish the visible area from the whole room.
-    from settings import WINDOW_HEIGHT
-    camera_bottom=100+game.camera.y-game.camera.ground_screen_y/game.camera.zoom
-    a,b=project(game.camera.x,camera_bottom,stage)
-    c,d=project(game.camera.x+game.camera.visible_width,
-                camera_bottom+WINDOW_HEIGHT/game.camera.zoom,stage)
-    p2d.draw_rectangle(a,b,c,d,89,115,137)
     for enemy in game.enemies+([game.boss] if game.boss and game.boss.hp>0 else []):
         if enemy.hp>0:
             x,y=project(enemy.x+enemy.width/2,enemy.y+enemy.height/2,stage)
