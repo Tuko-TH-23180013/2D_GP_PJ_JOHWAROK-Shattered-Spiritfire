@@ -4,7 +4,7 @@ from pathlib import Path
 
 import sdl2
 from equipment import ITEMS
-from growth_settings import INSCRIPTION_THRESHOLD
+from equipment import next_threshold
 from reward_system import heal
 from reward_chest_ui import inside
 import npc_idle
@@ -205,9 +205,9 @@ def draw_menu(hud,game):
             slots = game.gear.equipment.slots
             hud.text(x,362,item.name,centered=True)
             hud.text(x,327,item_effect(item.stats),centered=True)
-            engraving = f'{item.inscription} {count} → {count+1} / {INSCRIPTION_THRESHOLD}' if None in slots else f'{item.inscription} {count} · 교체 시 반영'
+            engraving = f'{item.inscription} {count} → {count+1} / {next_threshold(count)}' if None in slots else f'{item.inscription} {count} · 교체 시 반영'
             if i in shop.sold:
-                engraving = f'{item.inscription} {count} / {INSCRIPTION_THRESHOLD}'
+                engraving = f'{item.inscription} {count} / {next_threshold(count)}'
             hud.text(x,297,engraving,centered=True)
             if key in slots:
                 hud.text(x,272,'보유 중',centered=True,font=hud.small)

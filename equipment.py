@@ -41,6 +41,19 @@ BONUSES = {'맹공': Stats(attack=.10), '수호': Stats(reduction=.10),
            '파쇄': Stats(stagger=.20), '생명': Stats(hp=20), '투지': Stats(attack=.06,stagger=.10)}
 
 
+def inscription_bonus(name,count):
+    multiplier = next((scale for need,scale in reversed(cfg.INSCRIPTION_TIERS)
+                       if count >= need),0)
+    base = BONUSES[name]
+    return Stats(base.attack*multiplier,round(base.hp*multiplier),
+                 base.reduction*multiplier,base.stagger*multiplier)
+
+
+def next_threshold(count):
+    return next((need for need,_ in cfg.INSCRIPTION_TIERS if need>count),
+                cfg.INSCRIPTION_TIERS[-1][0])
+
+
 class Equipment:
     def __init__(self):
         self.slots = [None] * cfg.EQUIPMENT_SLOTS
@@ -59,7 +72,6 @@ class Equipment:
 
     def calculate(self):
         effects = [ITEMS[item].stats for item in self.slots if item is not None]
-        effects += [BONUSES[name] for name, count in self.counts().items()
-                    if count >= cfg.INSCRIPTION_THRESHOLD]
+        effects += [inscription_bonus(name,count) for name,count in self.counts().items()]
         return Stats(**{field: sum(getattr(effect, field) for effect in effects)
                         for field in Stats.__dataclass_fields__})

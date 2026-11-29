@@ -1,5 +1,5 @@
 """임시 상자와 마우스 보상 선택창. 아이콘은 기존 데모 리소스를 재사용한다."""
-from equipment import ITEMS, BONUSES
+from equipment import ITEMS
 from special_abilities import NAMES
 import growth_settings as cfg
 
@@ -41,13 +41,13 @@ def details(chest, index):
     key = chest.choices[index]
     if chest.kind == 'item':
         item = ITEMS[key]
-        s, bonus = item.stats, BONUSES[item.inscription]
+        s = item.stats
         return [
             (item.name, key),
             (f'자체 효과: 공격 +{s.attack:.0%} / 최대 HP +{s.hp} / 피해 감소 {s.reduction:.0%} / 스태거 +{s.stagger:.0%}',
              f'ATK +{s.attack:.0%} / Max HP +{s.hp} / DR {s.reduction:.0%} / Stagger +{s.stagger:.0%}'),
-            (f'각인 {item.inscription} · {cfg.INSCRIPTION_THRESHOLD}개: 체력 +{bonus.hp}, 공격 +{bonus.attack:.0%}, 피해 감소 {bonus.reduction:.0%}, 스태거 +{bonus.stagger:.0%}',
-             f'Set {cfg.INSCRIPTION_THRESHOLD}: ATK +{bonus.attack:.0%} / DR {bonus.reduction:.0%} / Stagger +{bonus.stagger:.0%}'),
+            (f'각인 {item.inscription} · 같은 각인 '+ ' / '.join(str(n) for n,_ in cfg.INSCRIPTION_TIERS)+'개에서 강화',
+             'Matching inscriptions grow at '+ ' / '.join(str(n) for n,_ in cfg.INSCRIPTION_TIERS)+' items'),
             ('장비창에서 장착 · 바닥에서 F 길게 눌러 골드 전환',
              'Equip in inventory. Hold F on a dropped item to convert it.'),
         ]

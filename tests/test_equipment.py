@@ -9,10 +9,15 @@ from training_dummy import TrainingDummy
 class EquipmentTests(unittest.TestCase):
     def test_duplicate_threshold_and_bonus_only_once(self):
         gear = Equipment()
-        for index, expected in enumerate((.05, .20, .25, .30)):
+        for index, expected in enumerate((.05, .20, .25, .36, .41, .52, .57, .62, .75)):
             gear.equip(index, 'fang')
             self.assertAlmostEqual(gear.calculate().attack, expected)
             self.assertEqual(gear.counts()['맹공'], index + 1)
+
+        for index in reversed(range(9)):
+            gear.equip(index,None)
+            expected_bonus = (0,0,.1,.1,.16,.16,.22,.22,.22)[index]
+            self.assertAlmostEqual(gear.calculate().attack,index*.05+expected_bonus)
 
     def test_recalculate_replace_remove_no_growth_or_free_heal(self):
         player = Player()

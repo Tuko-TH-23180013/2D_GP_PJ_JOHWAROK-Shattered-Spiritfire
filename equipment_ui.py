@@ -1,6 +1,6 @@
 """Three-column bronze equipment board using existing demo sprites."""
 from math import sin
-from equipment import ITEMS, BONUSES, Equipment
+from equipment import ITEMS, Equipment, inscription_bonus, next_threshold
 from reward_chest_ui import inside
 import growth_settings as cfg
 
@@ -189,20 +189,23 @@ def draw_board(hud,game):
     counts=gear.equipment.counts()
     for i,(name,en) in enumerate((('맹공','Assault'),('수호','Guard'),('파쇄','Break'),('생명','Vitality'),('투지','Resolve'))):
         y=340-i*34
-        active=counts[name]>=cfg.INSCRIPTION_THRESHOLD
+        count = counts[name]
+        first = cfg.INSCRIPTION_TIERS[0][0]
+        active = count >= first
         color=CYAN if active else MUTED
         frame((758,y-16,1162,y+15),color if cue.flash>0 else (68,67,83))
-        label=f'{name}  {counts[name]}/{cfg.INSCRIPTION_THRESHOLD}'
-        eng=f'{en}  {counts[name]}/{cfg.INSCRIPTION_THRESHOLD}'
+        label=f'{name}  {counts[name]}/{next_threshold(count)}'
+        eng=f'{en}  {counts[name]}/{next_threshold(count)}'
         if gear.pending:
             label+=f' → {future[name]}'
             eng+=f' -> {future[name]}'
         hud.text(774,y,label,eng,color=color)
-        bonus=BONUSES[name]
+        shown = future[name] if gear.pending else count
+        bonus=inscription_bonus(name,shown if gear.pending else max(first,shown))
         effect=f'공격 +{bonus.attack:.0%}' if name=='맹공' else f'피해 감소 +{bonus.reduction:.0%}' if name=='수호' else f'체력 +{bonus.hp}' if name=='생명' else f'공격 +{bonus.attack:.0%} · 파쇄 +{bonus.stagger:.0%}' if name=='투지' else f'파쇄 +{bonus.stagger:.0%}'
         hud.text(910,y,effect,font=hud.small,color=color)
-        for n in range(cfg.INSCRIPTION_THRESHOLD):
-            hud.asset('dash_ready' if counts[name]>n else 'dash_empty',1105+n*26,y-4,21,27)
+        for n,(need,_) in enumerate(cfg.INSCRIPTION_TIERS):
+            hud.asset('dash_ready' if shown>=need else 'dash_empty',1090+n*18,y-2,15,21)
     draw_skill_slots(hud,game)
     draw_loadout_help(hud,game)
     hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 미장착품은 바닥에 놓임',
