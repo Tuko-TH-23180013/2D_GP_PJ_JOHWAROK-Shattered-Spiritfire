@@ -256,6 +256,12 @@ class Game:
         if not hasattr(self, 'room_index') and self.checkpoint.can_activate(player) and not self.checkpoint.active:
             draw_world(cx - 4, cy + 125, cx + 4, cy + 150, 240, 240, 170, filled=True)
             draw_world(cx - 12, cy + 138, cx + 12, cy + 145, 240, 240, 170, filled=True)
+        # 거대 스킬 시전/명중 이펙트 뒤에 적·예고·플레이어를 그린다.
+        from giant_skill_visual import draw as draw_giant_skill
+        from giant_skill_effects import hits as draw_giant_hits
+        if player.hp>0:
+            draw_giant_skill(self.visuals,player,self.camera,effects_only=True)
+            draw_giant_hits(self.visuals,player,self.camera)
         visible_enemies = self.enemies + ([self.boss] if self.boss_active and
                          (self.boss.hp > 0 or (hasattr(self.boss, 'death_done') and not self.boss.death_done)) else [])
         for enemy in visible_enemies:
@@ -353,8 +359,6 @@ class Game:
             self.visuals.draw_hero(player, self.hero_animation, self.camera)
         self.visuals.draw_basic_effect(player,self.camera)
         self.visuals.draw_giant_effect(player,self.camera,self.world)
-        from giant_skill_effects import hits as draw_giant_hits
-        draw_giant_hits(self.visuals,player,self.camera)
         from ability_visual import draw_effects
         draw_effects(player.abilities.effects,self.camera)
         # 데모 포즈와 독립적인 기존 충돌/무적 상태를 확인할 수 있다.

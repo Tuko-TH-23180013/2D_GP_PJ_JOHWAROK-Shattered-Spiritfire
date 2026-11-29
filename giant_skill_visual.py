@@ -11,12 +11,10 @@ FRAMES=((0,0,430,400,180,380),(435,0,430,400,210,380),
         (870,400,475,487,180,450),(1345,400,429,487,190,450))
 
 
-def draw(sprites,p,camera):
+def draw(sprites,p,camera,effects_only=False):
     k=p.skills
     if not k.kind or not k.kind.startswith('giant_'):return False
     a=p.attack
-    from giant_skill_effects import cast
-    cast(sprites,p,camera)
     if k.kind=='giant_thrust':
         index=0 if k.age<.11 else 1 if a.phase=='STARTUP' else 2 if a.phase=='ACTIVE' else 3
     else:
@@ -26,11 +24,15 @@ def draw(sprites,p,camera):
     x,y,w,h,px,py=FRAMES[index]
     scale=82/350*p.body_scale
     if p.facing<0:px=w-px
-    image.clip_composite_draw(x,image.h-y-h,w,h,0,'h' if p.facing<0 else '',
-        *camera.screen_point(p.x+p.width/2+(w/2-px)*scale,p.y+(py-h/2)*scale),
-        w*scale*camera.zoom,h*scale*camera.zoom)
+    if not effects_only:
+        image.clip_composite_draw(x,image.h-y-h,w,h,0,'h' if p.facing<0 else '',
+            *camera.screen_point(p.x+p.width/2+(w/2-px)*scale,p.y+(py-h/2)*scale),
+            w*scale*camera.zoom,h*scale*camera.zoom)
+        return True
+    from giant_skill_effects import cast
+    cast(sprites,p,camera)
     if k.kind=='giant_slam_fall' and p.vy<=0:
-        image.opacify(.35)
+        image.opacify(.25)
         sdl2.SDL_SetTextureColorMod(image.texture,180,100,255)
         try:
             image.clip_draw(598,image.h-855,133,155,
@@ -42,7 +44,7 @@ def draw(sprites,p,camera):
         b=a.bounds
         cx,cy=(b.left+b.right)/2,(b.bottom+b.top)/2
         # 혼 방망이만 별도 확대: 본체 복제가 아니며 투사체도 아니다.
-        image.opacify(.48)
+        image.opacify(.38 if k.kind=='giant_thrust' else .25)
         sdl2.SDL_SetTextureColorMod(image.texture,190,115,255)
         try:
             if k.kind=='giant_thrust':
@@ -53,14 +55,6 @@ def draw(sprites,p,camera):
                 image.clip_draw(598,image.h-855,133,155,
                     *camera.screen_point(cx+p.facing*42*p.body_scale,b.bottom+45*p.body_scale),
                     90*p.body_scale*camera.zoom,90*p.body_scale*camera.zoom)
-                # 착지점에서 지면 가까이 펼쳐지는 균열. 판정 밖 투사체 없음.
-                for side in (-1,1):
-                    last=(cx,b.bottom+4)
-                    for j in range(1,9):
-                        end=(cx+side*(b.right-b.left)*.5*j/8,
-                             b.bottom+(3+(j%3)*3)*p.body_scale)
-                        p2d.draw_line(*camera.screen_point(*last),*camera.screen_point(*end),255,207,105)
-                        last=end
         finally:
             image.opacify(1);sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
         for i in range(18):
