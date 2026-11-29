@@ -10,6 +10,8 @@ CELL = 362
 PIVOTS = ((191,322),(186,322),(190,322),(193,322),
           (195,291),(193,291),(170,291),(184,297),
           (181,339),(181,337),(181,335),(181,339))
+RUSH_BURST_TIME = .11  # 연출 전용 시험값. 이동/판정 수치와 분리.
+RUSH_TRAIL_ALPHA = .42
 
 
 def pose(p):
@@ -111,11 +113,39 @@ def draw_trail(sprites,p,camera):
     if p.hp<=0:return
     for x,y,facing,scale,age,power in getattr(p.skills,'trail',()):
         fade=(1-age/.18)**2
-        body(sprites,p,camera,6,alpha=.28*fade,tint=(120,230,255),
+        body(sprites,p,camera,6,alpha=RUSH_TRAIL_ALPHA*fade,tint=(120,230,255),
              origin=(x,y,facing,scale))
+        for i in range(3):
+            px=x+p.width/2-facing*(i*5+age*35)*scale
+            py=y+(18+i*17+math.sin(age*25+i)*6)*scale
+            spark(camera,px,py,(1.2+power)*scale,fade*.75,(120,225,255))
         if power>.15:
             wisp(sprites,camera,x+p.width/2,y+(28+age*80)*scale,
                  (8+7*power)*scale,.65*fade)
+
+
+def spark(camera,x,y,size,alpha,color):
+    p2d.draw_rectangle(*camera.screen_rect(x-size,y-size,x+size,y+size),
+                       *color,a=int(255*max(0,min(1,alpha))),filled=True)
+
+
+def rush_burst(p,camera):
+    """최초 출발 위치에서만 짧게 퍼지는 혼의 파문. 지면 유무와 무관."""
+    k=p.skills
+    if k.age>=RUSH_BURST_TIME or not k.trail:return
+    x,y,facing,scale,_,power=k.trail[0]
+    t=k.age/RUSH_BURST_TIME
+    radius=(8+(25+20*power)*t)*scale
+    for i in range(28):
+        angle=i*math.tau/28
+        px=x+p.width/2+math.cos(angle)*radius*.65
+        py=y+37*scale+math.sin(angle)*radius
+        spark(camera,px,py,(1+2*(1-t))*scale,(1-t)*(.5+.5*power),
+              (180,240,255) if i%3 else (180,145,255))
+    for i in range(7):
+        px=x+p.width/2-facing*(12+45*t)*scale
+        py=y+(10+i*9)*scale
+        spark(camera,px,py,2*scale,(1-t)*.65,(100,215,255))
 
 
 def draw_rush(sprites,p,camera):
@@ -160,8 +190,30 @@ def draw_rush(sprites,p,camera):
         cx=p.x+p.width/2+p.facing*(width/2-p.width*.75*scale)
         cy=p.y+max(35*scale,height/2)
         alpha=.85 if active else .5*max(0,1-(k.age-cfg.S_DURATION)/cfg.S_RECOVERY)
+        rush_burst(p,camera)
+        # 몸 가까이에 겹치는 청록/보라 불꽃. 범위 밖으로 빛줄기를 늘리지 않는다.
+        for i in range(2):
+            flame(sprites,p,camera,index,
+                  p.x+p.width/2+p.facing*(12+i*10)*scale,p.y+(35+i*8)*scale,
+                  (85+35*k.power)*scale,(55+25*k.power)*scale,
+                  alpha*(.40+.18*k.power),angle=(-.22 if i==0 else .18)*p.facing,
+                  tint=(115,255,230) if i==0 else (195,145,255))
         flame(sprites,p,camera,index,cx,cy,width,height,alpha)
     body(sprites,p,camera,pose(p),tint=(255,140,140) if p.hit_flash else (255,255,255))
+    if p.attack.phase=='ACTIVE':
+        # 얼굴을 가리지 않고 어깨/방망이 아래에 짧은 혼불 갈래를 얹는다.
+        for i in range(2+int(k.power*2)):
+            x=p.x+p.width/2-p.facing*(10+i*9)*scale
+            y=p.y+(18+i*9)*scale
+            wisp(sprites,camera,x,y,(8+5*k.power)*scale,.65)
+        for target in p.attack.hit_targets:
+            cx=target.x+target.width/2
+            cy=target.y+target.height/2
+            for i in range(8):
+                a=i*math.tau/8+k.age*9
+                r=(8+18*((k.age*7+i*.09)%1))*scale
+                spark(camera,cx+math.cos(a)*r,cy+math.sin(a)*r,1.5*scale,.8,
+                      (225,255,245) if i%2 else (100,225,255))
     return True
 
 
@@ -169,14 +221,16 @@ FX_CONTENT=((121,184,322,253),(98,158,342,280),(67,134,353,304),(79,137,367,310)
             (90,153,346,287),(32,92,384,345),(17,53,407,386),(26,48,391,370))
 
 
-def flame(sprites,p,camera,index,x,y,w,h,alpha):
+def flame(sprites,p,camera,index,x,y,w,h,alpha,angle=0,tint=(255,255,255)):
     image=sprites.rush_fx
     left,top,right,bottom=FX_CONTENT[index]
     sx=index%4*image.w//4+left-4
     sy=image.h-(index//4*image.h//2+bottom+4)
     image.opacify(alpha)
+    sdl2.SDL_SetTextureColorMod(image.texture,*tint)
     try:
-        image.clip_composite_draw(sx,sy,right-left+8,bottom-top+8,0,
+        image.clip_composite_draw(sx,sy,right-left+8,bottom-top+8,angle,
             'h' if p.facing<0 else '',*camera.screen_point(x,y),w*camera.zoom,h*camera.zoom)
     finally:
         image.opacify(1)
+        sdl2.SDL_SetTextureColorMod(image.texture,255,255,255)
