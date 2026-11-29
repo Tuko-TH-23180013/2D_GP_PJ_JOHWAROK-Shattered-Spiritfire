@@ -205,6 +205,7 @@ def draw_board(hud,game):
         for n in range(cfg.INSCRIPTION_THRESHOLD):
             hud.asset('dash_ready' if counts[name]>n else 'dash_empty',1105+n*26,y-4,21,27)
     draw_skill_slots(hud,game)
+    draw_loadout_help(hud,game)
     hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 닫으면 교체 취소',
              'Tab close / Mouse select / Closing cancels pending replacement',centered=True,font=hud.small,color=GOLD)
     if cue.progress<1:
@@ -246,9 +247,35 @@ def draw_skill_slots(hud,game):
              if charges is not None else f'Cooldown remaining {remaining:.1f}s')
     hud.text(770,464,status,english,font=hud.small,color=CYAN)
     for i,(ko,en) in enumerate(info.details()):
-        hud.text(770,435-i*22,ko,en,font=hud.small)
-    hud.text(770,190,'표시 수치는 밸런스 시험값입니다.',
-             'Values are provisional balance settings.',font=hud.small,color=MUTED)
+        hud.text(770,430-i*30,ko,en,font=hud.small)
+
+
+def hovered_loadout(game):
+    if not game.gear.open:
+        return None
+    return next((action for action,rect,_,_ in buttons(game)
+                 if action.startswith(('form:', 'ability:'))
+                 and inside(pointer(game,game.inputs.mouse),rect)),None)
+
+
+def draw_loadout_help(hud,game):
+    from loadout_help import describe
+    action=hovered_loadout(game)
+    if action is None:
+        return
+    name,english,icon,lines=describe(action)
+    frame((748,178,1172,592),CYAN,fill=(16,20,34))
+    hud.text(960,570,'방망이 특징' if action.startswith('form:') else '특수능력',
+             'Weapon' if action.startswith('form:') else 'Special ability',centered=True,color=GOLD)
+    hud.asset(icon,803,516,78,78)
+    hud.text(860,540,name,english,font=hud.title)
+    hud.text(860,514,'Space로 전환' if action.startswith('form:') else 'Shift로 사용',
+             'Space to switch' if action.startswith('form:') else 'Shift to use',font=hud.small,color=CYAN)
+    for i,(ko,en) in enumerate(lines):
+        hud.text(770,440-i*30,ko,en,font=hud.small)
+    hud.text(770,210,'클릭하면 장착합니다.' if game.gear.can_change_form(game) else '전투가 끝나면 장착을 바꿀 수 있습니다.',
+             'Click to equip.' if game.gear.can_change_form(game) else 'You can change equipment after combat.',
+             font=hud.small,color=CYAN)
 
 
 def draw(hud,game):

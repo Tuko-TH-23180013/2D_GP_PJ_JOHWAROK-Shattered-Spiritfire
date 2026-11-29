@@ -7,78 +7,47 @@ import giant_skill_settings as giant
 
 def giant_thrust_details():
     return (
-        ('방망이를 굵은 도깨비 뿔로 바꿔 전방을 한 번 찌릅니다.', 'Transform the club into a heavy horn and thrust once.'),
-        (f'피해 {giant.A_HIT.damage} · 재사용 {giant.A_COOLDOWN:g}초',f'Damage {giant.A_HIT.damage} / Cooldown {giant.A_COOLDOWN:g}s'),
-        (f'전방 범위 {giant.A_HIT.reach:g} · 짧은 피격 경직 {giant.A_HIT.hitstun:g}초','Wide melee thrust / Brief hitstun'),
-        ('A 한 번으로 발동 · 차징 없음 · 시전 방향 고정','Press A once / No charging / Direction locked'),
-        ('시전 중 이동·점프·대시·전환 불가','No movement, new jumps, dash or form switch during cast'),
-        ('공중 사용 가능 · 중력 유지 · 추가 무적 없음','Usable in air / Gravity continues / No extra invincibility'),
-        ('벽 너머 피해 없음 · 별도 기절 없음','No damage through walls / No separate stun'),
+        ('방망이를 굵은 뿔로 바꿔 강하게 찌릅니다.', 'Turn the club into a heavy horn and thrust.'),
+        ('A를 한 번 누르면 발동합니다.', 'Press A once to attack.'),
+        ('공중에서도 사용하며, 공격 방향은 고정됩니다.', 'Usable in air; attack direction is fixed.'),
+        ('공격 중에는 이동하거나 대시할 수 없습니다.', 'Cannot move or dash during the attack.'),
+        (f'재사용 {giant.A_COOLDOWN:g}초', f'Cooldown {giant.A_COOLDOWN:g}s'),
     )
 
 
 def giant_slam_details():
     return (
-        ('짧게 전방 도약한 뒤 착지 지점을 강타합니다.','Leap forward and slam the landing area.'),
-        (f'피해 {giant.S_HIT.damage} · 재사용 {giant.S_COOLDOWN:g}초',f'Damage {giant.S_HIT.damage} / Cooldown {giant.S_COOLDOWN:g}s'),
-        (f'착지 양옆 각 {giant.S_HIT.reach:g} · 피격경직 {giant.S_HIT.hitstun:g}초','Local impact on both sides / Brief hitstun'),
-        ('공중에서는 다시 뛰지 않고 전방 아래로 낙하','In air: descend forward without another jump'),
-        ('첫 발판 착지 · 시전 후 최고점부터 수직 낙하 거리 계산','First platform / Fall distance from peak since cast'),
-        (f'낙하100px마다 피해+{giant.S_FALL_BONUS_PER_100:.0%} · 최대+{giant.S_FALL_BONUS_CAP:.0%}',
-         f'+{giant.S_FALL_BONUS_PER_100:.0%} damage per 100px fallen / Cap +{giant.S_FALL_BONUS_CAP:.0%}'),
-        ('낙하 중 피해 없음 · 착지 순간 적마다 한 번','No falling contact damage / One hit per enemy on landing'),
-        ('시전 방향 고정 · 점프/대시/전환 불가','Direction locked / No new jump, dash or form switch'),
-        ('추가 무적·별도 기절 없음 · 취소 시 쿨타임 유지','No extra invincibility or stun / No cooldown refund'),
+        ('땅에서는 앞으로 뛰어올라 주변을 내려찍습니다.', 'Leap forward and slam the ground around you.'),
+        ('공중에서는 아래로 내려찍습니다.', 'In air, plunge down to the ground.'),
+        (f'높이에서 떨어질수록 강해집니다. 최대 {1+giant.S_FALL_BONUS_CAP:g}배!',
+         f'A longer fall deals more damage, up to {1+giant.S_FALL_BONUS_CAP:g}x!'),
+        ('처음 닿는 발판에 착지합니다.', 'Land on the first platform you reach.'),
+        ('공격 중 방향 변경과 대시는 할 수 없습니다.', 'Cannot turn or dash during the attack.'),
+        (f'재사용 {giant.S_COOLDOWN:g}초', f'Cooldown {giant.S_COOLDOWN:g}s'),
     )
 
 
 def flurry_details():
     return (
-        ('혼불 분신과 함께 전방을 빠르게 5회 난타합니다.',
-         'Five rapid melee strikes with spirit doubles.'),
-        (f'피해 {sum(h.damage for h in cfg.A_HITS)} · 재사용 {cfg.A_COOLDOWN:g}초',
-         f'Damage {sum(h.damage for h in cfg.A_HITS)} / Cooldown {cfg.A_COOLDOWN:g}s'),
-        (f'공격 범위 {cfg.A_HITS[0].reach:g}~{cfg.A_HITS[-1].reach:g} · 평타보다 짧은 경직',
-         'Wide melee reach / Shorter hitstun than normal attacks'),
-        ('A 한 번으로 고정 연타 · 추가 입력 불필요',
-         'Press A once. No holding or repeated presses needed.'),
-        ('Z로 중도 대시 취소 · 대시 횟수 필요',
-         'Z cancels into a dash; requires a dash charge.'),
-        ('취소하면 남은 타격 종료 · 쿨타임 반환 없음',
-         'Cancel removes remaining hits; no cooldown refund.'),
-        ('공중 사용 가능 · 사용 중에도 중력 적용',
-         'Usable in air; gravity continues.'),
-        ('지상에서는 제자리 · 사용 중 새 점프 불가',
-         'Stationary on ground; no new jumps during flurry.'),
-        ('피해는 장착 장비·거대화 보정에 따라 변합니다.',
-         'Equipment and Enlarge modify damage.'),
+        (f'혼불 분신과 함께 앞의 적을 {len(cfg.A_HITS)}번 때립니다.',
+         f'Strike enemies ahead {len(cfg.A_HITS)} times with spirit doubles.'),
+        ('A를 한 번 누르면 빠르게 연속 공격합니다.', 'Press A once for a rapid flurry.'),
+        ('대시 횟수가 있으면 Z로 끊고 대시합니다.', 'With a dash charge, press Z to cancel into a dash.'),
+        ('공중에서도 사용할 수 있습니다.', 'Can also be used in air.'),
+        (f'재사용 {cfg.A_COOLDOWN:g}초', f'Cooldown {cfg.A_COOLDOWN:g}s'),
     )
 
 
 def rush_details():
     return (
-        ('혼을 몸과 방망이에 두르고 짧게 돌진합니다.',
-         'Gather souls around your body and club, then rush.'),
-        (f'피해 {cfg.S_DAMAGE[0]}~{cfg.S_DAMAGE[1]} · 완충 {cfg.S_CHARGE_TIME:g}초',
-         f'Damage {cfg.S_DAMAGE[0]}-{cfg.S_DAMAGE[1]} / Full charge {cfg.S_CHARGE_TIME:g}s'),
-        (f'{cfg.S_MAX_CHARGES}회 저장 · {cfg.S_RECHARGE:g}초마다 1회 회복',
-         f'{cfg.S_MAX_CHARGES} charges / One recovers every {cfg.S_RECHARGE:g}s'),
-        ('S 짧게 누르고 놓기: 즉시 짧은 돌진',
-         'Tap and release S for an immediate short rush.'),
-        ('S 유지 후 놓기: 피해·공격 범위 증가',
-         'Hold then release S for more damage and reach.'),
-        (f'완충 명중: 일반 적 {cfg.S_FULL_CHARGE_STUN:g}초 기절 · 보스 제외',
-         f'Full charge stuns normal enemies for {cfg.S_FULL_CHARGE_STUN:g}s; not bosses.'),
-        ('차징 중 점프·방향 전환 가능 · 이동 속도 감소',
-         'Jump and turn while charging; movement is slower.'),
-        ('생존 중 피격 취소 없음 · 추가 무적 없음',
-         'Surviving a hit keeps charge; no extra invincibility.'),
-        ('공중 돌진 중에만 수평 유지 · 종료 후 중력 재개',
-         'Only the rush suspends gravity; then gravity resumes.'),
-        ('적 관통 / 적마다 1회 피해 · 벽 통과 불가',
-         'Pierce enemies once each; cannot pass through walls.'),
-        ('차징 시작에 1회 소모 · 취소 시 반환 없음',
-         'Charge is spent at start; no refund on cancellation.'),
+        ('S를 짧게 눌렀다 놓으면 빠르게 돌진합니다.', 'Tap and release S to rush forward.'),
+        ('길게 모을수록 더 강하고 넓게 공격합니다.', 'Hold longer for a stronger, wider attack.'),
+        (f'최대로 모으면 일반 적을 {cfg.S_FULL_CHARGE_STUN:g}초 기절시킵니다.',
+         f'Full charge stuns normal enemies for {cfg.S_FULL_CHARGE_STUN:g}s.'),
+        ('모으는 동안 느리게 이동하며 점프할 수 있습니다.', 'Move slowly and jump while charging.'),
+        ('적은 뚫고 지나가지만 벽은 통과하지 못합니다.', 'Rush through enemies, but not walls.'),
+        (f'최대 {cfg.S_MAX_CHARGES}회 저장 · {cfg.S_RECHARGE:g}초마다 1회 회복',
+         f'Up to {cfg.S_MAX_CHARGES} charges / Recover one every {cfg.S_RECHARGE:g}s'),
     )
 
 
