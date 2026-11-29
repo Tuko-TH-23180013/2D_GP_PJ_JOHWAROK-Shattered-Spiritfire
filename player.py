@@ -308,5 +308,5 @@ class Player:
             self.switch_invulnerability = max(0.0, self.switch_invulnerability - step)
             self.advance_attack(step)
             self.skills.update(self, step)
-            self.abilities.update(step)
+            self.abilities.update(step,self)
             self.refresh_stats()

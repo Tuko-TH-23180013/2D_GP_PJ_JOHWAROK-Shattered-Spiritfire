@@ -75,6 +75,14 @@ def draw_effects(effects,camera):
                     sx=e.start[0]+(e.end[0]-e.start[0])*u
                     sy=e.start[1]+(e.end[1]-e.start[1])*u+38*e.scale
                     block(sx,sy+sin(i*1.8)*6,5,2,(111,207,240),max(0,1-4*t)*.5)
+            if e.kind=='shrink':
+                for i in range(18):
+                    angle = i*2.39996
+                    radius = (8+28*(1-t))*e.scale
+                    px = x+cos(angle)*radius
+                    py = y+(12+i%4*10)*(1-t)*e.scale+sin(angle)*5
+                    block(px,py,5*(1-t)+1,3,(152,183,194),(1-t)*.8)
+                    block(px+1,py+2,2,2,(227,219,185),1-t)
             if e.kind=='enlarge':
                 # Layered stepped puffs rise and expand from the enlarged body.
                 for i in range(24):
