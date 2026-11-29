@@ -350,11 +350,4 @@ class DemoSprites:
                 (b.right-b.left)*camera.zoom,(b.top-b.bottom)*camera.zoom)
         finally:
             self.basic_fx.opacify(1)
-        # 실제 명중 기록이 있을 때만 흰 타격 섬광. 범위 바깥으로 넓히지 않는다.
-        if cue.hit and player.attack.phase == 'ACTIVE':
-            for target in player.attack.hit_targets:
-                radius = 5+player.attack.combo_index*2
-                x = max(b.left+radius,min(b.right-radius,target.x+target.width/2))
-                y = max(b.bottom+radius,min(b.top-radius,target.y+target.height/2))
-                for dx,dy in ((radius,1),(1,radius)):
-                    p2d.draw_rectangle(*camera.screen_rect(x-dx,y-dy,x+dx,y+dy),255,250,205,filled=True)
+        # 명중 섬광은 공통 접촉 이벤트로 한 번만 표시한다(normal_attack_hits).

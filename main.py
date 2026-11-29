@@ -264,6 +264,8 @@ class Game:
             draw_giant_hits(self.visuals,player,self.camera)
             from basic_skill_hits import draw as draw_basic_hits
             draw_basic_hits(self.visuals,player,self.camera)
+            from normal_attack_hits import draw as draw_normal_hits
+            draw_normal_hits(player,self.camera)
         visible_enemies = self.enemies + ([self.boss] if self.boss_active and
                          (self.boss.hp > 0 or (hasattr(self.boss, 'death_done') and not self.boss.death_done)) else [])
         for enemy in visible_enemies:

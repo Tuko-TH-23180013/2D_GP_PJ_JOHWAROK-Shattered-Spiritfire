@@ -1,4 +1,4 @@
-"""실제 거대 스킬 명중만 만드는 연출. 피해/경직/넉백 수치와 독립."""
+"""플레이어 실제 명중 연출 기록. 피해/경직/넉백 수치와 독립."""
 import math
 import giant_skill_settings as cfg
 
@@ -10,12 +10,24 @@ class GiantFeedback:
     def clear(self):
         self.hits=[]
         self.basic_hits=[]
+        self.normal_hits=[]
         self.stop=0.
         self.shake_time=0.
         self.clock=0.
         self.attack=None
 
     def hit(self,attack,target,kind):
+        if kind is None:
+            from weapon_data import WEAPONS
+            weapon=getattr(attack.owner,'weapon',None)
+            data=WEAPONS.get(weapon)
+            if data and attack.data in (*data.combo,data.air):
+                b=target.hurt_bounds if hasattr(target,'hurt_bounds') else target.bounds
+                a=attack.bounds
+                x=max(a.left,min(a.right,b.left if attack.facing>0 else b.right))
+                y=(max(a.bottom,b.bottom)+min(a.top,b.top))/2
+                self.normal_hits.append((x,y,0.,weapon,attack.facing))
+            return
         if kind not in ('flurry','rush','giant_thrust','giant_slam_hit'):return
         b=target.hurt_bounds if hasattr(target,'hurt_bounds') else target.bounds
         a=attack.bounds
@@ -39,6 +51,8 @@ class GiantFeedback:
         self.hits=[(x,y,age+dt,k) for x,y,age,k in self.hits if age+dt<.32]
         self.basic_hits=[(x,y,age+dt,k,f) for x,y,age,k,f in self.basic_hits
                          if age+dt<(.16 if k=='flurry' else .22)]
+        self.normal_hits=[(x,y,age+dt,w,f) for x,y,age,w,f in self.normal_hits
+                          if age+dt<(.10 if w=='basic' else .12)]
         return stopped
 
     @property
