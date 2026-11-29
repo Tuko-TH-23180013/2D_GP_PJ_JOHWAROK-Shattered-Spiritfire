@@ -17,10 +17,7 @@ DRAW_LIMIT = 2
 STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
           'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
 REFRESH = (475, 521, 674, 565)
-VOICES = {
-    'cook': ('감투 요리사', ('찬바람을 잔뜩 맞았구나. 솥 가까이 와서 손 좀 녹여라.', '오늘은 네 몫을 빼뒀지. 저 식탁에서 마음에 드는 걸 골라.')),
-    'merchant': ('매듭 상인', ('그 실, 여기까지 잘 따라왔구나. 내 물건들도 그렇게 왔지.', '저 방울은 아무도 흔들지 않을 때 한 번씩 운다네.')),
-}
+VOICES = ('cook', 'merchant')
 CLOSE = (928, 521, 1020, 565)
 
 
@@ -176,7 +173,8 @@ def draw_menu(hud,game):
     stall = game.shop_menu
     shop = game.shops[game.room_index]
     if stall in VOICES:
-        name = VOICES[stall][0]
+        from npc_dialogue import speaker
+        name = speaker(stall)
         frame((245,32,1035,150))
         hud.text(275,124,name)
         hud.text(275,83,game.shop_message)

@@ -447,6 +447,7 @@ class MapGame(Game):
         self.abilities = Abilities()
         self.run_dead = False
         self.shops = {}
+        self.resident_turns = {}
         from gamtu import HOME
         self.enter_room(HOME if start_at_home else 0)
 
@@ -718,9 +719,8 @@ class MapGame(Game):
                 self.shop_message = ''
                 if self.shop_menu in VOICES:
                     turns = self.shops[self.room_index].chat_turn
-                    lines = VOICES[self.shop_menu][1]
-                    self.shop_message = lines[turns[self.shop_menu]]
-                    turns[self.shop_menu] = (turns[self.shop_menu]+1) % len(lines)
+                    from npc_dialogue import speak
+                    self.shop_message = speak(self.shop_menu, turns)
                 return
         if self.gear.open or self.gear.chest_open is not None:
             return

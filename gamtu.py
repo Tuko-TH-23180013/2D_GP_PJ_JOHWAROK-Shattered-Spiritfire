@@ -8,6 +8,7 @@ from pico2d import pico2d as p2d
 
 from life_visual import draw as draw_life
 from map_route import Room
+from npc_dialogue import speak, speaker
 from settings import PHYSICS_STEP, WINDOW_HEIGHT
 
 
@@ -24,15 +25,13 @@ ROOT = Path(__file__).resolve().parent / 'Sprite_sheet' / 'Gamtu'
 @dataclass(frozen=True)
 class Resident:
     asset: str
-    name: str
-    line: str
     x: int
     center_y: int
     width: int
 
 
-SPIRIT = Resident('spirit', '실 정령', '실이 조금 풀렸구나. 돌아올 자리는 내가 기워 둘게.', 410, 270, 145)
-TRAVELER = Resident('traveler', '떠돌이 도깨비', '저 문 너머가 장승마을이여. 오늘따라 개 짖는 소리도 없구먼.', 916, 145, 102)
+SPIRIT = Resident('spirit', 410, 270, 145)
+TRAVELER = Resident('traveler', 916, 145, 102)
 RESIDENTS = (SPIRIT, TRAVELER)
 
 
@@ -72,6 +71,7 @@ def update(game, dt):
         return
     if sdl2.SDLK_f in keys.pressed and nearby_resident(game):
         game.talking_to = nearby_resident(game)
+        game.resident_line = speak(game.talking_to.asset, game.resident_turns)
         return
     if sdl2.SDLK_f in keys.pressed and near_door(game):
         if game.room_index == HOME:
@@ -118,8 +118,8 @@ def draw(game):
             from equipment_ui import frame
             frame((245, 32, 1035, 150))
             hud = visuals.hud
-            hud.text(275, 124, game.talking_to.name, game.talking_to.asset)
-            hud.text(275, 83, game.talking_to.line, game.talking_to.line)
+            hud.text(275, 124, speaker(game.talking_to.asset))
+            hud.text(275, 83, game.resident_line)
             hud.text(916, 55, 'F  닫기', 'F  Close')
         elif npc:
             x, y = camera.screen_point(npc.x, 210)
