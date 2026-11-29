@@ -91,7 +91,7 @@ class HUDTests(unittest.TestCase):
         hud = HUD.__new__(HUD)
         hud.asset, hud.text, hud.small = Mock(), Mock(), Mock()
         game = MapGame()
-        with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
+        with patch('Ui.HUD.renderer.p2d.draw_rectangle'), patch('Ui.HUD.renderer.p2d.draw_line'):
             hud.draw_location(game)
             self.assertTrue(any('장승마을 움푹마당' in call.args for call in hud.text.call_args_list))
             game.enter_room(4)
@@ -119,7 +119,7 @@ class HUDTests(unittest.TestCase):
         hud = HUD.__new__(HUD)
         hud.asset, hud.text, hud.small = Mock(), Mock(), Mock()
         game = MapGame()
-        with patch('Ui.HUD.renderer.p2d.draw_rectangle'):
+        with patch('Ui.HUD.renderer.p2d.draw_rectangle'), patch('Ui.HUD.renderer.p2d.draw_line'):
             hud.draw_location(game)
             self.assertTrue(any(f'남은 적 {len(game.enemies)} · 출구 잠김' in c.args for c in hud.text.call_args_list))
             for enemy in game.enemies:

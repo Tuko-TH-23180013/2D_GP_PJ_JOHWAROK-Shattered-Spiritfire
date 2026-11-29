@@ -88,29 +88,8 @@ class HUD:
         self.draw_stage_progress(game)
 
     def draw_stage_progress(self, game):
-        flow = getattr(game, 'encounters', None)
-        if flow is None or not flow.zones:
-            return
-        left, bottom, width, height = 30, 570, 210, 90
-        def point(x,y):
-            return left+width*x/game.stage.width,bottom+height*y/game.stage.height
-        from .play import frame
-        frame((left-5,bottom-5,left+width+5,bottom+height+5))
-        for platform in game.stage.platforms:
-            x,y = point(platform.left,platform.top)
-            right,_ = point(platform.right,platform.top)
-            p2d.draw_rectangle(x,y,right,y+1,110,135,145,filled=True)
-        for enemy in game.enemies:
-            if enemy.hp > 0:
-                x,y = point(enemy.x+enemy.width/2,enemy.y+enemy.height/2)
-                p2d.draw_rectangle(x-1,y-1,x+1,y+1,245,75,75,filled=True)
-        portal = game.stage.boss_entrance
-        x,y = point((portal.left+portal.right)/2,portal.bottom)
-        color = CYAN if game.portal_open else (150,95,175)
-        p2d.draw_rectangle(x-2,y-1,x+2,y+4,*color,filled=True)
-        x,y = point(game.player.x+game.player.width/2,game.player.y)
-        p2d.draw_rectangle(x-3,y-3,x+3,y+3,8,15,24,filled=True)
-        p2d.draw_rectangle(x-2,y-2,x+2,y+2,*CYAN,filled=True)
+        from .minimap import draw
+        draw(self, game)
 
     def draw_notifications(self, game):
         life=getattr(game,'life',None)
