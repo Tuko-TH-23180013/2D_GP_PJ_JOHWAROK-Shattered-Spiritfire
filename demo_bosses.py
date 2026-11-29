@@ -46,7 +46,8 @@ class Hahoe(DemoBoss):
         self.pattern = 'SLASH'
         self.combo_index = None
         self.motion_age = 0.0
-        self.draw_cooldown = hahoe.DRAW_FIRST_DELAY
+        self.draw_cooldown = hahoe.DRAW_FIRST_DELAY  # 발도/반월이 공유하는 예약 타이머.
+        self.next_skill = 'DRAW'
 
     def on_combat_hit(self):
         super().on_combat_hit()
@@ -60,6 +61,15 @@ class Hahoe(DemoBoss):
         self.pattern = 'DRAW'
         self.attack = DrawAttack(self,world)
         self.state = 'STARTUP'
+        self.next_skill = 'SWEEP'
+
+    def begin_sweep(self, world):
+        from hahoe_sweep import SweepAttack
+        self.combo_index = None
+        self.pattern = 'SWEEP'
+        self.attack = SweepAttack(self,world)
+        self.state = 'STARTUP'
+        self.next_skill = 'DRAW'
 
     def begin_cut(self, index):
         self.combo_index = index
@@ -73,16 +83,16 @@ class Hahoe(DemoBoss):
             if player.hp <= 0:
                 self.combo_index = None
             return
-        if self.pattern != 'DRAW' or self.attack is None:
+        if self.pattern not in ('DRAW','SWEEP') or self.attack is None:
             self.draw_cooldown = max(0,self.draw_cooldown-dt)
         if self.attack:
-            if self.pattern == 'DRAW':
+            if self.pattern in ('DRAW','SWEEP'):
                 self.attack.update(dt,world)
                 self.state=self.attack.phase
                 if self.state=='DONE':
                     self.attack=None
                     self.state='NORMAL'
-                    self.cooldown=hahoe.DRAW_REST
+                    self.cooldown=hahoe.SWEEP_REST if self.pattern=='SWEEP' else hahoe.DRAW_REST
                     self.draw_cooldown=hahoe.DRAW_INTERVAL
                 return
             # 2타는 실제 ACTIVE 구간에만 짧게 전진. 방향은 연격 전체 고정.
@@ -110,8 +120,11 @@ class Hahoe(DemoBoss):
             return
         dx = player.x + player.width / 2 - self.x - self.width / 2
         self.facing = 1 if dx >= 0 else -1
-        if self.draw_cooldown<=0 and abs(dx)<=hahoe.DRAW_DISTANCE+hahoe.DRAW_HIT.reach:
-            self.begin_draw(world)
+        skill_range=(hahoe.SWEEP_HIT.reach if self.next_skill=='SWEEP' else
+                     hahoe.DRAW_DISTANCE+hahoe.DRAW_HIT.reach)
+        if self.draw_cooldown<=0 and abs(dx)<=skill_range:
+            if self.next_skill=='SWEEP':self.begin_sweep(world)
+            else:self.begin_draw(world)
             return
         if abs(dx) > hahoe.ENGAGE_DISTANCE:
             self.state = 'APPROACH'

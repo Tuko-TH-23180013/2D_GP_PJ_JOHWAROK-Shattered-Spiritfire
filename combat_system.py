@@ -37,6 +37,7 @@ class CombatSystem:
                         or (getattr(target, "team", None) is not None
                             and target.team == getattr(attack.owner, "team", None))
                         or target in attack.hit_targets
+                        or target in getattr(attack,'excluded_targets',())
                         or target in self.damaged_this_frame):
                     continue
                 if (not overlaps(attack.bounds, getattr(target, 'hurt_bounds', target.bounds))
@@ -52,6 +53,8 @@ class CombatSystem:
                 # 시험 정책: 최종 피해만 사사오입, 내부 HP는 정수로 유지.
                 target.hp = max(0, target.hp - max(0, int(damage + .5)))
                 target.hit_flash = 0.12
+                if hasattr(attack,'on_hit_target'):
+                    attack.on_hit_target(target)
                 if hasattr(target, "hurt_invulnerability"):
                     target.hurt_invulnerability = target.hurt_invulnerability_duration
                 if (target.stagger_limit is not None and target.stagger_remaining <= 0

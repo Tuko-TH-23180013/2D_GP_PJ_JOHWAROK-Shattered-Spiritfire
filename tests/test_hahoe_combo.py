@@ -45,7 +45,7 @@ class HahoeComboTests(unittest.TestCase):
                 a.elapsed=tick/1000*(a.data.startup+a.data.active+a.data.recovery)
                 seen.add(pose(self.b)[1])
             self.assertEqual(seen,set(range(12)))
-        self.assertEqual(sum(len(s['frames']) for s in ATLAS.values()),64)
+        self.assertEqual(sum(len(s['frames']) for s in ATLAS.values()),80)
 
     def test_each_cut_deals_weak_damage_once(self):
         combat=CombatSystem(self.world)

@@ -1,4 +1,4 @@
-"""하회탈 무사 데모 64프레임. 렌더링은 전투 시간·충돌을 변경하지 않는다."""
+"""하회탈 무사 데모 80프레임. 렌더링은 전투 시간·충돌을 변경하지 않는다."""
 import json
 from pathlib import Path
 from math import sin,cos,pi
@@ -22,10 +22,11 @@ def pose(actor):
         return 'reactions',segment(1-actor.wake_remaining/.7,4,4)
     a=actor.attack
     if a is not None:
-        if actor.pattern=='DRAW':
-            if a.phase=='STARTUP':return 'draw',segment(a.elapsed/a.data.startup,0,6)
-            if a.phase=='ACTIVE':return 'draw',segment((a.elapsed-a.data.startup)/a.data.active,6,4)
-            return 'draw',segment((a.elapsed-a.data.startup-a.data.active)/a.data.recovery,10,6)
+        if actor.pattern in ('DRAW','SWEEP'):
+            name=actor.pattern.lower()
+            if a.phase=='STARTUP':return name,segment(a.elapsed/a.data.startup,0,6)
+            if a.phase=='ACTIVE':return name,segment((a.elapsed-a.data.startup)/a.data.active,6,4)
+            return name,segment((a.elapsed-a.data.startup-a.data.active)/a.data.recovery,10,6)
         name='downslash' if actor.combo_index==1 else 'slash'
         if a.phase=='STARTUP':
             return name,segment(a.elapsed/a.data.startup,0,6)

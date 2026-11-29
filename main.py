@@ -268,6 +268,10 @@ class Game:
             draw_normal_hits(player,self.camera)
         visible_enemies = self.enemies + ([self.boss] if self.boss_active and
                          (self.boss.hp > 0 or (hasattr(self.boss, 'death_done') and not self.boss.death_done)) else [])
+        for shot in getattr(self,'projectiles',()):
+            if getattr(shot,'kind','')=='hahoe_wave':
+                from hahoe_wave import draw as draw_wave
+                draw_wave(shot,self.camera)
         for enemy in visible_enemies:
             self.visuals.draw_attack_telegraph(enemy, self.camera)
             from skill_stun_visual import draw as draw_skill_stun
@@ -307,6 +311,8 @@ class Game:
                 box = enemy.attack.bounds
                 draw_world(box.left, box.bottom, box.right, box.top, 255, 70, 70)
         for shot in getattr(self, 'projectiles', ()):
+            if getattr(shot,'kind','')=='hahoe_wave':
+                continue
             draw_world(shot.x, shot.y, shot.x + shot.width, shot.y + shot.height,
                        55, 185, 235, filled=True)
             draw_world(shot.x + 5, shot.y + 5, shot.x + shot.width - 5, shot.y + shot.height - 5,

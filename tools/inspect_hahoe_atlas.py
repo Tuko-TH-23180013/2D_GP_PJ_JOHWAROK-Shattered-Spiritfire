@@ -8,11 +8,11 @@ ROOT=Path(__file__).resolve().parents[1]/'Sprite_sheet/Monster/mid/hahoe_detail_
 
 def main():
     result={}
-    for name,standing in (('motion',0),('slash',0),('downslash',11),('reactions',7),('draw',15)):
+    for name,standing in (('motion',0),('slash',0),('downslash',11),('reactions',7),('draw',15),('sweep',15)):
         image=Image.open(ROOT/(name+'.png')).convert('RGBA')
         width,height=image.size
         frames=[]
-        rows=4 if name=='draw' else 3
+        rows=4 if name in ('draw','sweep') else 3
         for i in range(4*rows):
             l,r=round(i%4*width/4),round((i%4+1)*width/4)
             t,b=round(i//4*height/rows),round((i//4+1)*height/rows)

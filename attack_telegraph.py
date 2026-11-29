@@ -21,6 +21,8 @@ def attack_telegraph(actor):
     dx = dy = 0
     kind = getattr(actor, 'kind', '')
     pattern = getattr(actor, 'pattern', '')
+    if kind == 'hahoe' and pattern == 'SWEEP':
+        return Telegraph(attack.warning,start,start,min(1,attack.elapsed/attack.data.startup))
     if kind == 'hahoe' and pattern == 'DRAW':
         return Telegraph(attack.warning,start,
                          (attack.end_x+actor.width/2,start[1]),

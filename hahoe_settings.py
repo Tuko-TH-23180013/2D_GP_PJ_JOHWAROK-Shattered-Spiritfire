@@ -19,3 +19,11 @@ DRAW_INTERVAL = 9.0  # 종료/다운 취소 후부터 다음 예약까지.
 DRAW_DISTANCE = 300.0
 DRAW_REST = .75
 DRAW_HIT = AttackData('귀면 발도', .95, .36, .85, 24, 0, 100, 76)
+
+# 반월 검무: 중심 좌우 범위, 낮은 높이로 점프 회피 허용. 수치는 시험값.
+SWEEP_HIT = AttackData('반월 검무', .95, .24, .95, 26, 0, 180, 64)
+SWEEP_BOTTOM = 8
+SWEEP_REST = .8
+SWEEP_WAVE_DISTANCE = 360
+SWEEP_WAVE_SPEED = 420
+SWEEP_WAVE_WIDTH = 24
