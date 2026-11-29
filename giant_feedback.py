@@ -9,17 +9,21 @@ class GiantFeedback:
 
     def clear(self):
         self.hits=[]
+        self.basic_hits=[]
         self.stop=0.
         self.shake_time=0.
         self.clock=0.
         self.attack=None
 
     def hit(self,attack,target,kind):
-        if kind not in ('giant_thrust','giant_slam_hit'):return
+        if kind not in ('flurry','rush','giant_thrust','giant_slam_hit'):return
         b=target.hurt_bounds if hasattr(target,'hurt_bounds') else target.bounds
         a=attack.bounds
         x=(max(a.left,b.left)+min(a.right,b.right))/2
         y=(max(a.bottom,b.bottom)+min(a.top,b.top))/2
+        if kind in ('flurry','rush'):
+            self.basic_hits.append((x,y,0.,kind,attack.facing))
+            return  # 기본 폼은 작은 연출만: 추가 타격 정지/진동 없음.
         self.hits.append((x,y,0.,kind))
         if self.attack is not attack:
             self.attack=attack
@@ -33,6 +37,8 @@ class GiantFeedback:
         self.shake_time=max(0,self.shake_time-dt)
         self.clock+=dt
         self.hits=[(x,y,age+dt,k) for x,y,age,k in self.hits if age+dt<.32]
+        self.basic_hits=[(x,y,age+dt,k,f) for x,y,age,k,f in self.basic_hits
+                         if age+dt<(.16 if k=='flurry' else .22)]
         return stopped
 
     @property
