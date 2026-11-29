@@ -60,9 +60,15 @@ class HUDTests(unittest.TestCase):
         with patch('pico2d.pico2d.draw_rectangle'):
             draw_player(hud,game)
         self.assertEqual(vars(p), before)
+        hud.asset.assert_any_call('portrait_giant',64,91,92,92)
+        p.weapon='basic'
+        hud.asset.reset_mock()
+        with patch('pico2d.pico2d.draw_rectangle'):
+            draw_player(hud,game)
+        hud.asset.assert_any_call('portrait_basic',64,91,92,92)
         hud.asset.assert_any_call('weapon_heavy', 458, 52, 30, 30)
         hud.asset.assert_any_call('weapon_basic', 418, 52, 30, 30)
-        hud.meter.assert_called_once_with('meter_hp', 130, 49, 251, 18, .37)
+        hud.meter.assert_any_call('meter_hp', 130, 49, 251, 18, .37)
 
     def test_boss_render_reads_hp_stagger_and_hides_on_death(self):
         from unittest.mock import Mock

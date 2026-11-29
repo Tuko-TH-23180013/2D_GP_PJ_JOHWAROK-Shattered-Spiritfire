@@ -13,6 +13,8 @@ class Tile:
 
 
 TILES = {
+    'portrait_basic': Tile('form_portraits_demo',0,0,2,1),
+    'portrait_giant': Tile('form_portraits_demo',1,0,2,1),
     'skill_slash': Tile('ability_weapon_demo',0,0,2,2,(4,4,623,598)),
     'skill_spirit': Tile('ability_weapon_demo',1,0,2,2,(632,4,1250,598)),
     'weapon_basic': Tile('ability_weapon_demo',0,1,2,2,(4,605,623,1213)),

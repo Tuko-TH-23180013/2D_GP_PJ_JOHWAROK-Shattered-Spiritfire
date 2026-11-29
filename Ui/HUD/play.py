@@ -20,12 +20,8 @@ def key(hud,label,x,y,width=30):
 
 def player(hud,game):
     p=game.player
-    frame((14,35,113,146))
-    from motion_visual import ATLAS
-    x,y,w,h=ATLAS['basic_motion']['frames'][0]['content']
-    image=game.visuals.motion_images['basic']
-    size=min(w,h*.65)
-    image.clip_draw(int(x+(w-size)/2),int(image.h-y-size),int(size),int(size),64,91,92,92)
+    frame((14,35,113,146),CYAN if p.weapon=='basic' else GOLD)
+    hud.asset('portrait_'+p.weapon,64,91,92,92)
     frame((125,35,386,63),GOLD,fill=(38,20,35))
     hud.meter('meter_hp',130,49,251,18,ratio(p.hp,p.max_hp))
     hud.text(255,49,f'{p.hp} / {p.max_hp}',centered=True)
