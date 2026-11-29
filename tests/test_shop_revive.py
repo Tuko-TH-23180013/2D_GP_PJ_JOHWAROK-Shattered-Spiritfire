@@ -48,7 +48,17 @@ class ShopReviveTests(unittest.TestCase):
         g.inputs.pressed = {sdl2.SDLK_f}
         g.player.x = 640
         g.update(.02)
+        self.assertTrue(g.revive_available)
+        g.enter_room(11)
+        self.assertEqual(g.saved_room,11)
+        g.enter_room(12)
+        g.player.hp=0
+        g.update(.01)
+        finish_life(g)
+        self.assertEqual(g.room_index,11)
         self.assertFalse(g.revive_available)
+        exit_shop(g)
+        self.assertEqual(g.room_index,12)
 
     def test_death_keeps_build_and_wallet_and_retries_failed_room(self):
         for target in (6, 7, 8, 9, 10, 12):

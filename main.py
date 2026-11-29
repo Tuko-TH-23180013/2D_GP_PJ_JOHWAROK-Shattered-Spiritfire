@@ -503,7 +503,7 @@ class MapGame(Game):
             self.shops[index] = Shop()
         from hahoe_precinct import GateOpening
         self.gate_opening=GateOpening()
-        if self.stage.category == 'save' and self.saved_room is None:
+        if self.stage.category in ('save','shop') and not reviving:
             self.saved_room = index
             self.revive_available = True
         from stage_portal import PortalVisual
@@ -541,8 +541,8 @@ class MapGame(Game):
         self.dummy = TrainingDummy()
         self.dummy.hp = 0
         self.dummy.x = -1000
-        self.checkpoint = Checkpoint((640, 100) if self.stage.category == 'save' else (-1000, 100))
-        self.checkpoint.active = self.stage.category == 'save' and self.revive_available
+        self.checkpoint = Checkpoint((640, 100) if self.stage.category in ('save','shop') else (-1000, 100))
+        self.checkpoint.active = self.stage.category in ('save','shop') and self.revive_available
         self.projectiles.clear()
         self.at_boss_gate = self.victory = False
         self.inputs = InputState()
@@ -609,13 +609,13 @@ class MapGame(Game):
         """One regional retry: keep collected growth, replay the failed room fresh."""
         if self.revive_available and self.saved_room is not None and not self.victory:
             self.revive_available = False
-            self.retry_room = self.room_index if self.stage.category != 'save' else None
+            self.retry_room = self.room_index if self.stage.category not in ('save','shop') else None
             self.cleared_rooms.discard(self.room_index)
             weapon = self.player.weapon
             facing = self.life.facing
             self.abilities.giant_remaining = 0
             self.abilities.cooldowns = dict.fromkeys(self.abilities.cooldowns, 0.0)
-            self.enter_room(self.saved_room, weapon=weapon)
+            self.enter_room(self.saved_room, weapon=weapon, reviving=True)
             self.player.hp = self.player.max_hp
             self.player.x, self.player.y = self.checkpoint.spawn
             self.player.grounded = True
@@ -830,7 +830,7 @@ class MapGame(Game):
                     self.inputs=InputState()
                     return
                 target = self.room_index + 1
-                if self.stage.category == 'save' and self.retry_room is not None:
+                if self.stage.category in ('save','shop') and self.retry_room is not None:
                     target, self.retry_room = self.retry_room, None
                 from market_gate import Crossing,is_market
                 if is_market(self.room_index) or is_market(target):

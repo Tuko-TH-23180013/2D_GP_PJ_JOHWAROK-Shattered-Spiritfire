@@ -82,7 +82,7 @@ class HUD:
         self.text(1145, 664, name, game.stage.region_at(game.player.x), centered=True, font=self.small)
         if index is None:
             return
-        if game.stage.category == 'save':
+        if game.stage.category in ('save','shop'):
             ko, en = (('지역 부활 1회 · 포탈 F 이동', 'Revive x1 / F at portal') if game.revive_available
                       else ('부활 소진 · 포탈 F 재도전', 'Revive used / F to retry'))
         elif game.stage.category=='passage':
@@ -95,7 +95,7 @@ class HUD:
             alive = sum(e.hp > 0 for e in game.enemies) + int(game.boss is not None and game.boss.hp > 0)
             ko, en = (f'남은 적 {alive} · 포탈 F 이동', f'Enemies {alive} / F at portal') if game.portal_open else (f'남은 적 {alive} · 출구 잠김', f'Enemies {alive} / Exit locked')
         self.text(1145, 614, ko, en, centered=True, font=self.small, color=GOLD)
-        if game.stage.category != 'save' and game.saved_room is not None:
+        if game.stage.category not in ('save','shop') and game.saved_room is not None:
             self.text(1145, 591, f'지역 부활 {int(game.revive_available)}회',
                       f'Revive: {int(game.revive_available)}', centered=True, font=self.small, color=CYAN)
         self.draw_stage_progress(game)
@@ -125,7 +125,7 @@ class HUD:
             x, y = game.camera.screen_point((gate.left + gate.right) / 2, label_y)
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
-                retry = game.stage.category == 'save' and game.retry_room is not None
+                retry = game.stage.category in ('save','shop') and game.retry_room is not None
                 self.text(x, y, 'F 사망한 맵 재도전' if retry else 'F 다음 맵' if game.portal_open else '상자 열기 필요' if game.room_clear else '전투 완료 필요',
                           'F: retry failed room' if retry else 'F: next map' if game.portal_open else 'Open chests' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
         elif game.checkpoint.can_activate(game.player):
