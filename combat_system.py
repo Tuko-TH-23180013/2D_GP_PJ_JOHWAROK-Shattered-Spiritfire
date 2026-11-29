@@ -43,6 +43,9 @@ class CombatSystem:
                 if (not overlaps(attack.bounds, getattr(target, 'hurt_bounds', target.bounds))
                         or self.blocked(attack, target)):
                     continue
+                if (hasattr(attack,'overlaps_target') and
+                        not attack.overlaps_target(getattr(target,'hurt_bounds',target.bounds))):
+                    continue
                 attack.hit_targets.add(target)
                 self.damaged_this_frame.add(target)
                 skills=getattr(attack.owner,'skills',None)

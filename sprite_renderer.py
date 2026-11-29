@@ -13,7 +13,7 @@ class DemoSprites:
         # 보스 접근/첫 공격 중 디스크 로딩으로 프레임이 끊기지 않도록 미리 로드.
         from hahoe_visual import ROOT as HAHOE_ROOT, ATLAS as HAHOE_ATLAS
         for name in HAHOE_ATLAS:
-            self.monster_images['hahoe_detail_'+name]=p2d.load_image(str(HAHOE_ROOT/(name+'.png')))
+            self.monster_images['hahoe_detail_'+name]=p2d.load_image(str(HAHOE_ROOT/HAHOE_ATLAS[name].get('path',name+'.png')))
         from stage_portal import ASSET_ROOT as PORTAL_ROOT
         self.portal_image = p2d.load_image(str(PORTAL_ROOT/'portal_atlas.png'))
         self.altar_image = p2d.load_image(str(PORTAL_ROOT/'props.png'))
@@ -124,6 +124,10 @@ class DemoSprites:
         from pico2d import pico2d as p2d
         from attack_telegraph import attack_telegraph, warning_pixels, Telegraph
         if getattr(actor,'kind','')=='hahoe':
+            if actor.spirit.mode is not None:
+                from hahoe_spirit_visual import draw
+                draw(actor,camera)
+                return
             if actor.pattern=='SWEEP':
                 from hahoe_sweep_visual import draw
                 draw(actor,camera)

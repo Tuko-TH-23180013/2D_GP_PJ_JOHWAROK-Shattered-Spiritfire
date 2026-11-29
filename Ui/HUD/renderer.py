@@ -66,6 +66,13 @@ class HUD:
         self.asset('boss_stagger_frame', 639, 632, 500, 16)
         state = {'DOWN': ('다운', 'DOWN'), 'WAKE': ('기상', 'WAKE')}.get(boss.state, ('스태거', 'STAGGER'))
         self.text(640, 613, state[0], state[1], font=self.small, centered=True, color=GOLD)
+        spirit=getattr(boss,'spirit',None)
+        if spirit and spirit.mode=='CHARGE':
+            self.text(640,589,f'혼기 축적 {spirit.remaining:.1f}초 · 공격해 강인도를 무너뜨리세요',
+                      'Break the guard before the spirit gathers',font=self.small,centered=True,color=GOLD)
+        elif spirit and spirit.mode=='BURST':
+            self.text(640,589,'혼기 검무 · 무적 · 붉은 영역을 피하세요',
+                      'Invulnerable dance - avoid the red area',font=self.small,centered=True,color=GOLD)
 
     def draw_location(self, game):
         from map_route import ROOMS

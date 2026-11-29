@@ -48,9 +48,13 @@ class Hahoe(DemoBoss):
         self.motion_age = 0.0
         self.draw_cooldown = hahoe.DRAW_FIRST_DELAY  # 발도/반월이 공유하는 예약 타이머.
         self.next_skill = 'DRAW'
+        from hahoe_spirit import SpiritCycle
+        self.spirit = SpiritCycle()
 
     def on_combat_hit(self):
+        charging = self.spirit.mode == 'CHARGE'
         super().on_combat_hit()
+        self.spirit.hit(self, charging)
         if self.state in ('DOWN', 'DEAD'):
             self.combo_index = None
             self.draw_cooldown = hahoe.DRAW_INTERVAL
@@ -82,6 +86,11 @@ class Hahoe(DemoBoss):
         if not self.begin_update(dt, player, world):
             if player.hp <= 0:
                 self.combo_index = None
+                self.spirit.stop(self)
+            if self.hp <= 0:
+                self.spirit.stop(self)
+            return
+        if self.spirit.update(self, dt, player, world):
             return
         if self.pattern not in ('DRAW','SWEEP') or self.attack is None:
             self.draw_cooldown = max(0,self.draw_cooldown-dt)
@@ -117,6 +126,9 @@ class Hahoe(DemoBoss):
             return
         self.cooldown = max(0, self.cooldown - dt)
         if self.cooldown > 0:
+            return
+        if self.spirit.cooldown <= 0:
+            self.spirit.begin(self)
             return
         dx = player.x + player.width / 2 - self.x - self.width / 2
         self.facing = 1 if dx >= 0 else -1

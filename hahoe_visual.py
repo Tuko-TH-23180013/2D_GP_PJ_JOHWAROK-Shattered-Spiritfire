@@ -7,6 +7,7 @@ from hahoe_settings import DISPLAY_HEIGHT
 
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet/Monster/mid/hahoe_detail_demo_v1'
 ATLAS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))
+ATLAS.update(json.loads((ROOT.parent/'hahoe_spirit_v1/atlas.json').read_text(encoding='utf-8')))
 
 
 def segment(progress, start, count):
@@ -20,6 +21,14 @@ def pose(actor):
         return 'reactions',segment((actor.stagger_duration-actor.stagger_remaining)/.35,0,4)
     if actor.state=='WAKE':
         return 'reactions',segment(1-actor.wake_remaining/.7,4,4)
+    spirit=getattr(actor,'spirit',None)
+    if spirit and spirit.mode=='CHARGE':
+        return 'spirit', min(5,int(spirit.age*8)) if spirit.age<.75 else 5+int(spirit.age*6)%3
+    if spirit and spirit.mode=='BURST':
+        a=actor.attack;start=8*(spirit.index%3+1)
+        if a.phase=='STARTUP':return 'spirit',segment(a.elapsed/a.data.startup,start,3)
+        if a.phase=='ACTIVE':return 'spirit',segment((a.elapsed-a.data.startup)/a.data.active,start+3,2)
+        return 'spirit',segment((a.elapsed-a.data.startup-a.data.active)/a.data.recovery,start+5,3)
     a=actor.attack
     if a is not None:
         if actor.pattern in ('DRAW','SWEEP'):
@@ -44,7 +53,7 @@ def draw(visuals,actor,camera):
     name,index=pose(actor)
     key='hahoe_detail_'+name
     if key not in visuals.monster_images:
-        visuals.monster_images[key]=p2d.load_image(str(ROOT/(name+'.png')))
+        visuals.monster_images[key]=p2d.load_image(str(ROOT/ATLAS[name].get('path',name+'.png')))
         sdl2.SDL_SetTextureScaleMode(visuals.monster_images[key].texture,sdl2.SDL_ScaleModeNearest)
     image=visuals.monster_images[key]
     sheet=ATLAS[name];f=sheet['frames'][index]
@@ -55,6 +64,7 @@ def draw(visuals,actor,camera):
     y=actor.y+(f['foot']-h/2)*scale
     alpha=max(0,min(1,(1-actor.death_age/duration('hahoe_death'))/.25)) if actor.hp<=0 else 1
     image.opacify(alpha)
+    if actor.invulnerable:image.opacify(.65)
     sdl2.SDL_SetTextureColorMod(image.texture,*((255,170,170) if actor.hit_flash>0 else (255,255,255)))
     try:
         image.clip_composite_draw(l,image.h-t-h,w,h,0,'h' if direction<0 else '',

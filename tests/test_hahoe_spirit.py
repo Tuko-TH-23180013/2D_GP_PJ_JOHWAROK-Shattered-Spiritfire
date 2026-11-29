@@ -1,0 +1,97 @@
+import unittest
+import random
+from attack import Attack,AttackData
+from demo_bosses import Hahoe
+from hahoe_spirit import SpiritCut
+from combat_system import CombatSystem
+from player import Player
+from world import World,Rect
+import hahoe_settings as cfg
+
+
+class SpiritTests(unittest.TestCase):
+    def setUp(self):
+        self.w=World([Rect(0,0,1800,100)])
+        self.b=Hahoe(700);self.p=Player(650,100);self.p.facing=1
+        self.c=CombatSystem(self.w)
+
+    def hit(self,damage=1,stagger=50):
+        a=Attack(self.p,AttackData('test',0,.2,0,damage,stagger,160,100))
+        self.c.begin_frame();self.c.resolve([a],[self.b])
+
+    def test_reserved_charge_waits_for_combo_and_recovery(self):
+        self.b.spirit.cooldown=0;self.b.begin_cut(0)
+        self.b.update(2,self.p,self.w);self.assertEqual(self.b.combo_index,1)
+        self.b.update(2,self.p,self.w);self.assertIsNone(self.b.spirit.mode)
+        self.b.update(.1,self.p,self.w);self.assertIsNone(self.b.spirit.mode)
+        self.b.update(1,self.p,self.w);self.assertEqual(self.b.spirit.mode,'CHARGE')
+
+    def test_keeps_stagger_and_hit_interrupts_with_long_down(self):
+        self.b.stagger=40;self.b.spirit.begin(self.b)
+        self.b.update(2,self.p,self.w);self.assertEqual(self.b.stagger,40)
+        self.hit();self.assertEqual(self.b.state,'DOWN')
+        self.assertEqual(self.b.stagger_remaining,cfg.SPIRIT_DOWN)
+        self.assertIsNone(self.b.spirit.mode);self.assertFalse(self.b.invulnerable)
+
+    def test_failure_random_cuts_invulnerability_and_cleanup(self):
+        self.b.spirit.begin(self.b);self.b.update(cfg.SPIRIT_CHARGE,self.p,self.w)
+        before=self.b.hp;self.hit(100,90);self.assertEqual(self.b.hp,before)
+        seen=[]
+        for _ in range(cfg.SPIRIT_RANDOM_CUT_COUNT):
+            seen.append(self.b.attack.index);self.b.update(3,self.p,self.w)
+        self.assertEqual(seen,list(range(cfg.SPIRIT_RANDOM_CUT_COUNT)));self.assertFalse(self.b.invulnerable)
+        self.assertIsNone(self.b.attack);self.assertEqual(self.b.spirit.cooldown,cfg.SPIRIT_INTERVAL)
+
+    def test_random_locations_and_reachable_safe_space(self):
+        centers=set()
+        for seed in range(200):
+            self.p.x=(10,650,1750)[seed%3]
+            a=SpiritCut(self.b,self.w,self.p,seed%5,random.Random(seed))
+            centers.add(round(a.x))
+            self.assertNotEqual(a.polygon[0][0],a.polygon[3][0])
+            self.assertGreaterEqual(a.bounds.left,0);self.assertLessEqual(a.bounds.right,1800)
+            # 예고1초 내 지상 이동 200 이내에 몸 전체가 안전한 위치 존재.
+            safe=[x for x in range(max(0,int(self.p.x)-200),min(1764,int(self.p.x)+200)+1,5)
+                  if not a.overlaps_target(Rect(x,100,x+36,164))]
+            self.assertTrue(safe,seed)
+        self.assertGreater(len(centers),50)
+
+    def test_target_locked_and_wall_blocks(self):
+        a=SpiritCut(self.b,self.w,self.p,2);old=a.bounds
+        self.p.x=1100;self.assertEqual(a.bounds,old)
+        a.elapsed=a.data.startup;self.c.resolve([a],[self.p]);self.assertEqual(self.p.hp,100)
+        self.w.solids.append(Rect(800,100,820,500));self.p.x=900
+        for index in range(3):
+            a=SpiritCut(self.b,self.w,self.p,index);self.assertGreaterEqual(a.bounds.left,820)
+
+    def test_diagonal_empty_corners_do_not_damage(self):
+        for seed in range(20):
+            a=SpiritCut(self.b,self.w,self.p,0,random.Random(seed))
+            if a.bounds.right-a.bounds.left>100:break
+        b=a.bounds
+        corners=[Rect(b.left, b.bottom,b.left+2,b.bottom+2),Rect(b.right-2,b.bottom,b.right,b.bottom+2)]
+        self.assertTrue(any(not a.overlaps_target(c) for c in corners))
+
+    def test_boss_position_does_not_anchor_random_cut(self):
+        a=SpiritCut(self.b,self.w,self.p,1,random.Random(5))
+        self.b.x=1400
+        b=SpiritCut(self.b,self.w,self.p,1,random.Random(5))
+        self.assertEqual(a.polygon,b.polygon)
+
+    def test_lethal_charge_and_player_death_clear_mode(self):
+        self.b.spirit.begin(self.b);self.hit(999,90)
+        self.assertEqual(self.b.state,'DEAD');self.assertIsNone(self.b.spirit.mode)
+        self.b=Hahoe(700);self.b.spirit.begin(self.b);self.b.update(5,self.p,self.w)
+        self.p.hp=0;self.b.update(.01,self.p,self.w)
+        self.assertFalse(self.b.invulnerable);self.assertIsNone(self.b.attack)
+
+    def test_new_encounter_resets_everything(self):
+        self.b.spirit.begin(self.b);other=Hahoe()
+        self.assertIsNone(other.spirit.mode);self.assertEqual(other.spirit.cooldown,25)
+
+    def test_each_cut_only_hits_once(self):
+        a=SpiritCut(self.b,self.w,self.p,0,random.Random(4));a.elapsed=a.data.startup
+        self.p.x=(a.polygon[0][0]+a.polygon[1][0])/2-18
+        for _ in range(3):
+            self.p.hurt_invulnerability=0;self.c.begin_frame();self.c.resolve([a],[self.p])
+        self.assertEqual(self.p.hp,78);self.assertEqual(len(a.hit_effects),1)
