@@ -45,4 +45,4 @@ SPIRIT_RANDOM_HALF_WIDTH = 44
 SPIRIT_RANDOM_TILT = 240
 SPIRIT_RANDOM_HIT = AttackData('혼기 난무', 1.0, .18, .45, 22, 0, 0, SPIRIT_RANDOM_HEIGHT)
 # 각 묶음의 동시 검흔 수 / 예고 / 회수. 후반 가속, 피해는 묶음당 한 번.
-SPIRIT_WAVES = ((2,1.0,.40),(2,.85,.32),(3,.70,.26),(3,.60,.20),(4,.50,.16))
+SPIRIT_WAVES = ((2,.80,.32),(2,.75,.29),(3,.70,.26),(3,.60,.20),(4,.50,.16))
