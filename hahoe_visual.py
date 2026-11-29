@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from math import sin,cos,pi
-from hahoe_settings import DISPLAY_HEIGHT, DEATH_SECONDS
+from hahoe_settings import DISPLAY_HEIGHT, MASK_FALL_SECONDS, BODY_RELEASE_SECONDS, SPIRIT_FADE_SECONDS
 
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet/Monster/mid/hahoe_detail_demo_v1'
 ATLAS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))
@@ -16,7 +16,13 @@ def segment(progress, start, count):
 
 def pose(actor):
     if actor.hp<=0:
-        return 'death',segment(actor.death_age/DEATH_SECONDS,0,16)
+        age=actor.death_age
+        if age<MASK_FALL_SECONDS:
+            return 'death',segment(age/MASK_FALL_SECONDS,0,8)
+        age-=MASK_FALL_SECONDS
+        if age<BODY_RELEASE_SECONDS:
+            return 'release',segment(age/BODY_RELEASE_SECONDS,0,8)
+        return 'death',segment((age-BODY_RELEASE_SECONDS)/SPIRIT_FADE_SECONDS,11,5)
     if actor.state=='DOWN':
         return 'reactions',segment((actor.stagger_duration-actor.stagger_remaining)/.35,0,4)
     if actor.state=='WAKE':

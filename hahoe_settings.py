@@ -2,7 +2,10 @@
 from attack import AttackData
 
 BODY_WIDTH = 54
-DEATH_SECONDS = 2.6  # 탈과 검을 내려놓는 16프레임. 마지막 자세는 방에 남는다.
+MASK_FALL_SECONDS = 1.2
+BODY_RELEASE_SECONDS = 1.45
+SPIRIT_FADE_SECONDS = 1.05
+DEATH_SECONDS = MASK_FALL_SECONDS + BODY_RELEASE_SECONDS + SPIRIT_FADE_SECONDS
 BODY_HEIGHT = 104  # 기본 주인공 64의 약 1.6배. 검/군모 깃/옷자락은 피격 제외.
 DISPLAY_HEIGHT = 132  # 현재 주인공의 표시 높이 약82에 맞춘 외형 기준.
 APPROACH_SPEED = 105
