@@ -55,7 +55,7 @@ class Shop:
             drop = gear.add_drop(key, game.player, 'shop')
             gear.take(drop, game.player)
             game.shop_menu = None
-            result = '장착할 칸을 선택하세요'
+            result = '유물을 장착했습니다' if drop.consumed else '교체할 칸을 선택하세요'
             if stall=='items':
                 self.sold.add(index)
             else:

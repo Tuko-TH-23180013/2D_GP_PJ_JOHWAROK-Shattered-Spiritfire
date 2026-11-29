@@ -62,6 +62,6 @@ class RewardPresentationTests(unittest.TestCase):
         g.gear.chest_open=c
         g.inputs.clicks=[(600,460),(640,200)]
         handle_clicks(g)
-        self.assertFalse(c.received)
-        self.assertIs(g.gear.pending,c.delivered_drop)
+        self.assertTrue(c.received)
+        self.assertIsNone(g.gear.pending)
         self.assertTrue(g.gear.open)

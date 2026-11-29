@@ -113,8 +113,8 @@ class ChestTests(unittest.TestCase):
         game.inputs.clicks = [(600,460),(640,200),(640,200)]
         handle_clicks(game)
         self.assertTrue(chest.claimed)
-        self.assertIs(game.gear.pending,chest.delivered_drop)
-        game.gear.replace(game.gear.menu.selected,game.player)
+        self.assertIsNone(game.gear.pending)
+        self.assertTrue(chest.received)
         self.assertEqual(game.gear.equipment.slots.count('fang'),1)
         self.assertFalse(chest.claim(game))
 
@@ -137,8 +137,8 @@ class ChestTests(unittest.TestCase):
         chest = RewardChest('item',('fang',),100,selected=0)
         game.gear.chest_open = chest
         chest.claim(game)
-        self.assertIs(game.gear.pending,chest.delivered_drop)
-        game.gear.replace(game.gear.menu.selected,game.player)
+        self.assertIsNone(game.gear.pending)
+        self.assertTrue(chest.received)
         self.assertEqual(game.gear.equipment.slots.count('fang'),2)
         self.assertTrue(game.gear.drops[-1].consumed)
         for name in ('enlarge','blink'):

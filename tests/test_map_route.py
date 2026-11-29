@@ -27,11 +27,10 @@ class MapRouteTests(unittest.TestCase):
             game.gear.chest_open = chest
             chest.selected = 0
             chest.claim(game)
-            if chest.delivered_drop and not chest.delivered_drop.consumed:
-                game.gear.open = True
-                game.gear.pending = chest.delivered_drop
+            if game.gear.pending:
                 game.gear.replace(0,game.player)
-                game.gear.open = False
+            if game.gear.open:
+                game.gear.toggle(game.player)
         game.gear.drops = [d for d in game.gear.drops if d.consumed]
         game.player.x = game.stage.boss_entrance.left+10
         game.player.y = game.stage.boss_entrance.bottom

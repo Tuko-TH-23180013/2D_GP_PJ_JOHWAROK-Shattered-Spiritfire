@@ -100,6 +100,8 @@ class FieldEquipment:
         self.open = True
         slots = self.equipment.slots
         self.menu.selected = slots.index(None) if None in slots else 0
+        if slots[self.menu.selected] is None:
+            self.replace(self.menu.selected,player)
         self.reset_hold()
         return True
 
