@@ -8,15 +8,8 @@ def draw(actor,camera):
     sdl2.SDL_SetRenderDrawBlendMode(p.renderer,sdl2.SDL_BLENDMODE_BLEND)
     spirit=actor.spirit
     if spirit.mode=='CHARGE':
-        # 중심을 비워 탈과 공격 가능한 몸을 가리지 않는다.
-        for i in range(28):
-            t=(spirit.age*.65+i/28)%1
-            side=-1 if i%2 else 1
-            x=actor.x+actor.width/2+side*(25+35*(1-t))
-            y=actor.y+12+t*actor.height*1.25
-            sx,sy=camera.screen_point(x+sin(t*9+i)*5,y)
-            r=(1+2*t)*camera.zoom
-            p.draw_rectangle(sx-r,sy-r,sx+r,sy+r,85,195,255,a=int(100+140*t),filled=True)
+        from hahoe_charge_visual import draw as draw_charge
+        draw_charge(actor,camera)
         return
     a=actor.attack
     for cut in getattr(a,'cuts',(a,)):

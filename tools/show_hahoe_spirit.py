@@ -30,6 +30,7 @@ def main():
                 mode=g.boss.spirit.mode;a=g.boss.attack
                 label=None
                 if tick==70:label='charge'
+                if case=='failure' and tick==270:label='charge-full'
                 if case=='success' and tick==110:label='down'
                 if mode=='BURST' and a.phase=='STARTUP' and a.elapsed>a.data.startup*.65:label='warning-'+str(a.index)
                 if mode=='BURST' and a.phase=='ACTIVE':label='cut-'+str(a.index)
