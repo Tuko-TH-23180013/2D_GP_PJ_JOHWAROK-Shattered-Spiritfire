@@ -103,7 +103,6 @@ def draw_board(hud,game):
     frame((80,75,1200,665))
     frame((95,615,1185,655),fill=(25,27,42))
     hud.text(640,635,'장비','Equipment',font=hud.title,centered=True)
-    hud.text(115,635,'Ⅱ 일시정지','II PAUSED',font=hud.small,color=GOLD)
     for rect in ((100,110,380,595),(405,110,715,595),(740,170,1180,595)):
         frame(rect,color=(94,82,83),fill=(16,20,34))
     for x,ko,en in ((240,'현재 폼','Current form'),(560,'장착 아이템','Equipment'),(960,'아이템 정보','Item details')):
