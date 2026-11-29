@@ -271,6 +271,10 @@ class Game:
             draw_basic_hits(self.visuals,player,self.camera)
             from normal_attack_hits import draw as draw_normal_hits
             draw_normal_hits(player,self.camera)
+        if getattr(self.boss,'kind',None)=='hahoe' and self.boss.death_done:
+            # 마지막 검과 탈은 남은 방의 배경 소품으로만 그린다.
+            from hahoe_visual import draw as draw_remains
+            draw_remains(self.visuals,self.boss,self.camera)
         visible_enemies = self.enemies + ([self.boss] if self.boss_active and
                          (self.boss.hp > 0 or (hasattr(self.boss, 'death_done') and not self.boss.death_done)) else [])
         for shot in getattr(self,'projectiles',()):

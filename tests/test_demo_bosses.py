@@ -44,7 +44,12 @@ class DemoBossTests(unittest.TestCase):
         self.assertEqual(pose(boss)[0], 'hahoe_death')
         self.assertFalse(boss.death_done)
         boss.update(2, self.player, self.world)
+        self.assertFalse(boss.death_done)
+        from hahoe_settings import DEATH_SECONDS
+        boss.update(DEATH_SECONDS-2, self.player, self.world)
         self.assertTrue(boss.death_done)
+        from hahoe_visual import pose as detail_pose
+        self.assertEqual(detail_pose(boss), ('death',15))
 
     def test_guardian_alternates_and_wall_ends_rush(self):
         boss = Guardian(500)

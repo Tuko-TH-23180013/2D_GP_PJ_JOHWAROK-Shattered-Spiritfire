@@ -38,6 +38,10 @@ class DemoBoss(DemoLife, Boss):
 class Hahoe(DemoBoss):
     width, height = hahoe.BODY_WIDTH, hahoe.BODY_HEIGHT
 
+    @property
+    def death_done(self):
+        return self.hp <= 0 and self.death_age >= hahoe.DEATH_SECONDS
+
     def __init__(self, x=1000, y=100):
         super().__init__(x, y)
         self.init_demo('hahoe')

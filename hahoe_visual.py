@@ -2,12 +2,12 @@
 import json
 from pathlib import Path
 from math import sin,cos,pi
-from monster_sprites import duration
-from hahoe_settings import DISPLAY_HEIGHT
+from hahoe_settings import DISPLAY_HEIGHT, DEATH_SECONDS
 
 ROOT=Path(__file__).resolve().parent/'Sprite_sheet/Monster/mid/hahoe_detail_demo_v1'
 ATLAS=json.loads((ROOT/'atlas.json').read_text(encoding='utf-8'))
 ATLAS.update(json.loads((ROOT.parent/'hahoe_spirit_v1/atlas.json').read_text(encoding='utf-8')))
+ATLAS.update(json.loads((ROOT.parent/'hahoe_death_v1/atlas.json').read_text(encoding='utf-8')))
 
 
 def segment(progress, start, count):
@@ -16,7 +16,7 @@ def segment(progress, start, count):
 
 def pose(actor):
     if actor.hp<=0:
-        return 'reactions',segment(actor.death_age/duration('hahoe_death'),8,4)
+        return 'death',segment(actor.death_age/DEATH_SECONDS,0,16)
     if actor.state=='DOWN':
         return 'reactions',segment((actor.stagger_duration-actor.stagger_remaining)/.35,0,4)
     if actor.state=='WAKE':
@@ -62,8 +62,7 @@ def draw(visuals,actor,camera):
     pivot=w*.46 if direction>0 else w*.54
     x=actor.x+actor.width/2+(w/2-pivot)*scale
     y=actor.y+(f['foot']-h/2)*scale
-    alpha=max(0,min(1,(1-actor.death_age/duration('hahoe_death'))/.25)) if actor.hp<=0 else 1
-    image.opacify(alpha)
+    image.opacify(1)
     if actor.invulnerable:image.opacify(.65)
     sdl2.SDL_SetTextureColorMod(image.texture,*((255,170,170) if actor.hit_flash>0 else (255,255,255)))
     try:
