@@ -18,7 +18,8 @@ def draw(sprites,p,camera):
     if k.kind=='giant_thrust':
         index=0 if k.age<.11 else 1 if a.phase=='STARTUP' else 2 if a.phase=='ACTIVE' else 3
     else:
-        index=4 if k.kind=='giant_slam_prepare' else 5 if k.kind=='giant_slam_fall' else 6 if a.phase=='ACTIVE' else 7
+        index=(4 if k.kind=='giant_slam_prepare' or k.kind=='giant_slam_fall' and p.vy>0
+               else 5 if k.kind=='giant_slam_fall' else 6 if a.phase=='ACTIVE' else 7)
     image=sprites.giant_skill_hero
     x,y,w,h,px,py=FRAMES[index]
     scale=82/350*p.body_scale
@@ -26,7 +27,7 @@ def draw(sprites,p,camera):
     image.clip_composite_draw(x,image.h-y-h,w,h,0,'h' if p.facing<0 else '',
         *camera.screen_point(p.x+p.width/2+(w/2-px)*scale,p.y+(py-h/2)*scale),
         w*scale*camera.zoom,h*scale*camera.zoom)
-    if k.kind=='giant_slam_fall':
+    if k.kind=='giant_slam_fall' and p.vy<=0:
         image.opacify(.35)
         sdl2.SDL_SetTextureColorMod(image.texture,180,100,255)
         try:

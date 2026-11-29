@@ -270,8 +270,11 @@ class Player:
                          if self.skills.kind == 'charge' else 0.0)
                 if self.skills.kind=='giant_slam_fall':
                     import giant_skill_settings as giant_cfg
-                    speed=(self.skills.direction*giant_cfg.S_FORWARD_SPEED*self.move_multiplier
-                           if self.skills.age<giant_cfg.S_FORWARD_TIME else 0.)
+                    ground_cast=self.skills.slam_from_ground
+                    forward=giant_cfg.S_FORWARD_SPEED if ground_cast else giant_cfg.S_AIR_FORWARD_SPEED
+                    duration=giant_cfg.S_FORWARD_TIME if ground_cast else giant_cfg.S_AIR_FORWARD_TIME
+                    speed=(self.skills.direction*forward*self.move_multiplier
+                           if self.skills.age<duration else 0.)
                     if self.vy<=0:
                         self.vy=min(self.vy,-giant_cfg.S_FALL_SPEED)
             world.move_x(self, speed * step)
