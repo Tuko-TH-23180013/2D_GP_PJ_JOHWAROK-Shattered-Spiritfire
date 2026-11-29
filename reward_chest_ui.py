@@ -46,10 +46,10 @@ def details(chest, index):
             (item.name, key),
             (f'자체 효과: 공격 +{s.attack:.0%} / 최대 HP +{s.hp} / 피해 감소 {s.reduction:.0%} / 스태거 +{s.stagger:.0%}',
              f'ATK +{s.attack:.0%} / Max HP +{s.hp} / DR {s.reduction:.0%} / Stagger +{s.stagger:.0%}'),
-            (f'각인 {item.inscription} · {cfg.INSCRIPTION_THRESHOLD}개: 공격 +{bonus.attack:.0%}, 피해 감소 {bonus.reduction:.0%}, 스태거 +{bonus.stagger:.0%}',
+            (f'각인 {item.inscription} · {cfg.INSCRIPTION_THRESHOLD}개: 체력 +{bonus.hp}, 공격 +{bonus.attack:.0%}, 피해 감소 {bonus.reduction:.0%}, 스태거 +{bonus.stagger:.0%}',
              f'Set {cfg.INSCRIPTION_THRESHOLD}: ATK +{bonus.attack:.0%} / DR {bonus.reduction:.0%} / Stagger +{bonus.stagger:.0%}'),
-            ('중복은 바닥에서 F 획득/1초 전환 · 슬롯 초과는 교체창',
-             'Duplicate: floor pickup/hold F convert. Full slots: replacement window.'),
+            ('장비창에서 장착 · 바닥에서 F 길게 눌러 골드 전환',
+             'Equip in inventory. Hold F on a dropped item to convert it.'),
         ]
     if key == 'enlarge':
         return [('거대화 · Shift', 'Enlarge / Shift'),

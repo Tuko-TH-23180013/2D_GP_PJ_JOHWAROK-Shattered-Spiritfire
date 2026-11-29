@@ -36,6 +36,8 @@ class PortalTests(unittest.TestCase):
                 g.gear.chest_open = chest
                 chest.selected = 0
                 chest.claim(g)
+                if g.gear.open:
+                    g.gear.toggle(g.player)
             for x,y in ((1810,100),(2000,400)):
                 g.player.x,g.player.y = x,y
                 g.inputs.pressed = {sdl2.SDLK_f}

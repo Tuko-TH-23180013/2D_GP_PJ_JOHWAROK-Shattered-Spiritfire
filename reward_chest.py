@@ -35,9 +35,7 @@ class RewardChest:
         else:
             drop = gear.add_drop(chosen, game.player, 'chest')
             self.delivered_drop = drop
-            # 중복도 빈 슬롯이 있으면 바로 장착한다.
-            if None in gear.equipment.slots:
-                gear.take(drop, game.player)
+            gear.take(drop, game.player)
         self.claimed = True
         gear.chest_open = None
         gear.reset_hold()

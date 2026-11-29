@@ -25,7 +25,7 @@ def buttons(game):
             result.append((f'ability:{name}',(x,130,x+120,215),
                            '거대화' if name=='enlarge' else '축지',name))
     result.append(('apply',(835,112,1125,152),
-                   '선택 슬롯에 교체' if game.gear.pending else '선택 장비 해제',
+                   '선택한 칸에 장착' if game.gear.pending else '선택 장비 해제',
                    'Replace selected' if game.gear.pending else 'Unequip selected'))
     return result
 
@@ -54,7 +54,7 @@ def handle_clicks(game):
             if not inside(pointer(game,point),rect):
                 continue
             if action=='close':
-                gear.toggle()
+                gear.toggle(game.player)
                 return
             if action.startswith('slot:'):
                 gear.menu.selected=int(action.split(':')[1])
@@ -205,7 +205,7 @@ def draw_board(hud,game):
             hud.asset('dash_ready' if counts[name]>n else 'dash_empty',1105+n*26,y-4,21,27)
     draw_skill_slots(hud,game)
     draw_loadout_help(hud,game)
-    hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 닫으면 교체 취소',
+    hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 미장착품은 바닥에 놓임',
              'Tab close / Mouse select / Closing cancels pending replacement',centered=True,font=hud.small,color=GOLD)
     if cue.progress<1:
         x=100+1080*cue.progress

@@ -16,6 +16,8 @@ class ShopTests(unittest.TestCase):
         stock = m.stock[:]
         m.trade(g,'items')
         m.trade(g,'items')
+        self.assertEqual(g.gear.pending.item_id,stock[0])
+        g.gear.replace(0,g.player)
         self.assertEqual(g.gear.equipment.slots[0],stock[0])
         self.assertEqual(g.rewards.gold,200-shop.ITEM_PRICE)
         m.trade(g,'reroll')

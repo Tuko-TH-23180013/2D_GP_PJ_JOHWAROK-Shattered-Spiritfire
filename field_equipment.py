@@ -66,7 +66,11 @@ class FieldEquipment:
         self.hold_target = None
         self.hold_time = 0
 
-    def toggle(self):
+    def toggle(self,player):
+        if self.open and self.pending is not None:
+            drop = self.pending
+            drop.x,drop.y = player.x+player.width/2-drop.width/2,player.y
+            drop.vx,drop.vy = player.facing*cfg.DROP_FORWARD_SPEED,cfg.DROP_UP_SPEED
         self.open = not self.open
         self.pending = None
         self.reset_hold()
@@ -92,14 +96,11 @@ class FieldEquipment:
     def take(self, drop, player):
         if drop.consumed or drop not in self.drops:
             return False
-        if None not in self.equipment.slots:
-            self.pending = drop
-            self.open = True
-            self.reset_hold()
-            return False
-        self.equipment.equip(self.equipment.slots.index(None), drop.item_id)
-        drop.consumed = True
-        player.refresh_stats()
+        self.pending = drop
+        self.open = True
+        slots = self.equipment.slots
+        self.menu.selected = slots.index(None) if None in slots else 0
+        self.reset_hold()
         return True
 
     def replace(self, slot, player):

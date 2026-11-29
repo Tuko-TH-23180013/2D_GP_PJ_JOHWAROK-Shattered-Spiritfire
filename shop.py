@@ -53,11 +53,9 @@ class Shop:
             gear = game.gear
             key = self.stock[index] if stall=='items' else random.choice(tuple(ITEMS))
             drop = gear.add_drop(key, game.player, 'shop')
-            if None in gear.equipment.slots:
-                gear.take(drop, game.player)
-                result = '구매한 유물을 장착했습니다'
-            else:
-                result = '앞에 놓인 유물 · F 교체 / F 길게 골드 전환'
+            gear.take(drop, game.player)
+            game.shop_menu = None
+            result = '장착할 칸을 선택하세요'
             if stall=='items':
                 self.sold.add(index)
             else:

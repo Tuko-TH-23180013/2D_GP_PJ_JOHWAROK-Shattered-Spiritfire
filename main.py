@@ -475,9 +475,9 @@ class MapGame(Game):
             return (self.room_clear and self.room_index in self.gear.rewarded
                     and bool(self.gear.chests)
                     and all(chest.opened for chest in self.gear.chests))
-        return self.stage.category == 'save' or self.room_clear
+        return self.stage.category in ('save','shop') or self.room_clear
 
-    def enter_room(self, index, hp=None, weapon='basic', *, play_intro=False):
+    def enter_room(self, index, hp=None, weapon='basic', *, play_intro=False, reviving=False):
         # 직접 진입은 검사/도구용. 실제 문·포탈 이동은 play_intro=True로 호출한다.
         skills = self.player.skills
         skills.cancel(self.player)
@@ -702,7 +702,7 @@ class MapGame(Game):
         if self.player.hp <= 0 and not self.run_dead:
             self.handle_death()
             return
-        if self.gear.presentation.tick(dt,self.gear.chest_open):
+        if self.gear.presentation.tick(dt,self.gear.chest_open) and not self.gear.open:
             return
         if self.gear.chest_open is not None:
             if sdl2.SDLK_TAB in self.inputs.pressed:
@@ -713,7 +713,7 @@ class MapGame(Game):
                 handle_clicks(self)
             return
         if sdl2.SDLK_TAB in self.inputs.pressed and self.player.hp > 0:
-            self.gear.toggle()
+            self.gear.toggle(self.player)
             self.gear.menu.tick(dt, self.gear.open)
             return
         if self.gear.menu.tick(dt, self.gear.open):

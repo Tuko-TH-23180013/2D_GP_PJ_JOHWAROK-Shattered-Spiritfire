@@ -7,7 +7,7 @@ class FieldTests(unittest.TestCase):
     def test_full_slots_auto_pause_replace_and_drop(self):
         game = MapGame()
         gear = game.gear
-        for i in range(4):
+        for i in range(len(gear.equipment.slots)):
             gear.equipment.equip(i, 'fang')
         drop = gear.add_drop('mirror', game.player, 'reward')
         game.inputs.pressed = {sdl2.SDLK_f}
@@ -54,6 +54,8 @@ class FieldTests(unittest.TestCase):
         game.inputs.held.clear()
         game.inputs.released = {sdl2.SDLK_f}
         gear.update_field(game, .01)
+        self.assertIs(gear.pending,second)
+        gear.replace(gear.menu.selected,game.player)
         self.assertTrue(second.consumed)
         self.assertEqual(gear.equipment.slots.count('fang'), 2)
 
