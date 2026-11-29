@@ -70,6 +70,7 @@ class CombatSkills:
             self.kind,self.age,self.direction='giant_slam_prepare',0.,p.facing
             self.giant_s_cooldown=giant.S_COOLDOWN
             self.slam_from_ground=p.grounded
+            self.slam_peak_y=p.y
             p.drop_platforms.clear()
             p.end_dash_invulnerability()
             return True
@@ -123,6 +124,8 @@ class CombatSkills:
         if not self.busy:
             return
         self.age += dt
+        if self.kind in ('giant_slam_prepare','giant_slam_fall'):
+            self.slam_peak_y=max(self.slam_peak_y,p.y)
         if self.kind=='giant_slam_prepare':
             import giant_skill_settings as giant
             if self.age>=giant.S_PREPARE:
@@ -134,7 +137,7 @@ class CombatSkills:
             import giant_skill_settings as giant
             if p.grounded:
                 from giant_slam import LandingAttack
-                p.attack=LandingAttack(p)
+                p.attack=LandingAttack(p,max(0,self.slam_peak_y-p.y))
                 self.kind,self.age='giant_slam_hit',0.
             elif self.age>=giant.S_MAX_AIR_TIME:
                 self.cancel(p)  # 바닥 없는 구간에서 시전 상태 고착 방지. 피해 없음.

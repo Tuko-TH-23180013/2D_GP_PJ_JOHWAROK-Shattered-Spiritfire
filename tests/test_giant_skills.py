@@ -39,7 +39,7 @@ class GiantSkillsTests(unittest.TestCase):
         self.assertGreater(max_y,130)
         self.assertGreater(p.x,200)
         self.assertLess(p.x-200,cfg.S_FORWARD_SPEED*cfg.S_FORWARD_TIME+2)
-        self.assertEqual([d.hp for d in targets],[150,150])
+        self.assertEqual([d.hp for d in targets],[200-landed_attack.data.damage]*2)
         self.assertFalse(p.skills.busy)
 
     def test_air_first_oneway_platform_and_no_second_jump(self):
