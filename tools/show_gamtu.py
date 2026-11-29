@@ -38,8 +38,14 @@ def main():
                 elif (returning or game.room_index == PASSAGE) and near_door(game):
                     game.inputs.pressed.add(sdl2.SDLK_f)
             previous = game.room_index
+            if game.departure_open:
+                game.inputs.clicks = [(640, 360)]
             game.update(1 / 60)
             game.draw()
+            if game.departure_open:
+                capture('gamtu-departure-map.png')
+                present()
+                p.delay(1)
             if game.talking_to and game.talking_to not in spoken:
                 spoken.add(game.talking_to)
                 capture(f'gamtu-talk-{game.talking_to.asset}.png')

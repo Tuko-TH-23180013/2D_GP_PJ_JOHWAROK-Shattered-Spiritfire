@@ -74,7 +74,10 @@ def update(game, dt):
         game.talking_to = nearby_resident(game)
         return
     if sdl2.SDLK_f in keys.pressed and near_door(game):
-        game.enter_room(game.room_index + 1, hp=game.player.hp, weapon=game.player.weapon)
+        if game.room_index == HOME:
+            game.departure_open = True
+        else:
+            game.enter_room(game.room_index + 1, hp=game.player.hp, weapon=game.player.weapon)
         return
     direction = int(sdl2.SDLK_RIGHT in keys.held) - int(sdl2.SDLK_LEFT in keys.held)
     previous_x = game.player.x
@@ -123,8 +126,11 @@ def draw(game):
             visuals.hud.text(x, y, 'F  대화', 'F  Talk', centered=True)
         elif near_door(game):
             x, y = camera.screen_point(game.stage.boss_entrance.left + 45, 210)
-            visuals.hud.text(x, y, 'F  출정길로' if home else 'F  장승마을 입장',
+            visuals.hud.text(x, y, 'F  출정 지도' if home else 'F  장승마을 입장',
                              'F  Depart' if home else 'F  Enter village', centered=True)
     from pause_menu import draw as draw_pause
+    if game.departure_open:
+        from departure_map import draw as draw_map
+        draw_map(game, images)
     draw_pause(visuals.hud, game)
     p2d.update_canvas()

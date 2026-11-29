@@ -2,6 +2,8 @@
 import sdl2
 
 def menu_needs_cursor(game):
+    if getattr(game,'departure_open',False):
+        return True
     if getattr(getattr(game,'pause',None),'state',None) is not None:
         return True
     gear=getattr(game,'gear',None)

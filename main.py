@@ -464,6 +464,7 @@ class MapGame(Game):
         from encounter_flow import EncounterFlow
         self.room_index = index
         self.talking_to = None
+        self.departure_open = False
         self.life = None
         self.gear.reset_room()
         if self.player.hp > 0:
@@ -609,6 +610,10 @@ class MapGame(Game):
     def update(self, dt):
         if self.visuals is not None:
             self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
+        if self.departure_open:
+            from departure_map import update
+            update(self)
+            return
         if self.pause.update(self.inputs, self.return_home):
             if self.visuals is not None:
                 self.visuals.intro_audio.sync(self.intro,self.pause.state is not None)
