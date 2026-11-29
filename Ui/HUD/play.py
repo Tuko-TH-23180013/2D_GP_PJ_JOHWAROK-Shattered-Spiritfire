@@ -91,7 +91,12 @@ def skills(hud,game):
 def currency(hud,game):
     from currency_visuals import draw_icon
     for kind,y,value in (('gold',86,game.rewards.gold),('jade',50,game.rewards.jade)):
-        draw_icon(kind,1250,y,25)
+        gain,left=game.rewards.gains.get(kind,(0,0))
+        if left:
+            rise=1-left/.85
+            color=(247,203,108) if kind=='gold' else (171,230,209)
+            hud.text(1149,y+round(13*rise),f'+{gain}',centered=True,font=hud.small,color=color,opacity=min(1,left/.25))
+        draw_icon(kind,1250,y,25+round(7*left/.85))
         hud.text(1206,y,str(value),centered=True,font=hud.title)
     key(hud,'Tab',1206,16,38)
     hud.text(1235,16,'장비','Gear',font=hud.small,color=GOLD)

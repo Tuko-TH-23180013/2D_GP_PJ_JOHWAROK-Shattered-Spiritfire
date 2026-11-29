@@ -149,7 +149,7 @@ class FieldEquipment:
                 if self.hold_time + 1e-9 >= cfg.HOLD_SECONDS:
                     if not target.consumed:
                         target.consumed = True
-                        game.rewards.gold += cfg.CONVERT_GOLD
+                        game.rewards.gain('gold',cfg.CONVERT_GOLD)
                     self.reset_hold()
             elif sdl2.SDLK_f in inputs.released:
                 self.take(target, player)
@@ -164,11 +164,11 @@ class FieldEquipment:
         for drop in self.drops:
             if not drop.consumed:
                 drop.consumed = True
-                rewards.gold += cfg.CONVERT_GOLD
+                rewards.gain('gold',cfg.CONVERT_GOLD)
         for chest in self.chests:
             if chest.kind=='item' and chest.opened and not chest.claimed:
                 chest.claimed=True
-                rewards.gold += cfg.CONVERT_GOLD
+                rewards.gain('gold',cfg.CONVERT_GOLD)
         self.reset_hold()
 
     def award(self, game):

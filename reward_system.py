@@ -82,10 +82,12 @@ class RewardSystem:
     def __init__(self, rng=None):
         self.rng = rng if rng is not None else random.Random()
         self.gold = 0
+        self.gains = {}
         self.jade = 0
         self.reset_room()
 
     def reset_run(self):
+        self.gains.clear()
         self.gold = 0
         self.reset_room()  # 획득한 옥석은 사망·새 판에도 유지한다.
 
@@ -96,10 +98,15 @@ class RewardSystem:
         self.currency_drops = []
 
     def credit(self, drop):
-        if drop.kind == 'gold':
-            self.gold += drop.amount
+        self.gain(drop.kind,drop.amount)
+
+    def gain(self,kind,amount):
+        if kind == 'gold':
+            self.gold += amount
         else:
-            self.jade += drop.amount
+            self.jade += amount
+        previous = self.gains.get(kind,(0,0))[0]
+        self.gains[kind] = (previous+amount,.85)
 
     def bank_pending(self):
         """살아 있는 플레이어의 맵 전환 시 회수 중 재화 유실 방지."""
@@ -131,6 +138,7 @@ class RewardSystem:
                 heal(player, player.max_hp if tier == 'main' else MID_BOSS_HEAL)
 
     def update(self, dt, world, player):
+        self.gains = {kind:(value,left-dt) for kind,(value,left) in self.gains.items() if left>dt}
         self.orbs = [orb for orb in self.orbs if not orb.update(dt, world, player)]
         pending = []
         for drop in self.currency_drops:

@@ -26,12 +26,14 @@ def main():
                     return
                 if tick==20:
                     game.inputs.pressed.add(sdl2.SDLK_f)
+                if tick==33 and key=='items':
+                    game.inputs.clicks=[(575,543)]
                 if tick==42:
                     game.inputs.clicks=[(350 if key=='items' else 640,350)]
                 if tick==65 and key=='items':
-                    game.inputs.clicks=[(575,543)]
+                    game.inputs.clicks=[(980,132)]
                 if tick==82:
-                    game.inputs.pressed.add(sdl2.SDLK_ESCAPE)
+                    game.inputs.pressed.add(sdl2.SDLK_TAB if game.gear.open else sdl2.SDLK_ESCAPE)
                 game.update(1/60)
                 game.draw()
                 if tick==29 and key in ('cook','merchant'):
@@ -44,8 +46,12 @@ def main():
         assert game.rewards.gold==10 and game.player.hp==80 and game.shops[4].draws==1
         assert game.shops[4].rolls==1 and any(game.gear.equipment.slots)
         from map_route import ROOMS
+        game.revive_available=False
         game.enter_room(len(ROOMS)-2)
-        assert game.stage.category=='shop' and game.saved_room==4
+        assert game.revive_available
+        game.rewards.gain('gold',10)
+        game.rewards.gain('jade',2)
+        assert game.stage.category=='shop' and game.saved_room==game.room_index
         assert not game.shops[game.room_index].meal_sold
         game.player.x=650
         game.camera.follow(game.player)
