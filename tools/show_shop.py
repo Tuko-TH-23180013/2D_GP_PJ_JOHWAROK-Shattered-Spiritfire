@@ -28,6 +28,8 @@ def main():
                     game.inputs.pressed.add(sdl2.SDLK_f)
                 if tick==42:
                     game.inputs.clicks=[(350 if key=='items' else 640,350)]
+                if tick==65 and key=='items':
+                    game.inputs.clicks=[(575,543)]
                 if tick==82:
                     game.inputs.pressed.add(sdl2.SDLK_ESCAPE)
                 game.update(1/60)
@@ -36,7 +38,7 @@ def main():
                     capture(f'gamtu-shop-{key}-{tick}.png')
                 present()
                 p.delay(.015)
-        assert game.rewards.gold==25 and game.player.hp==80
+        assert game.rewards.gold==10 and game.player.hp==80 and game.shops[4].draws==1
         assert game.shops[4].rolls==1 and any(game.gear.equipment.slots)
         from map_route import ROOMS
         game.enter_room(len(ROOMS)-2)

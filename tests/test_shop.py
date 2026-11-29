@@ -51,3 +51,13 @@ class ShopTests(unittest.TestCase):
         g.gear.bank_drops(g.rewards)
         g.gear.bank_drops(g.rewards)
         self.assertEqual(g.rewards.gold,200-shop.ITEM_PRICE+CONVERT_GOLD)
+
+    def test_draw_limit_independent_of_refresh(self):
+        g,m = self.game,self.market
+        for _ in range(shop.DRAW_LIMIT):
+            m.trade(g,'draw')
+        m.trade(g,'reroll')
+        balance = g.rewards.gold
+        m.trade(g,'draw')
+        self.assertEqual((m.draws,g.rewards.gold),(shop.DRAW_LIMIT,balance))
+        self.assertFalse(m.sold)

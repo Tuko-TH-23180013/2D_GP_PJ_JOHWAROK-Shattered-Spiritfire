@@ -13,7 +13,10 @@ MEAL_PRICE = 40
 MEAL_HP = 40
 REROLL_BASE = 10
 REROLL_STEP = 5
-STALLS = {'meal': (340, '감투 요리사'), 'items': (655, '유물 진열판'), 'reroll': (940, '복륜')}
+DRAW_PRICE = 15
+DRAW_LIMIT = 2
+STALLS = {'meal': (340, '감투 요리사'), 'items': (655, '유물 진열판'), 'draw': (940, '유물 뽑기')}
+REFRESH = (475, 521, 674, 565)
 CLOSE = (928, 521, 1020, 565)
 
 
@@ -22,6 +25,7 @@ class Shop:
         self.stock = random.sample(list(ITEMS), 3)
         self.sold = set()
         self.rolls = 0
+        self.draws = 0
         self.meal_sold = False
 
     @property
@@ -30,22 +34,29 @@ class Shop:
 
     def trade(self, game, stall, index=0):
         wallet = game.rewards
-        price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'meal': MEAL_PRICE}[stall]
+        price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'meal': MEAL_PRICE, 'draw': DRAW_PRICE}[stall]
+        if stall == 'draw' and self.draws >= DRAW_LIMIT:
+            return '이곳의 뽑기 기회를 모두 사용했습니다'
         if stall == 'items' and index in self.sold or stall == 'meal' and self.meal_sold:
             return '이미 품절되었습니다'
         if stall == 'meal' and game.player.hp >= game.player.max_hp:
             return '체력이 가득 찼습니다'
         if wallet.gold < price:
             return '골드가 부족합니다'
-        if stall == 'items':
+        if stall in ('items','draw'):
             gear = game.gear
-            drop = gear.add_drop(self.stock[index], game.player, 'shop')
+            key = self.stock[index] if stall=='items' else random.choice(tuple(ITEMS))
+            drop = gear.add_drop(key, game.player, 'shop')
             if None in gear.equipment.slots:
                 gear.take(drop, game.player)
                 result = '구매한 유물을 장착했습니다'
             else:
                 result = '앞에 놓인 유물 · F 교체 / F 길게 골드 전환'
-            self.sold.add(index)
+            if stall=='items':
+                self.sold.add(index)
+            else:
+                self.draws += 1
+                result = ITEMS[key].name + ' · ' + result
         elif stall == 'meal':
             amount = heal(game.player, MEAL_HP)
             self.meal_sold = True
@@ -78,6 +89,9 @@ def update_menu(game):
         game.shop_menu = None
         return
     for point in inputs.clicks:
+        if game.shop_menu=='items' and inside(point,REFRESH):
+            game.shop_message = game.shops[game.room_index].trade(game,'reroll')
+            return
         for index,rect in enumerate(cards(game.shop_menu)):
             if inside(point, rect):
                 game.shop_message = game.shops[game.room_index].trade(game,game.shop_menu,index)
@@ -93,7 +107,7 @@ def stall_image(game):
 
 def prop(game,key,x,y,height):
     image = stall_image(game)
-    left,right = {'meal':(0,.31),'items':(.31,.69),'reroll':(.69,1)}[key]
+    left,right = {'meal':(0,.31),'items':(.31,.69),'draw':(.69,1)}[key]
     start,end = round(image.w*left),round(image.w*right)
     image.clip_draw(start,0,end-start,image.h,x,y+height/2,height*(end-start)/image.h,height)
 
@@ -132,6 +146,9 @@ def draw_menu(hud,game):
     shop = game.shops[game.room_index]
     frame((210,140,1070,585))
     hud.text(260,548,STALLS[stall][1],font=hud.title)
+    if stall=='items':
+        frame(REFRESH)
+        hud.text(575,543,f'새로고침  {shop.reroll_price} 골드',centered=True)
     hud.text(690,548,f'보유 골드  {game.rewards.gold}')
     frame(CLOSE)
     hud.text(974,543,'닫기','Close',centered=True)
@@ -156,7 +173,7 @@ def draw_menu(hud,game):
         else:
             prop(game,stall,x,349,103)
             meal = stall=='meal'
-            hud.text(x,320,f'버섯장국 · 즉시 체력 {MEAL_HP} 회복' if meal else '유물 세 칸을 새 상품으로 교체',centered=True)
-            cost = ('품절' if shop.meal_sold else f'구매  {MEAL_PRICE} 골드') if meal else f'다시 뽑기  {shop.reroll_price} 골드'
+            hud.text(x,320,f'버섯장국 · 즉시 체력 {MEAL_HP} 회복' if meal else f'무작위 유물 하나 · 남은 기회 {DRAW_LIMIT-shop.draws}회',centered=True)
+            cost = ('품절' if shop.meal_sold else f'구매  {MEAL_PRICE} 골드') if meal else ('기회 소진' if shop.draws>=DRAW_LIMIT else f'뽑기  {DRAW_PRICE} 골드')
         hud.text(x,244,cost,centered=True,color=(238,196,117))
     hud.text(640,177,game.shop_message or '상품을 클릭해 거래합니다',centered=True)
