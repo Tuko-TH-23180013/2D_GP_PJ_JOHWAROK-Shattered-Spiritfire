@@ -14,6 +14,9 @@ class CooldownClockTests(unittest.TestCase):
         self.assertTrue(pixels(30)<=pixels(60)<=pixels(120))
         self.assertNotIn((10,0),pixels(60))
         self.assertIn((-10,0),pixels(60))
+        self.assertIn((21,21),pixels(120))
+        self.assertIn((-22,-22),pixels(120))
+        self.assertEqual(len(pixels(120)),44*44)
 
     def test_ready_hidden_and_positive_time_never_zero(self):
         hud=Mock()
