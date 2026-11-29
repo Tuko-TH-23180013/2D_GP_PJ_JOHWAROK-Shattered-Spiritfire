@@ -39,6 +39,10 @@ def main():
             g.update(1/60);g.draw()
             if tick in (18,26,40,305,335):capture('johwarok-giant-ui-'+str(tick)+'.png')
             kind=g.player.skills.kind
+            if kind=='giant_slam_hit' and g.player.skills.age>=.10:
+                name='ground-spread'+('-left' if tick>160 else '-right')
+                if name not in captured:
+                    capture('johwarok-giant-'+name+'.png');captured.add(name)
             if g.player.skills.feedback.hits:
                 name='hit-'+str(kind)+('-left' if tick>160 else '-right')
                 if name not in captured:
