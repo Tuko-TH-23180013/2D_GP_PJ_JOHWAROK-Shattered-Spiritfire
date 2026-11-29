@@ -129,6 +129,8 @@ class Monster(DemoLife, Enemy):
         return abs(self.x - old - distance) < 1e-6
 
     def patrol(self, dt, world):
+        if self.state != 'PATROL':
+            self.patrol_center = self.x
         self.state = 'PATROL'
         self.facing = self.patrol_direction
         distance = self.facing*self.spec.speed*.43*dt
@@ -184,7 +186,7 @@ class Monster(DemoLife, Enemy):
             self.state, self.attack = 'HURT', None
             return
         if getattr(player,'spawn_protected',False):
-            self.state, self.attack = 'IDLE', None
+            self.attack = None
             self.projectiles.clear()
             self.triggered = False
             self.patrol(dt,world)
@@ -193,7 +195,7 @@ class Monster(DemoLife, Enemy):
             # 공격 시작뿐 아니라 발사 직전에도 현재 위치의 인식 여부를 확인한다.
             if self.attack is not None:
                 self.cooldown = max(self.cooldown, .5)
-            self.state, self.attack = 'IDLE', None
+            self.attack = None
             self.triggered = False
             self.patrol(dt,world)
             return
@@ -240,7 +242,6 @@ class Monster(DemoLife, Enemy):
         if abs(dx) > 640 or abs(dy) > 320 or not self.can_see(player,world):
             self.patrol(dt,world)
             return
-        self.patrol_center = self.x
         self.facing = 1 if dx >= 0 else -1
         if abs(dx) > self.spec.distance:
             self.state = 'CHASE'
