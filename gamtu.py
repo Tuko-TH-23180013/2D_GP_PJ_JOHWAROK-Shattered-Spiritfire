@@ -127,12 +127,8 @@ def draw(game):
             visuals.hud.text(x, y, 'F  출정 지도' if home else 'F  장승마을 입장',
                              'F  Depart' if home else 'F  Enter village', centered=True)
     if home:
-        from currency_visuals import draw_icon
-        from Ui.HUD.play import frame, GOLD
-        frame((1060,653,1262,700))
-        draw_icon('jade',1086,677,25)
-        visuals.hud.text(1107,677,'옥석','Jade',font=visuals.hud.small,color=GOLD)
-        visuals.hud.text(1202,677,str(game.rewards.jade),centered=True)
+        from Ui.HUD.play import currency_row
+        currency_row(visuals.hud,game.rewards,'jade')
     from pause_menu import draw as draw_pause
     if game.departure_open:
         from departure_map import draw as draw_map
