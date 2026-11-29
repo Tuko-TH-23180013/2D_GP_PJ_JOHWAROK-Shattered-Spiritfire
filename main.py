@@ -209,6 +209,10 @@ class Game:
         sync_cursor(self,p2d.window)
         if self.visuals is None:
             self.visuals = DemoSprites()
+        if getattr(self, 'room_index', 0) < 0:
+            from gamtu import draw
+            draw(self)
+            return
         def draw_world(left, bottom, right, top, *color, **kwargs):
             p2d.draw_rectangle(*self.camera.screen_rect(left, bottom, right, top),
                               *color, **kwargs)
@@ -421,7 +425,7 @@ class Game:
 
 class MapGame(Game):
     """실행 기본 모드. 기존 Game은 이전 장승마을 회귀 검사용으로 보존한다."""
-    def __init__(self):
+    def __init__(self, *, start_at_home=False):
         super().__init__()
         self.saved_room = None
         self.revive_available = False
@@ -436,7 +440,8 @@ class MapGame(Game):
         from special_abilities import Abilities
         self.abilities = Abilities()
         self.run_dead = False
-        self.enter_room(0)
+        from gamtu import HOME
+        self.enter_room(HOME if start_at_home else 0)
 
     @property
     def room_clear(self):
@@ -463,7 +468,8 @@ class MapGame(Game):
         if self.player.hp > 0:
             self.rewards.bank_pending()
         self.rewards.reset_room()
-        self.stage = ROOMS[index]
+        from gamtu import HOME, ROOMS as prelude_rooms
+        self.stage = prelude_rooms[index] if index < 0 else ROOMS[index]
         from hahoe_precinct import GateOpening
         self.gate_opening=GateOpening()
         if self.stage.category == 'save' and self.saved_room is None:
@@ -478,6 +484,12 @@ class MapGame(Game):
                              ground_screen_y=140, vertical_follow=True,
                              follow_screen_y=440 if self.stage.height > 720 else 620)
         self.player = Player(*self.stage.start_position, weapon=weapon)
+        if index < 0:
+            self.camera.vertical_follow = False
+            self.camera.ground_screen_y = 161 if index == HOME else 194
+        if index == HOME:
+            from life_visual import LifeVisual
+            self.life = LifeVisual('reviving', weapon, 1, self.player.x, self.player.y)
         self.player.skills = skills
         self.player.spawn_protected = self.stage.category == 'normal'
         self.player.equipment = self.gear.equipment
@@ -596,6 +608,10 @@ class MapGame(Game):
             return
         if sdl2.SDLK_r in self.inputs.pressed:
             self.restart()
+            return
+        if self.room_index < 0:
+            from gamtu import update
+            update(self, dt)
             return
         if self.gate_opening.opening:
             if self.gate_opening.update(dt):
@@ -766,7 +782,7 @@ def run(frame_hook=None):
             raise RuntimeError("논리 화면 크기를 설정하지 못했습니다.")
         sdl2.SDL_SetWindowResizable(p2d.window, sdl2.SDL_TRUE)
         sdl2.SDL_MaximizeWindow(p2d.window)
-        game = MapGame()
+        game = MapGame(start_at_home=True)
         previous = perf_counter()
         fps_elapsed = 0.0
         fps_frames = 0
@@ -816,6 +832,8 @@ def run(frame_hook=None):
                     title = (f"JOHWAROK / DEMO | {game.room_index + 1}/{len(ROOMS)} {game.stage.name}"
                              f" | HP {game.player.hp} | Revive {int(game.revive_available)}"
                              " | F: portal | R: new run | Esc: pause | Q: quit")
+                if game.room_index < 0:
+                    title = f"{WINDOW_TITLE} | {game.stage.name}"
                 sdl2.SDL_SetWindowTitle(p2d.window, title.encode("utf-8"))
                 fps_elapsed = 0.0
                 fps_frames = 0
