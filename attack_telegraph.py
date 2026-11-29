@@ -21,6 +21,10 @@ def attack_telegraph(actor):
     dx = dy = 0
     kind = getattr(actor, 'kind', '')
     pattern = getattr(actor, 'pattern', '')
+    if kind == 'hahoe' and pattern == 'DRAW':
+        return Telegraph(attack.warning,start,
+                         (attack.end_x+actor.width/2,start[1]),
+                         min(1,attack.elapsed/attack.data.startup))
     if kind == 'hahoe' and pattern == 'COMBO':
         return None  # 평타는 준비 자세로 예고. 붉은 전체 범위는 후속 스킬 전용.
     if kind == 'ember':

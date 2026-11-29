@@ -124,6 +124,10 @@ class DemoSprites:
         from pico2d import pico2d as p2d
         from attack_telegraph import attack_telegraph, warning_pixels, Telegraph
         if getattr(actor,'kind','')=='hahoe':
+            if actor.pattern=='DRAW':
+                from hahoe_draw_visual import draw
+                draw(actor,camera)
+                return
             from hahoe_visual import draw_cut
             draw_cut(actor,camera)
         cue = attack_telegraph(actor)

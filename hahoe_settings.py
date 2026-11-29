@@ -12,3 +12,10 @@ COMBO = (
     AttackData('Hahoe cross cut', .50, .14, .24, 8, 0, 92, 68),
     AttackData('Hahoe downward cut', .38, .16, .55, 10, 0, 105, 82),
 )
+
+# 귀면 발도 시험값. 이동 거리와 예고 영역은 같은 공격 객체에서 계산한다.
+DRAW_FIRST_DELAY = 8.0
+DRAW_INTERVAL = 9.0  # 종료/다운 취소 후부터 다음 예약까지.
+DRAW_DISTANCE = 300.0
+DRAW_REST = .75
+DRAW_HIT = AttackData('귀면 발도', .95, .36, .85, 24, 0, 100, 76)
