@@ -2,6 +2,7 @@
 from attack import Attack, AttackData
 from boss import Boss, SWING, RUSH
 from monsters import DemoLife
+import hahoe_settings as hahoe
 
 SLASH = AttackData('Hahoe slash', .55, .15, .50, 18, 0, 130, 100)
 THRUST = AttackData('Hahoe thrust', .40, .18, .40, 15, 0, 150, 70)
@@ -35,7 +36,7 @@ class DemoBoss(DemoLife, Boss):
 
 
 class Hahoe(DemoBoss):
-    width, height = 58, 108
+    width, height = hahoe.BODY_WIDTH, hahoe.BODY_HEIGHT
 
     def __init__(self, x=1000, y=100):
         super().__init__(x, y)
@@ -43,26 +44,60 @@ class Hahoe(DemoBoss):
         self.max_hp = self.hp = 300
         self.stagger_limit = 90
         self.pattern = 'SLASH'
+        self.combo_index = None
+        self.motion_age = 0.0
+
+    def on_combat_hit(self):
+        super().on_combat_hit()
+        if self.state in ('DOWN', 'DEAD'):
+            self.combo_index = None
+
+    def begin_cut(self, index):
+        self.combo_index = index
+        self.pattern = 'COMBO'
+        self.attack = Attack(self, hahoe.COMBO[index], combo_index=index)
+        self.state = 'STARTUP'
 
     def update(self, dt, player, world):
+        self.motion_age += dt
         if not self.begin_update(dt, player, world):
+            if player.hp <= 0:
+                self.combo_index = None
             return
         if self.attack:
-            self.advance_pattern(dt, world, 210 if self.pattern == 'THRUST' else 0)
+            # 2타는 실제 ACTIVE 구간에만 짧게 전진. 방향은 연격 전체 고정.
+            a = self.attack
+            if self.combo_index == 1:
+                active_dt = max(0, min(a.elapsed+dt,a.data.startup+a.data.active)
+                                - max(a.elapsed,a.data.startup))
+                delta = a.facing * hahoe.SECOND_STEP_SPEED * active_dt
+                edge = self.x + (self.width+delta if delta > 0 else delta)
+                if any(s.left <= edge <= s.right and abs(s.top-self.y)<6 for s in world.solids):
+                    world.move_x(self, delta)
+            a.advance(dt)
+            self.state = a.phase
+            if a.phase == 'DONE':
+                if self.combo_index == 0:
+                    self.begin_cut(1)
+                else:
+                    self.attack = None
+                    self.combo_index = None
+                    self.state = 'NORMAL'
+                    self.cooldown = hahoe.COMBO_REST
             return
         self.cooldown = max(0, self.cooldown - dt)
         if self.cooldown > 0:
             return
         dx = player.x + player.width / 2 - self.x - self.width / 2
         self.facing = 1 if dx >= 0 else -1
-        if abs(dx) > 215:
+        if abs(dx) > hahoe.ENGAGE_DISTANCE:
             self.state = 'APPROACH'
-            world.move_x(self, self.facing * 130 * dt)
+            world.move_x(self, self.facing * hahoe.APPROACH_SPEED * dt)
             return
-        self.pattern = 'SLASH' if abs(dx) <= 130 else 'THRUST'
-        self.sheet = 'hahoe' if self.pattern == 'SLASH' else 'hahoe_thrust'
-        self.attack = Attack(self, SLASH if self.pattern == 'SLASH' else THRUST)
-        self.state = 'STARTUP'
+        if self.y < player.y+player.height and self.y+self.height > player.y:
+            self.begin_cut(0)
+        else:
+            self.state = 'NORMAL'
 
 
 class Guardian(DemoBoss):

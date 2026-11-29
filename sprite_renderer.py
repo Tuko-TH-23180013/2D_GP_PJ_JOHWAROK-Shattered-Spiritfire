@@ -10,6 +10,10 @@ class DemoSprites:
         self.dummy = p2d.load_image(str(ASSET_ROOT / "dummy.png"))
         self.font = p2d.load_font(str(ASSET_ROOT / "font.ttf"), 18)
         self.monster_images = {}
+        # 보스 접근/첫 공격 중 디스크 로딩으로 프레임이 끊기지 않도록 미리 로드.
+        from hahoe_visual import ROOT as HAHOE_ROOT, ATLAS as HAHOE_ATLAS
+        for name in HAHOE_ATLAS:
+            self.monster_images['hahoe_detail_'+name]=p2d.load_image(str(HAHOE_ROOT/(name+'.png')))
         from stage_portal import ASSET_ROOT as PORTAL_ROOT
         self.portal_image = p2d.load_image(str(PORTAL_ROOT/'portal_atlas.png'))
         self.altar_image = p2d.load_image(str(PORTAL_ROOT/'props.png'))
@@ -59,6 +63,10 @@ class DemoSprites:
         from monster_sprites import CATALOG, pose
         import sdl2
         if monster.death_done:
+            return
+        if monster.kind == 'hahoe':
+            from hahoe_visual import draw
+            draw(self,monster,camera)
             return
         from normal_monster_visual import ATLAS, ROOT, frame, source_rect, geometry, opacity
         if monster.kind in ATLAS:
@@ -115,6 +123,9 @@ class DemoSprites:
     def draw_attack_telegraph(self, actor, camera):
         from pico2d import pico2d as p2d
         from attack_telegraph import attack_telegraph, warning_pixels, Telegraph
+        if getattr(actor,'kind','')=='hahoe':
+            from hahoe_visual import draw_cut
+            draw_cut(actor,camera)
         cue = attack_telegraph(actor)
         from normal_monster_visual import ATLAS
         if getattr(actor,'kind','') in ATLAS:

@@ -11,18 +11,19 @@ class DemoBossTests(unittest.TestCase):
         self.world = World([Rect(0, 0, 1600, 100), Rect(1600, 0, 1640, 720)])
         self.player = Player(600, 100)
 
-    def test_hahoe_distance_selects_pattern(self):
-        for distance, pattern in ((80, 'SLASH'), (180, 'THRUST')):
+    def test_hahoe_approaches_then_starts_combo(self):
+        for distance, expected in ((80, 'STARTUP'), (180, 'APPROACH')):
             boss = Hahoe(500)
             boss.cooldown = 0
             self.player.x = 500 + distance
             boss.update(.01, self.player, self.world)
-            self.assertEqual(boss.pattern, pattern)
+            self.assertEqual(boss.state, expected)
             attack = boss.attack
             boss.hit_flash = .1
             boss.on_combat_hit()
             self.assertIs(boss.attack, attack)
-            self.assertEqual(pose(boss)[1], 2)
+            if attack:
+                self.assertEqual(boss.combo_index,0)
 
     def test_hahoe_down_wake_and_death(self):
         boss = Hahoe(500)

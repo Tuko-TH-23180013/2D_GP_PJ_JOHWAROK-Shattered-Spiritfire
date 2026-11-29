@@ -21,6 +21,8 @@ def attack_telegraph(actor):
     dx = dy = 0
     kind = getattr(actor, 'kind', '')
     pattern = getattr(actor, 'pattern', '')
+    if kind == 'hahoe' and pattern == 'COMBO':
+        return None  # 평타는 준비 자세로 예고. 붉은 전체 범위는 후속 스킬 전용.
     if kind == 'ember':
         # 실제 사거리(속도×수명)와 분리한 짧은 발사 방향 예고.
         start = (actor.x + (actor.width if attack.facing > 0 else 0), start[1])
