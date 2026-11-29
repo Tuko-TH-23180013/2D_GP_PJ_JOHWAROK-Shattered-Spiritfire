@@ -41,7 +41,8 @@ class DemoSprites:
         self.altar_image = p2d.load_image(str(PORTAL_ROOT/'props.png'))
         self.chest_image = p2d.load_image(str(PORTAL_ROOT/'chests.png'))
         from reward_icons import ROOT as ITEM_ROOT
-        self.reward_items=p2d.load_image(str(ITEM_ROOT/'items.png'))
+        self.reward_items = (p2d.load_image(str(ITEM_ROOT/'items.png')),
+                             p2d.load_image(str(ITEM_ROOT.parent/'inscribed_relics.png')))
         from basic_combo_visual import ROOT
         self.basic_combo = p2d.load_image(str(ROOT / 'hero_basic_combo.png'))
         self.basic_fx = p2d.load_image(str(ROOT / 'basic_combo_fx.png'))
@@ -71,7 +72,7 @@ class DemoSprites:
                            for name in ('basic','giant')}
         import sdl2
         sdl2.SDL_SetTextureScaleMode(self.portal_image.texture,sdl2.SDL_ScaleModeNearest)
-        for asset in (self.altar_image,self.chest_image,self.reward_items):
+        for asset in (self.altar_image,self.chest_image,*self.reward_items):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)
         for asset in (self.giant_skill_hero,self.rush_fx,self.skill_hero,self.hero,self.basic_combo,self.basic_fx,self.air_hero,self.giant_hero,self.giant_fx,*self.motion_images.values(),*self.run_images.values(),*self.life_images.values()):
             sdl2.SDL_SetTextureScaleMode(asset.texture,sdl2.SDL_ScaleModeNearest)

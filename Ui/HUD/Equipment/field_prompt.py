@@ -4,12 +4,12 @@ import growth_settings as cfg
 
 def draw(hud, game):
     from pico2d import pico2d as p2d
-    from reward_icons import draw as draw_item,ATLAS,KEYS
+    from reward_icons import draw as draw_item,content
     gear, player = game.gear, game.player
     for drop in gear.drops:
         if drop.consumed or drop is gear.pending:
             continue
-        w,h = ATLAS['frames'][KEYS.index(drop.item_id)]['content'][2:] if drop.item_id in KEYS else (7,7)
+        _,_,w,h = content(drop.item_id)
         size=30*game.camera.zoom
         height=size*h/max(w,h)
         x,y=game.camera.screen_point(drop.x+drop.width/2,drop.y)
