@@ -50,6 +50,7 @@ def draw_residents(game, images):
         x,y = game.camera.screen_point(npc.x,npc.center_y)
         height = width*sprite.h/sprite.w
         npc_idle.draw(game,npc.asset,sprite,(0,0,sprite.w,sprite.h),x,y-height/2,width,height)
+        npc_idle.bubble(game,npc.asset,x,y+height/2)
 
 
 def near_door(game):

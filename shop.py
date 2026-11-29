@@ -152,6 +152,8 @@ def draw_stalls(game):
             npc_idle.draw(game,key,image,(0,0,w,image.h),x,y,height*w/image.h,height)
         else:
             prop(game,key,x,y,height)
+        if key in VOICES:
+            npc_idle.bubble(game,key,x,y+height+28)
         if nearby(game)==key and not game.shop_menu and not game.life:
             game.visuals.hud.text(x,y+height+18,'F  '+name,'F  Shop',centered=True)
 

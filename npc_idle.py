@@ -1,5 +1,43 @@
 """캔버스 아래쪽을 기준으로 발을 고정하고 상체의 기울기와 호흡을 보간한다."""
 from math import sin
+from npc_dialogue import CAST
+from settings import WINDOW_WIDTH
+
+
+FIRST_LINE = {'spirit': 2.5, 'traveler': 6.5, 'cook': 2.5, 'merchant': 6.5}
+INTERVAL = 8.0
+VISIBLE = 2.8
+
+
+def idle_line(key, elapsed):
+    elapsed -= FIRST_LINE[key]
+    if elapsed < 0 or elapsed % INTERVAL >= VISIBLE:
+        return None
+    lines = CAST[key]['idle']
+    return lines[int(elapsed // INTERVAL) % len(lines)]
+
+
+def bubble(game,key,x,head):
+    if (game.life or game.talking_to or game.departure_open or game.shop_menu
+            or game.pause.state or game.gear.open or game.gear.menu.progress
+            or not 0 <= x <= WINDOW_WIDTH):
+        return
+    line = idle_line(key,game.elapsed-game.room_started_at)
+    if not line:
+        return
+    from pico2d import pico2d as p
+    hud = game.visuals.hud
+    glyphs = hud.text_cache.get(hud.small,line)
+    half = glyphs.w / (2*hud.small.raster_scale) + 10
+    center = max(half+3,min(WINDOW_WIDTH-half-3,x))
+    y = min(650, round(head+25))
+    border = (164,139,106)
+    p.draw_rectangle(center-half,y-13,center+half,y+13,25,25,38,filled=True)
+    p.draw_rectangle(center-half,y-13,center+half,y+13,*border)
+    tip = max(center-half+7,min(center+half-7,x))
+    p.draw_line(tip-4,y-13,tip,y-18,*border)
+    p.draw_line(tip,y-18,tip+4,y-13,*border)
+    hud.text(center,y,line,font=hud.small,centered=True)
 
 
 # 주기 속도, 상체 좌우 움직임, 호흡 높이, 공중 상하 폭 (월드 단위)
