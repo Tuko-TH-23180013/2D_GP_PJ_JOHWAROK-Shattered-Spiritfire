@@ -463,6 +463,7 @@ class MapGame(Game):
         from map_route import ROOMS
         from encounter_flow import EncounterFlow
         self.room_index = index
+        self.talking_to = None
         self.life = None
         self.gear.reset_room()
         if self.player.hp > 0:

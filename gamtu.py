@@ -1,5 +1,7 @@
 """장승마을에 들어가기 전 거점과 출정 통로."""
 from pathlib import Path
+from dataclasses import dataclass
+from math import sin
 
 import sdl2
 from pico2d import pico2d as p2d
@@ -19,6 +21,38 @@ ROOMS = {
 ROOT = Path(__file__).resolve().parent / 'Sprite_sheet' / 'Gamtu'
 
 
+@dataclass(frozen=True)
+class Resident:
+    asset: str
+    name: str
+    line: str
+    x: int
+    center_y: int
+    width: int
+
+
+SPIRIT = Resident('spirit', '실 정령', '실이 조금 풀렸구나. 돌아올 자리는 내가 기워 둘게.', 410, 270, 145)
+TRAVELER = Resident('traveler', '떠돌이 도깨비', '저 문 너머가 장승마을이여. 오늘따라 개 짖는 소리도 없구먼.', 916, 145, 102)
+RESIDENTS = (SPIRIT, TRAVELER)
+
+
+def nearby_resident(game):
+    if game.room_index == HOME and game.player.y < 145:
+        center = game.player.x + game.player.width / 2
+        return next((npc for npc in RESIDENTS if abs(center - npc.x) <= 60), None)
+
+
+def draw_residents(game, images):
+    for npc in RESIDENTS:
+        if npc.asset not in images:
+            images[npc.asset] = p2d.load_image(str(ROOT / (npc.asset + '.png')))
+        sprite = images[npc.asset]
+        rise = 3 * sin(game.elapsed * 2) if npc is SPIRIT else 0
+        width = npc.width * game.camera.zoom
+        sprite.draw(*game.camera.screen_point(npc.x, npc.center_y + rise),
+                    width, width * sprite.h / sprite.w)
+
+
 def near_door(game):
     gate = game.stage.boss_entrance
     player = game.player
@@ -27,10 +61,18 @@ def near_door(game):
 
 
 def update(game, dt):
+    game.elapsed += dt
     if game.life:
         game.update_life(dt)
         return
     keys = game.inputs
+    if game.talking_to:
+        if sdl2.SDLK_f in keys.pressed:
+            game.talking_to = None
+        return
+    if sdl2.SDLK_f in keys.pressed and nearby_resident(game):
+        game.talking_to = nearby_resident(game)
+        return
     if sdl2.SDLK_f in keys.pressed and near_door(game):
         game.enter_room(game.room_index + 1, hp=game.player.hp, weapon=game.player.weapon)
         return
@@ -61,12 +103,25 @@ def draw(game):
     p2d.clear_canvas()
     images[game.room_index].draw(width / 2 - camera.x * camera.zoom, WINDOW_HEIGHT / 2,
                                 width, WINDOW_HEIGHT)
+    if home:
+        draw_residents(game, images)
     if game.life:
         draw_life(visuals.life_images, game.life, camera)
     else:
         visuals.draw_dash_effect(game.player, game.hero_animation, camera)
         visuals.draw_hero(game.player, game.hero_animation, camera)
-        if near_door(game):
+        npc = nearby_resident(game)
+        if game.talking_to:
+            from equipment_ui import frame
+            frame((245, 32, 1035, 150))
+            hud = visuals.hud
+            hud.text(275, 124, game.talking_to.name, game.talking_to.asset)
+            hud.text(275, 83, game.talking_to.line, game.talking_to.line)
+            hud.text(916, 55, 'F  닫기', 'F  Close')
+        elif npc:
+            x, y = camera.screen_point(npc.x, 210)
+            visuals.hud.text(x, y, 'F  대화', 'F  Talk', centered=True)
+        elif near_door(game):
             x, y = camera.screen_point(game.stage.boss_entrance.left + 45, 210)
             visuals.hud.text(x, y, 'F  출정길로' if home else 'F  장승마을 입장',
                              'F  Depart' if home else 'F  Enter village', centered=True)
