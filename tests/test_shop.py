@@ -40,7 +40,20 @@ class ShopTests(unittest.TestCase):
         m.trade(g,'reroll')
         m.trade(g,'meal')
         self.assertEqual(g.player.hp,g.player.max_hp)
-        self.assertEqual(g.rewards.gold,200-shop.MEAL_PRICE-shop.REROLL_BASE)
+        self.assertEqual(g.rewards.gold,200-shop.MEALS[0][1]-shop.REROLL_BASE)
+
+    def test_all_dishes_share_one_purchase(self):
+        for i,(_,price,amount) in enumerate(shop.MEALS):
+            g = MapGame()
+            g.enter_room(4,hp=10)
+            market = g.shops[4]
+            g.rewards.gold = price-1
+            market.trade(g,'meal',i)
+            self.assertFalse(market.meal_sold)
+            g.rewards.gold = 200
+            market.trade(g,'meal',i)
+            market.trade(g,'meal',(i+1)%len(shop.MEALS))
+            self.assertEqual((g.player.hp,g.rewards.gold),(10+amount,200-price))
 
     def test_full_slots_deliver_once_only_purchased_drops_settle(self):
         g,m = self.game,self.market

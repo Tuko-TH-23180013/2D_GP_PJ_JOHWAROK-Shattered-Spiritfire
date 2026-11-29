@@ -9,8 +9,7 @@ from reward_system import heal
 from reward_chest_ui import inside
 
 ITEM_PRICE = 25
-MEAL_PRICE = 40
-MEAL_HP = 40
+MEALS = (('조죽', 20, 20), ('버섯장국', 40, 40), ('생선구이 한상', 65, 70))
 REROLL_BASE = 10
 REROLL_STEP = 5
 DRAW_PRICE = 15
@@ -40,7 +39,10 @@ class Shop:
 
     def trade(self, game, stall, index=0):
         wallet = game.rewards
-        price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'meal': MEAL_PRICE, 'draw': DRAW_PRICE}[stall]
+        if stall == 'meal':
+            name, price, recovery = MEALS[index]
+        else:
+            price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'draw': DRAW_PRICE}[stall]
         if stall == 'draw' and self.draws >= DRAW_LIMIT:
             return '이곳의 뽑기 기회를 모두 사용했습니다'
         if stall == 'items' and index in self.sold or stall == 'meal' and self.meal_sold:
@@ -64,9 +66,9 @@ class Shop:
                 self.draws += 1
                 result = ITEMS[key].name + ' · ' + result
         elif stall == 'meal':
-            amount = heal(game.player, MEAL_HP)
+            amount = heal(game.player, recovery)
             self.meal_sold = True
-            result = f'버섯장국을 먹고 체력을 {amount:g} 회복했습니다'
+            result = f'{name} · 체력을 {amount:g} 회복했습니다'
         else:
             candidates = [key for key in ITEMS if key not in self.stock]
             self.stock = random.sample(candidates if len(candidates) >= 3 else list(ITEMS), 3)
@@ -84,7 +86,7 @@ def nearby(game):
 
 
 def cards(stall):
-    if stall == 'items':
+    if stall in ('items','meal'):
         return [(245+i*272, 220, 490+i*272, 482) for i in range(3)]
     return [(440, 220, 840, 482)]
 
@@ -174,7 +176,7 @@ def draw_menu(hud,game):
     stall = game.shop_menu
     shop = game.shops[game.room_index]
     if stall in VOICES:
-        name, lines = VOICES[stall]
+        name = VOICES[stall][0]
         frame((245,32,1035,150))
         hud.text(275,124,name)
         hud.text(275,83,game.shop_message)
@@ -206,10 +208,16 @@ def draw_menu(hud,game):
             if key in slots:
                 hud.text(x,272,'보유 중',centered=True,font=hud.small)
             cost = '품절' if i in shop.sold else f'구매  {ITEM_PRICE} 골드'
+        elif stall=='meal':
+            name, price, recovery = MEALS[i]
+            food_sprite(game,i+1,x,411,110)
+            hud.text(x,324,name,centered=True)
+            hud.text(x,291,f'체력 +{recovery}',centered=True)
+            cost = '식사 완료' if shop.meal_sold else f'먹기  {price} 골드'
         else:
             prop(game,stall,x,349,103)
-            meal = stall=='meal'
-            hud.text(x,320,f'버섯장국 · 즉시 체력 {MEAL_HP} 회복' if meal else f'무작위 유물 하나 · 남은 기회 {DRAW_LIMIT-shop.draws}회',centered=True)
-            cost = ('품절' if shop.meal_sold else f'구매  {MEAL_PRICE} 골드') if meal else ('기회 소진' if shop.draws>=DRAW_LIMIT else f'뽑기  {DRAW_PRICE} 골드')
+            hud.text(x,320,f'무작위 유물 하나 · 남은 기회 {DRAW_LIMIT-shop.draws}회',centered=True)
+            cost = '기회 소진' if shop.draws>=DRAW_LIMIT else f'뽑기  {DRAW_PRICE} 골드'
         hud.text(x,244,cost,centered=True,color=(238,196,117))
-    hud.text(704,177,game.shop_message or '상품을 클릭해 거래합니다',centered=True)
+    hint = '이 식탁에서는 세 음식 중 하나만 먹을 수 있습니다' if stall=='meal' else '상품을 클릭해 거래합니다'
+    hud.text(640,177,game.shop_message or hint,centered=True)
