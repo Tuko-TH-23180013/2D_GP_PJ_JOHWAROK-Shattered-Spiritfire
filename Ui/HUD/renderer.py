@@ -148,6 +148,8 @@ class HUD:
             self.text(640, 405, '혼불이 꺼졌습니다', 'YOU DIED', centered=True, color=(255, 170, 180))
             self.text(640, 316, 'R 새 판 시작', 'R new run', centered=True, font=self.small)
         elif hasattr(game, 'room_index'):
+            if game.stage.category == 'main':
+                return
             gate = game.stage.boss_entrance
             label_y=gate.bottom-24 if game.stage.category=='normal' else gate.top+24
             x, y = game.camera.screen_point((gate.left + gate.right) / 2, label_y)
