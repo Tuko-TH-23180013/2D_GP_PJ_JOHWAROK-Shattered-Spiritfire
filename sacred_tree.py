@@ -6,6 +6,9 @@ from world import Rect
 from combat_system import overlaps
 from demo_bosses import Guardian
 
+ENTRANCE_SECONDS = 4.8
+REVEAL_TIME = 2.35
+
 MOVES = { # windup, active, recovery, damage
     'SWING': (.80,.20,.85,19), 'STEP': (.85,.58,.75,21),
     'BITE': (.85,.30,.85,23), 'GRASP': (1.05,.35,1.1,31),
@@ -201,7 +204,7 @@ class SacredTree(Guardian):
         if not self.begin_update(dt,player,world):return
         if self.scene:
             self.scene_time+=dt
-            if self.scene_time >= (3.4 if self.scene=='fusion' else 2.5):
+            if self.scene_time >= (3.4 if self.scene=='fusion' else ENTRANCE_SECONDS):
                 self.scene=None
                 self.invulnerable=False
                 self.cooldown=.7
@@ -284,7 +287,7 @@ class SacredTree(Guardian):
                 lift=0.
                 if self.scene=='entrance':
                     # The wrist nearest the gate answers first, then the far wrist.
-                    t = max(0, min(1, (self.scene_time-(.42 if side<0 else .78))/1.45))
+                    t = max(0, min(1, (self.scene_time-REVEAL_TIME-(0 if side<0 else .36))/1.45))
                     lift = 62*sin(pi*t)**2
                 if self.attack and self.attack.move!='STEP' and self.attack.facing==side:
                     a=self.attack

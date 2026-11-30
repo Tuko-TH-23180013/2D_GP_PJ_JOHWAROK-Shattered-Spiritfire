@@ -319,6 +319,9 @@ class Game:
                 from hahoe_intro import draw_actor
                 draw_actor(self.visuals,self)
                 continue
+            if getattr(enemy,'scene',None)=='entrance':
+                self.visuals.draw_monster(enemy,self.camera)
+                continue
             self.visuals.draw_attack_telegraph(enemy, self.camera)
             from skill_stun_visual import draw as draw_skill_stun
             draw_skill_stun(enemy,self.camera)
@@ -803,7 +806,12 @@ class MapGame(Game):
                 self.world.move_x(self.player, 85*walk_time)
                 self.player.grounded = True
                 self.hero_animation.update(self.player, dt, old_x)
-                progress = min(1,(self.boss.scene_time+dt)/2.5)
+                from sacred_tree import ENTRANCE_SECONDS, REVEAL_TIME
+                from math import sin, cos
+                age=self.boss.scene_time+dt
+                pulse=max(0,1-abs(age-REVEAL_TIME)/.24)
+                self.camera.shake=(sin(age*104)*4*pulse,cos(age*91)*3*pulse)
+                progress = min(1,age/ENTRANCE_SECONDS)
                 self.camera.zoom = self.stage.camera_zoom*(.86+.14*progress*progress*(3-2*progress))
             self.boss.update(dt,self.player,self.world)
             self.boss.sync_limbs(self.world,self.player)

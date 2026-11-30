@@ -180,6 +180,19 @@ class HUD:
                  play_time(game.play_seconds), victory=True)
             draw_pause(self, game)
             return
+        if getattr(game.boss,'scene',None)=='entrance':
+            from sacred_tree import ENTRANCE_SECONDS, REVEAL_TIME
+            from pico2d import pico2d as canvas
+            from pause_menu import draw as draw_pause
+            age=game.boss.scene_time
+            bar=round(54*max(0,min(1,age/.4,(ENTRANCE_SECONDS-age)/.45)))
+            if bar:
+                canvas.draw_rectangle(0,720-bar,1280,720,4,7,14,filled=True)
+                canvas.draw_rectangle(0,0,1280,bar,4,7,14,filled=True)
+            if REVEAL_TIME+.65 < age < ENTRANCE_SECONDS-.35:
+                self.text(640,545,'잠식된 신수목','The Corrupted Guardian Tree',centered=True,font=self.title)
+            draw_pause(self,game)
+            return
         if getattr(game,'intro',None) is not None:
             from hahoe_intro import draw_overlay
             from pause_menu import draw as draw_pause

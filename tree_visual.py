@@ -104,7 +104,21 @@ def draw(image,arm,sled,rope,b,camera):
     phase=b.phase_number
     pose=0
     if b.scene=='entrance':
-        pose=1 if .65<b.scene_time<1.8 else 0
+        from sacred_tree import REVEAL_TIME
+        age=b.scene_time
+        center=b.x+b.width/2
+        if .8 < age < REVEAL_TIME:
+            gather=(age-.8)/(REVEAL_TIME-.8)
+            for i in range(13):
+                angle=i*2.4+gather*.6
+                x=center+sin(angle)*(1-gather)*205
+                y=b.y+155+sin(angle+1.57)*(1-gather)*100
+                radius=(2+i%3)*min(1,gather*4)
+                p.draw_rectangle(*camera.screen_rect(x-radius,y-radius,x+radius,y+radius),
+                                 143,205,211,filled=True)
+        if age < REVEAL_TIME:
+            return
+        pose=1 if age<REVEAL_TIME+1.35 else 0
     elif b.scene=='fusion':
         phase=1 if b.scene_time<1.3 else 2
         pose=2 if b.scene_time>1.3 else 1
@@ -121,7 +135,8 @@ def draw(image,arm,sled,rope,b,camera):
     if b.hp<=0:
         height*=1-.55*min(1,b.death_age/.8)
     sx,sy=camera.screen_point(c,b.y+height*.47)
-    SDL_SetTextureColorMod(image.texture,255,160 if b.hit_flash>0 else 255,150 if b.hit_flash>0 else 255)
+    light=min(1,.18+max(0,b.scene_time-REVEAL_TIME)*1.8) if b.scene=='entrance' else 1
+    SDL_SetTextureColorMod(image.texture,int(255*light),160 if b.hit_flash>0 else int(255*light),150 if b.hit_flash>0 else int(255*light))
     flip='h' if a and a.move!='STEP' and a.facing>0 and phase==1 else ''
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
@@ -129,10 +144,10 @@ def draw(image,arm,sled,rope,b,camera):
         wrist=b.limbs[0]
         lift=wrist.top-b.y-83
         grip=(wrist.left+wrist.right)/2
-        release=max(0,min(1,(b.scene_time-1.65)/.82))
+        release=max(0,min(1,(b.scene_time-3.88)/.82))
         draw_rope(rope,camera,(32,b.y+140),(grip,wrist.top),
                   max(4,45-lift*.66),8,release if release else None)
-    SDL_SetTextureColorMod(arm.texture,159,155,179)
+    SDL_SetTextureColorMod(arm.texture,int(159*light),int(155*light),int(179*light))
     for i,ledge in enumerate(b.limbs):
         width=(ledge.right-ledge.left)*1.34
         arm_height=width*.34
