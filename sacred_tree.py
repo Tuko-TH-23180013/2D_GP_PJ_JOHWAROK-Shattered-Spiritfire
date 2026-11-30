@@ -282,6 +282,10 @@ class SacredTree(Guardian):
         if self.hp>0:
             for side in (-1,1):
                 lift=0.
+                if self.scene=='entrance':
+                    # The wrist nearest the gate answers first, then the far wrist.
+                    t = max(0, min(1, (self.scene_time-(.42 if side<0 else .78))/1.45))
+                    lift = 62*sin(pi*t)**2
                 if self.attack and self.attack.move!='STEP' and self.attack.facing==side:
                     a=self.attack
                     lift=sin(pi*min(1,a.elapsed/a.data.startup))*42 if a.phase=='STARTUP' else 0.

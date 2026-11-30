@@ -125,6 +125,13 @@ def draw(image,arm,sled,rope,b,camera):
     flip='h' if a and a.move!='STEP' and a.facing>0 and phase==1 else ''
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
+    if b.scene=='entrance' and b.limbs:
+        wrist=b.limbs[0]
+        lift=wrist.top-b.y-83
+        grip=(wrist.left+wrist.right)/2
+        release=max(0,min(1,(b.scene_time-1.65)/.82))
+        draw_rope(rope,camera,(32,b.y+140),(grip,wrist.top),
+                  max(4,45-lift*.66),8,release if release else None)
     SDL_SetTextureColorMod(arm.texture,159,155,179)
     for i,ledge in enumerate(b.limbs):
         width=(ledge.right-ledge.left)*1.34

@@ -15,6 +15,12 @@ def draw(game, gate):
         p.draw_rectangle(*rect, *color, filled=True)
 
     progress = min(1, game.gate_opening.age / OPEN_SECONDS)
+    from tree_rope import draw as draw_rope
+    approach = max(0, min(1, (game.player.x-center+430)/320))
+    tension = approach*approach*(3-2*approach)
+    draw_rope(game.visuals.tree_rope, game.camera,
+              (center-410,gate.bottom+205), (center-48,gate.bottom+134),
+              58-46*tension, 6)
     spread = cos(progress*progress*(3-2*progress)*pi/2)
     block(-46, 0, 46, 104, (15, 21, 28))
     block(-52, 0, 52, 4, (110, 110, 104))
