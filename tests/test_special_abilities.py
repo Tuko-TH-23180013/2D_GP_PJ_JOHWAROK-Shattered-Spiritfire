@@ -44,7 +44,7 @@ class AbilityTests(unittest.TestCase):
         self.assertTrue(p.abilities.use(p, world))
         self.assertAlmostEqual(p.damage_multiplier, 1.55)
         self.assertEqual(p.damage_reduction, .25)
-        self.assertEqual(p.hurt_bounds.top-p.y, p.height*cfg.GIANT_SCALE)
+        self.assertEqual(p.hurt_bounds.top-p.y, 78*cfg.GIANT_SCALE)
         attack = Attack(p, BASIC_COMBO[0])
         self.assertEqual(attack.bounds.right-attack.bounds.left, 75*cfg.GIANT_SCALE)
         p.update(cfg.GIANT_DURATION, 0, False, world)

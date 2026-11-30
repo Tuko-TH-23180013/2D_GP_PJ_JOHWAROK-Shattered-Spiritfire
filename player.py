@@ -77,9 +77,13 @@ class Player:
 
     @property
     def hurt_bounds(self):
-        half = self.width * self.body_scale / 2
-        center = self.x + self.width / 2
-        return Rect(center-half, self.y, center+half, self.y+self.height*self.body_scale)
+        # 이동 시트의 발 피벗과 기준 몸 높이 82를 사용한다. 장식·무기는 제외한다.
+        low = self.dash_remaining > 1e-9
+        width, height = (48, 54) if low else (38, 78)
+        direction = self.dash_direction if low else self.facing
+        center = self.x + self.width/2 + (7 if low else 0)*direction*self.body_scale
+        half = width*self.body_scale/2
+        return Rect(center-half,self.y,center+half,self.y+height*self.body_scale)
 
     @property
     def bounds(self):
