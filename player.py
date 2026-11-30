@@ -18,8 +18,7 @@ class Player:
     def __init__(self, x=120.0, y=100.0, weapon="basic"):
         if weapon not in WEAPONS:
             raise ValueError(f"알 수 없는 무기: {weapon}")
-        self.tempered_form = None
-        self.temper_level = 0
+        self.temper_levels = {}
         self.weapon = weapon
         self.team = "player"
         self.max_hp = self.hp = 100
@@ -58,6 +57,10 @@ class Player:
         self.skills = CombatSkills()
         self.refresh_stats()
 
+    @property
+    def temper_level(self):
+        return self.temper_levels.get(self.weapon, 0)
+
     def refresh_stats(self):
         import growth_settings as cfg
         stats = self.equipment.calculate()
@@ -65,8 +68,7 @@ class Player:
         self.max_hp = cfg.BASE_HP + stats.hp
         self.hp = min(self.hp, self.max_hp)  # 장착으로 무료 회복하지 않는다.
         self.damage_multiplier = 1 + stats.attack + (cfg.GIANT_DAMAGE if giant else 0)
-        if self.weapon == self.tempered_form:
-            self.damage_multiplier += cfg.TEMPER_ATTACK_BONUSES[self.temper_level]
+        self.damage_multiplier += cfg.TEMPER_ATTACK_BONUSES[self.temper_level]
         self.stagger_multiplier = 1 + stats.stagger
         self.damage_reduction = min(cfg.DAMAGE_REDUCTION_CAP, stats.reduction +
                                     (cfg.GIANT_REDUCTION if giant else 0))
@@ -118,6 +120,8 @@ class Player:
         weapon = WEAPONS[self.weapon]
         data = weapon.air if airborne else weapon.combo[combo_index]
         self.attack = Attack(self, data, airborne, 0 if airborne else combo_index)
+        if not airborne and combo_index == len(weapon.combo)-1:
+            self.attack.resonance = True
         self.attack_queued = False
         self.end_dash_invulnerability()
 

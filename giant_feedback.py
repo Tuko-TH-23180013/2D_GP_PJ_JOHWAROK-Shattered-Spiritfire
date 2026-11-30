@@ -11,12 +11,18 @@ class GiantFeedback:
         self.hits=[]
         self.basic_hits=[]
         self.normal_hits=[]
+        self.temper_hits=[]
         self.stop=0.
         self.shake_time=0.
         self.clock=0.
         self.attack=None
 
     def hit(self,attack,target,kind):
+        level = getattr(attack.owner,'temper_level',0)
+        if level and (getattr(attack,'resonance',False) or kind in ('giant_thrust','giant_slam_hit')):
+            b = getattr(target,'hurt_bounds',target.bounds)
+            x = b.left if attack.facing > 0 else b.right
+            self.temper_hits.append((x,(b.bottom+b.top)/2,0.,attack.owner.weapon,level))
         if kind is None:
             from weapon_data import WEAPONS
             weapon=getattr(attack.owner,'weapon',None)
@@ -53,6 +59,7 @@ class GiantFeedback:
                          if age+dt<(.16 if k=='flurry' else .22)]
         self.normal_hits=[(x,y,age+dt,w,f) for x,y,age,w,f in self.normal_hits
                           if age+dt<(.10 if w=='basic' else .12)]
+        self.temper_hits = [(x,y,age+dt,w,l) for x,y,age,w,l in self.temper_hits if age+dt < .2]
         return stopped
 
     @property

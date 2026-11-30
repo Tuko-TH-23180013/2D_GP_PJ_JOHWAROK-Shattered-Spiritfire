@@ -203,5 +203,6 @@ class FieldEquipment:
     def select_form(self, game, form):
         if self.open and form in self.unlocked_forms and self.can_change_form(game):
             game.player.weapon = form
+            game.player.refresh_stats()
             return True
         return False

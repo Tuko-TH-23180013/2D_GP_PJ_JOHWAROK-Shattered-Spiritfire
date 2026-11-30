@@ -35,7 +35,10 @@ class CombatSkills:
             if not self.available(p) or self.giant_a_cooldown>1e-9:return False
             self.kind,self.age,self.direction='giant_thrust',0.,p.facing
             self.giant_a_cooldown=giant.A_COOLDOWN
-            p.attack=Attack(p,giant.A_HIT,not p.grounded)
+            from dataclasses import replace
+            from growth_settings import TEMPER_RESONANCE
+            hit = replace(giant.A_HIT, reach=giant.A_HIT.reach*(1+TEMPER_RESONANCE[p.temper_level]))
+            p.attack=Attack(p,hit,not p.grounded)
             p.attack_queued=False
             p.end_dash_invulnerability()
             return True
@@ -49,6 +52,7 @@ class CombatSkills:
     def next_hit(self, p):
         p.attack = Attack(p, cfg.A_HITS[self.hit_index], not p.grounded,
                           self.hit_index % 3)
+        p.attack.resonance = self.hit_index == len(cfg.A_HITS)-1
         p.attack_queued = False
         p.end_dash_invulnerability()
 
@@ -96,6 +100,7 @@ class CombatSkills:
                           lerp(cfg.S_HEIGHT),cfg.S_HITSTUN,
                           cfg.S_FULL_CHARGE_STUN if self.power >= 1 else 0)
         p.attack = Attack(p,data,not p.grounded)
+        p.attack.resonance = self.power >= 1
         p.attack_queued = False
         return True
 

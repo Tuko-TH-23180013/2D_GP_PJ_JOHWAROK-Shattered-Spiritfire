@@ -10,7 +10,9 @@ class LandingAttack(Attack):
         self.fall_distance=max(0,fall_distance)
         self.fall_bonus=min(cfg.S_FALL_BONUS_CAP,self.fall_distance/100*cfg.S_FALL_BONUS_PER_100)
         damage=int(cfg.S_HIT.damage*(1+self.fall_bonus)+.5)
-        super().__init__(owner,replace(cfg.S_HIT,damage=damage))
+        from growth_settings import TEMPER_RESONANCE
+        extra = TEMPER_RESONANCE[owner.temper_level] * min(1, .4+self.fall_distance/400)
+        super().__init__(owner,replace(cfg.S_HIT,damage=damage,reach=cfg.S_HIT.reach*(1+extra)))
         self.center=owner.x+owner.width/2
         self.ground=owner.y
         self.scale=owner.body_scale

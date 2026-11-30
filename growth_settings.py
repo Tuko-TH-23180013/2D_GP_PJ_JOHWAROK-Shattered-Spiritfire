@@ -21,4 +21,5 @@ BLINK_COOLDOWN = 5.0
 
 
 TEMPER_STAGES = ("기본", "1단", "2단", "최종")
-TEMPER_ATTACK_BONUSES = (0, .15, .25, .40)  # 출정 단련 시험값
+TEMPER_ATTACK_BONUSES = (0, .08, .14, .20)  # 출정 단련 시험값
+TEMPER_RESONANCE = (0, .10, .20, .35)  # 마무리 피해 또는 기술 사거리 증가율

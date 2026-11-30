@@ -242,6 +242,10 @@ def draw_skill_slots(hud,game):
         hud.text(770,460,'현재 폼의 이 스킬은 아직 구현되지 않았습니다.',
                  'This skill is not implemented for the current form.',font=hud.small,color=MUTED)
         return
+    from shop import temper_help
+    level = game.player.temper_level
+    hint = temper_help(game.player.weapon)[1 if hover=="A" else 2] if level else "화로에서 방망이를 단련하세요"
+    hud.text(770,211,f"단련 {cfg.TEMPER_STAGES[level]} · {hint}",font=hud.small,color=GOLD)
     remaining,charges,_=state(game.player,info)
     status=(f'남은 횟수 {charges}/{info.max_charges()} · 다음 회복 {remaining:.1f}초'
             if charges is not None else f'남은 재사용 시간 {remaining:.1f}초')
@@ -275,6 +279,12 @@ def draw_loadout_help(hud,game):
              'Space to switch' if action.startswith('form:') else 'Shift to use',font=hud.small,color=CYAN)
     for i,(ko,en) in enumerate(lines):
         hud.text(770,440-i*30,ko,en,font=hud.small)
+    if action.startswith('form:'):
+        from shop import temper_help
+        form = action.split(':')[1]
+        level = game.player.temper_levels.get(form,0)
+        hint = temper_help(form)[0] if level else "화로에서 방망이를 단련하세요"
+        hud.text(770,244,f"단련 {cfg.TEMPER_STAGES[level]} · {hint}",font=hud.small,color=GOLD)
     hud.text(770,210,'클릭하면 장착합니다.' if game.gear.can_change_form(game) else '전투가 끝나면 장착을 바꿀 수 있습니다.',
              'Click to equip.' if game.gear.can_change_form(game) else 'You can change equipment after combat.',
              font=hud.small,color=CYAN)

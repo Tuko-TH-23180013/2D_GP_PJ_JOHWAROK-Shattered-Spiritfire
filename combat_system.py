@@ -53,6 +53,9 @@ class CombatSystem:
                     skills.feedback.hit(attack,target,skills.kind)
                 damage = (attack.data.damage * getattr(attack.owner, 'damage_multiplier', 1)
                           * (1 - getattr(target, 'damage_reduction', 0)))
+                if getattr(attack, "resonance", False):
+                    from growth_settings import TEMPER_RESONANCE
+                    damage *= 1 + TEMPER_RESONANCE[attack.owner.temper_level]
                 # 시험 정책: 최종 피해만 사사오입, 내부 HP는 정수로 유지.
                 target.hp = max(0, target.hp - max(0, int(damage + .5)))
                 target.hit_flash = 0.12

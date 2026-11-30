@@ -519,8 +519,7 @@ class MapGame(Game):
                              follow_screen_y=440 if self.stage.height > 720 else 620)
         switch_cooldown = self.player.switch_cooldown
         self.player = Player(*self.stage.start_position, weapon=weapon)
-        self.player.tempered_form = self.rewards.tempered_form
-        self.player.temper_level = self.rewards.temper_level
+        self.player.temper_levels = self.rewards.temper_levels
         self.player.switch_cooldown = switch_cooldown
         if index < 0:
             self.camera.vertical_follow = False
@@ -574,8 +573,7 @@ class MapGame(Game):
         self.gear.unlocked_forms = unlocked_forms
         self.abilities = Abilities()
         self.rewards.reset_run()
-        self.player.tempered_form = None
-        self.player.temper_level = 0
+        self.player.temper_levels = self.rewards.temper_levels
         self.saved_room = None
         self.revive_available = False
         self.retry_room = None

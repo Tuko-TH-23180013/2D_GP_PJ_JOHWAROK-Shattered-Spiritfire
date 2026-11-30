@@ -84,16 +84,14 @@ class RewardSystem:
         self.gold = 0
         self.gains = {}
         self.scrap = 0
-        self.tempered_form = None
-        self.temper_level = 0
+        self.temper_levels = {}
         self.scrap_altars = set()
         self.jade = 0
         self.reset_room()
 
     def reset_run(self):
         self.scrap = 0
-        self.tempered_form = None
-        self.temper_level = 0
+        self.temper_levels = {}
         self.scrap_altars = set()
         self.gains.clear()
         self.gold = 0

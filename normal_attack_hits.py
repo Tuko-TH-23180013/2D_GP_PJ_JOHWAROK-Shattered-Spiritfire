@@ -4,6 +4,16 @@ from pico2d import pico2d as p2d
 
 
 def draw(player,camera):
+    for x,y,age,form,level in player.skills.feedback.temper_hits:
+        fade = 1-age/.2
+        radius = 7+age*70+level*2
+        color = (100,230,255) if form=='basic' else (255,173,85)
+        for i in range(3+level):
+            angle = i*math.tau/(3+level)
+            dx,dy = math.cos(angle),math.sin(angle)
+            start = camera.screen_point(x+dx*radius,y+dy*radius)
+            end = camera.screen_point(x+dx*(radius+5*fade),y+dy*(radius+5*fade))
+            p2d.draw_line(*start,*end,*(int(c*fade) for c in color))
     for x,y,age,weapon,facing in player.skills.feedback.normal_hits:
         heavy=weapon=='giant'
         duration=.12 if heavy else .10

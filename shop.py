@@ -21,7 +21,14 @@ REVEAL_SECONDS = .65
 STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
           'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
 FORGE = (225, 150, 507, 201)
-FORMS = (("basic", "기본 방망이"), ("giant", "거대 방망이"))
+TEMPER_HELP = {
+    'basic': ('연속 평타의 마지막 타격 강화', '귀무 난타의 마무리 강화', '완충 폭쇄 명중 강화'),
+    'giant': ('지상 2타 내려찍기 강화', '찌르기가 더 멀리 닿음', '낙하 높이에 따라 착지 범위 확대'),
+}
+
+def temper_help(form):
+    return TEMPER_HELP.get(form, ('평타 피해 증가', '기술 피해 증가', '기술 피해 증가'))
+
 REFRESH = (475, 521, 674, 565)
 VOICES = ('cook', 'merchant')
 CLOSE = (928, 521, 1020, 565)
@@ -45,19 +52,18 @@ class Shop:
     def trade(self, game, stall, index=0):
         wallet = game.rewards
         if stall == 'forge':
-            form, name = FORMS[index]
-            if wallet.tempered_form and wallet.tempered_form != form:
-                return '이번 출정에는 한 자루만 단련할 수 있습니다'
-            if wallet.temper_level == len(TEMPER_STAGES)-1:
+            form = getattr(game,"forge_preview",game.player.weapon)
+            if form not in game.gear.unlocked_forms:
+                return "해금한 방망이를 선택하세요"
+            level = wallet.temper_levels.get(form,0)
+            if level == len(TEMPER_STAGES)-1:
                 return '최종 단련을 마쳤습니다'
             if wallet.scrap < 1:
                 return '도깨비 쇳조각이 부족합니다'
-            wallet.temper_level += 1
-            game.player.temper_level = wallet.temper_level
+            wallet.temper_levels[form] = level + 1
             wallet.scrap -= 1
-            wallet.tempered_form = game.player.tempered_form = form
             game.player.refresh_stats()
-            return f'{name} {TEMPER_STAGES[wallet.temper_level]} 단련 완료'
+            return f'방망이 {TEMPER_STAGES[level+1]} 단련 완료'
         if stall == 'meal':
             name, price, recovery = MEALS[index]
         else:
@@ -107,7 +113,7 @@ def nearby(game):
 
 def cards(stall):
     if stall == 'forge':
-        return [(290,230,620,460),(660,230,990,460)]
+        return [(484,220,796,275)]
     if stall in ('items','meal'):
         return [(245+i*272, 220, 490+i*272, 482) for i in range(3)]
     return [(440, 220, 840, 482)]
@@ -132,10 +138,17 @@ def update_menu(game,dt):
     for point in inputs.clicks:
         if game.shop_menu=='items' and inside(point,FORGE):
             game.shop_menu = 'forge'
+            game.forge_preview = game.player.weapon
             game.shop_message = ''
             return
         if game.shop_menu=='items' and inside(point,REFRESH):
             game.shop_message = game.shops[game.room_index].trade(game,'reroll')
+            return
+        if game.shop_menu == 'forge' and inside(point,(790,410,987,452)):
+            forms = game.gear.unlocked_forms
+            current = getattr(game,'forge_preview',game.player.weapon)
+            game.shop_message = ""
+            game.forge_preview = forms[(forms.index(current)+1) % len(forms)]
             return
         for index,rect in enumerate(cards(game.shop_menu)):
             if inside(point, rect):
@@ -243,22 +256,21 @@ def draw_menu(hud,game):
         hud.text(690,542,f'쇳조각  {game.rewards.scrap}')
         frame(CLOSE)
         hud.text(974,543,'닫기',centered=True)
-        for (form,name),rect in zip(FORMS,cards(stall)):
-            frame(rect)
-            x = (rect[0]+rect[2])/2
-            hud.text(x,395,name,centered=True,font=hud.title)
-            wallet = game.rewards
-            level = wallet.temper_level if wallet.tempered_form == form else 0
-            hud.text(x,343,f'{TEMPER_STAGES[level]} · 공격력 +{TEMPER_ATTACK_BONUSES[level]:.0%}',centered=True)
-            if wallet.tempered_form and wallet.tempered_form != form:
-                label = '다른 방망이 단련 중'
-            elif level + 1 == len(TEMPER_STAGES):
-                label = '최종 단련 완료'
-            else:
-                hud.text(x,305,f'다음 {TEMPER_STAGES[level+1]} · +{TEMPER_ATTACK_BONUSES[level+1]:.0%}',centered=True)
-                label = '단련 · 쇳조각 1개'
-            hud.text(x,268,label,centered=True)
-        hud.text(640,178,game.shop_message or '이번 출정에 단련할 한 자루를 선택하세요',centered=True)
+        from loadout_help import describe
+        form = getattr(game,'forge_preview',game.player.weapon)
+        name,_,icon,_ = describe('form:'+form)
+        level = game.rewards.temper_levels.get(form,0)
+        hud.asset(icon,345,405,86,86)
+        hud.text(415,445,f'{name} · {TEMPER_STAGES[level]}',font=hud.title)
+        hud.text(415,408,f'이 폼의 평타·기술 피해 +{TEMPER_ATTACK_BONUSES[level]:.0%}')
+        frame((790,410,987,452))
+        hud.text(888,431,'다른 방망이 선택',centered=True)
+        for i,(slot,line) in enumerate(zip(('본체','A','S'),temper_help(form))):
+            hud.text(415,368-i*31,f'{slot}   {line}',font=hud.small)
+        frame(cards(stall)[0])
+        label = '최종 단련 완료' if level == len(TEMPER_STAGES)-1 else f'{TEMPER_STAGES[level+1]} 단련 · 쇳조각 1개'
+        hud.text(640,248,label,centered=True)
+        hud.text(640,177,game.shop_message or '선택한 방망이의 평타·패시브·기술이 함께 강화됩니다',centered=True)
         return
     hud.text(260,548,STALLS[stall][1],font=hud.title)
     if stall=='items':
