@@ -194,6 +194,7 @@ def draw_lining(game):
 
 def draw_stalls(game):
     bench.draw_loft(game)
+    draw_supplies(game)
     for key,(pos,name) in STALLS.items():
         x,y = game.camera.screen_point(pos,stall_floor(key))
         height = (165 if key=='items' else 128)*game.camera.zoom
@@ -220,6 +221,23 @@ def draw_stalls(game):
             npc_idle.labels(game,key,x,head,name if nearby(game)==key else None)
         elif nearby(game)==key and not game.shop_menu and not game.life:
             game.visuals.hud.interact(x,y+height+18,name,'Shop')
+
+
+def draw_supplies(game):
+    from pico2d import pico2d as p
+    if not hasattr(game.visuals,'market_supplies'):
+        game.visuals.market_supplies=p.load_image(str(Path(__file__).parent/'Ui'/'Shop'/'market_supplies.png'))
+    image=game.visuals.market_supplies
+    # PNG crops use top-left coordinates. World anchors are the bottom of each prop.
+    for crop,wx,wy,width in (
+            ((142,48,824,438),478,100,75),     # 식탁 옆 장독
+            ((1000,75,1732,429),476,229,115),  # 작업층 들보에 걸친 공구
+            ((110,488,804,818),550,100,59),    # 대장간 아래 숯 보관함
+            ((946,517,1724,803),891,100,69)):  # 상인 곁 비단 짐
+        l,t,r,b=crop
+        height=width*(b-t)/(r-l)
+        x,y=game.camera.screen_point(wx,wy+height/2)
+        image.clip_draw(l,image.h-b,r-l,b-t,x,y,width*game.camera.zoom,height*game.camera.zoom)
 
 
 def item_effect(stats):
