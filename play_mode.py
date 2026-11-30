@@ -778,6 +778,7 @@ class MapGame(Game):
                 self.shop_message = ''
                 if self.shop_menu == 'forge':
                     self.forge_preview = self.player.weapon
+                    self.camera.x = 0  # 작업대 오른쪽에 실제 단야·모루·화로를 함께 보여준다.
                 if self.shop_menu in VOICES:
                     turns = self.shops[self.room_index].chat_turn
                     from npc_dialogue import speak

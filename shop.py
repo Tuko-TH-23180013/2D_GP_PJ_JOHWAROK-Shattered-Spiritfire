@@ -10,6 +10,7 @@ from equipment import next_threshold
 from reward_system import heal
 from reward_chest_ui import inside
 import npc_idle
+import forge_workbench as bench
 
 ITEM_PRICE = 25
 MEALS = (('조죽', 20, 20), ('버섯장국', 40, 40), ('생선구이 한상', 65, 70))
@@ -20,7 +21,7 @@ DRAW_LIMIT = 2
 REVEAL_SECONDS = .65
 STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
           'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
-STALLS.update(smith=(465,'단야와 대화'), forge=(635,'방망이 화로'))
+STALLS.update(smith=(508,'단야와 대화'), forge=(645,'방망이 화로'))
 
 def stall_floor(key):
     return 238 if key in ('smith','forge') else 100
@@ -47,6 +48,7 @@ class Shop:
         self.reveal_age = 0.0
         self.chat_turn = dict.fromkeys(VOICES,0)
         self.meal_sold = False
+        self.strike_age = bench.DURATION
 
     @property
     def reroll_price(self):
@@ -65,6 +67,7 @@ class Shop:
                 return '도깨비 쇳조각이 부족합니다'
             wallet.temper_levels[form] = level + 1
             wallet.scrap -= 1
+            self.strike_age = 0.
             game.player.refresh_stats()
             return f'방망이 {TEMPER_STAGES[level+1]} 단련 완료'
         if stall == 'meal':
@@ -116,7 +119,7 @@ def nearby(game):
 
 def cards(stall):
     if stall == 'forge':
-        return [(484,220,796,275)]
+        return [bench.ACTION]
     if stall in ('items','meal'):
         return [(245+i*272, 220, 490+i*272, 482) for i in range(3)]
     return [(440, 220, 840, 482)]
@@ -135,19 +138,29 @@ def update_menu(game,dt):
         if inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}:
             game.shop_menu = None
         return
-    if sdl2.SDLK_ESCAPE in inputs.pressed or any(inside(pt,CLOSE) for pt in inputs.clicks):
+    forging=game.shop_menu=='forge'
+    if forging:
+        shop=game.shops[game.room_index]
+        shop.strike_age=min(bench.DURATION,shop.strike_age+dt)
+    close=bench.CLOSE if forging else CLOSE
+    if sdl2.SDLK_ESCAPE in inputs.pressed or any(inside(pt,close) for pt in inputs.clicks):
+        if forging:
+            game.camera.follow(game.player)
+            shop.strike_age=bench.DURATION
         game.shop_menu = None
         return
     for point in inputs.clicks:
         if game.shop_menu=='items' and inside(point,REFRESH):
             game.shop_message = game.shops[game.room_index].trade(game,'reroll')
             return
-        if game.shop_menu == 'forge' and inside(point,(790,410,987,452)):
-            forms = game.gear.unlocked_forms
-            current = getattr(game,'forge_preview',game.player.weapon)
-            game.shop_message = ""
-            game.forge_preview = forms[(forms.index(current)+1) % len(forms)]
-            return
+        if forging:
+            if shop.strike_age<bench.DURATION:
+                return
+            for form,rect in bench.rows(game.gear.unlocked_forms):
+                if inside(point,rect):
+                    game.forge_preview=form
+                    game.shop_message=''
+                    return
         for index,rect in enumerate(cards(game.shop_menu)):
             if inside(point, rect):
                 game.shop_message = game.shops[game.room_index].trade(game,game.shop_menu,index)
@@ -180,22 +193,13 @@ def draw_lining(game):
 
 
 def draw_stalls(game):
-    from pico2d import pico2d as canvas
-    for slab in game.stage.platforms:
-        canvas.draw_rectangle(*game.camera.screen_rect(slab.left,slab.bottom,slab.right,slab.top),83,56,61,filled=True)
-        canvas.draw_rectangle(*game.camera.screen_rect(slab.left,slab.top-3,slab.right,slab.top),182,137,91,filled=True)
+    bench.draw_loft(game)
     for key,(pos,name) in STALLS.items():
         x,y = game.camera.screen_point(pos,stall_floor(key))
         height = (165 if key=='items' else 128)*game.camera.zoom
         if key in ('smith','forge'):
-            if not hasattr(game.visuals,'forge_images'):
-                game.visuals.forge_images={k:canvas.load_image(str(Path(__file__).parent/'Ui'/'Shop'/(k+'.png'))) for k in ('smith','forge')}
-            image=game.visuals.forge_images[key]
-            height=78*game.camera.zoom
-            if key=='smith':
-                npc_idle.draw(game,key,image,(0,0,image.w,image.h),x,y,height*40/44,height)
-            else:
-                image.draw(x,y+height/2,height*40/44,height)
+            bench.workshop(game,x,y,key)
+            height=112*game.camera.zoom
         elif key=='meal':
             food_sprite(game,0,x,y+height*.36,height*.9)
         elif key=='merchant':
@@ -261,28 +265,10 @@ def draw_menu(hud,game):
         hud.text(275,83,game.shop_message)
         hud.interact(936,55,'닫기','Close')
         return
-    frame((210,140,1070,585))
     if stall == 'forge':
-        hud.text(265,542,'장터 화로 · 방망이 단련',font=hud.title)
-        hud.text(690,542,f'쇳조각  {game.rewards.scrap}')
-        frame(CLOSE)
-        hud.text(974,543,'닫기',centered=True)
-        from loadout_help import describe
-        form = getattr(game,'forge_preview',game.player.weapon)
-        name,_,icon,_ = describe('form:'+form)
-        level = game.rewards.temper_levels.get(form,0)
-        hud.asset(icon,345,405,86,86)
-        hud.text(415,445,f'{name} · {TEMPER_STAGES[level]}',font=hud.title)
-        hud.text(415,408,f'이 폼의 평타·기술 피해 +{TEMPER_ATTACK_BONUSES[level]:.0%}')
-        frame((790,410,987,452))
-        hud.text(888,431,'다른 방망이 선택',centered=True)
-        for i,(slot,line) in enumerate(zip(('본체','A','S'),temper_help(form))):
-            hud.text(415,368-i*31,f'{slot}   {line}',font=hud.small)
-        frame(cards(stall)[0])
-        label = '최종 단련 완료' if level == len(TEMPER_STAGES)-1 else f'{TEMPER_STAGES[level+1]} 단련 · 쇳조각 1개'
-        hud.text(640,248,label,centered=True)
-        hud.text(640,177,game.shop_message or '선택한 방망이의 평타·패시브·기술이 함께 강화됩니다',centered=True)
+        bench.draw(game,hud,shop)
         return
+    frame((210,140,1070,585))
     hud.text(260,548,STALLS[stall][1],font=hud.title)
     if stall=='items':
         frame(REFRESH)
