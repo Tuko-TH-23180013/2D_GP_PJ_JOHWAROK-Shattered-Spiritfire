@@ -19,6 +19,8 @@ DRAW_LIMIT = 2
 REVEAL_SECONDS = .65
 STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
           'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
+FORGE = (225, 150, 507, 201)
+FORMS = (("basic", "기본 방망이"), ("giant", "거대 방망이"))
 REFRESH = (475, 521, 674, 565)
 VOICES = ('cook', 'merchant')
 CLOSE = (928, 521, 1020, 565)
@@ -41,6 +43,16 @@ class Shop:
 
     def trade(self, game, stall, index=0):
         wallet = game.rewards
+        if stall == 'forge':
+            if wallet.tempered_form:
+                return '이번 출정의 단련을 마쳤습니다'
+            if wallet.scrap < 1:
+                return '도깨비 쇳조각이 부족합니다'
+            form, name = FORMS[index]
+            wallet.scrap -= 1
+            wallet.tempered_form = game.player.tempered_form = form
+            game.player.refresh_stats()
+            return name + ' 단련 완료'
         if stall == 'meal':
             name, price, recovery = MEALS[index]
         else:
@@ -89,6 +101,8 @@ def nearby(game):
 
 
 def cards(stall):
+    if stall == 'forge':
+        return [(290,230,620,460),(660,230,990,460)]
     if stall in ('items','meal'):
         return [(245+i*272, 220, 490+i*272, 482) for i in range(3)]
     return [(440, 220, 840, 482)]
@@ -111,6 +125,10 @@ def update_menu(game,dt):
         game.shop_menu = None
         return
     for point in inputs.clicks:
+        if game.shop_menu=='items' and inside(point,FORGE):
+            game.shop_menu = 'forge'
+            game.shop_message = ''
+            return
         if game.shop_menu=='items' and inside(point,REFRESH):
             game.shop_message = game.shops[game.room_index].trade(game,'reroll')
             return
@@ -215,8 +233,25 @@ def draw_menu(hud,game):
         hud.interact(936,55,'닫기','Close')
         return
     frame((210,140,1070,585))
+    if stall == 'forge':
+        from growth_settings import TEMPER_ATTACK_BONUS
+        hud.text(265,542,'장터 화로 · 방망이 단련',font=hud.title)
+        hud.text(690,542,f'쇳조각  {game.rewards.scrap}')
+        frame(CLOSE)
+        hud.text(974,543,'닫기',centered=True)
+        for (form,name),rect in zip(FORMS,cards(stall)):
+            frame(rect)
+            x = (rect[0]+rect[2])/2
+            hud.text(x,395,name,centered=True,font=hud.title)
+            hud.text(x,335,f'이번 출정 공격력 +{TEMPER_ATTACK_BONUS:.0%}',centered=True)
+            label = '단련 완료' if game.rewards.tempered_form == form else '단련 종료' if game.rewards.tempered_form else '단련 · 쇳조각 1개'
+            hud.text(x,268,label,centered=True)
+        hud.text(640,178,game.shop_message or '이번 출정에 단련할 한 자루를 선택하세요',centered=True)
+        return
     hud.text(260,548,STALLS[stall][1],font=hud.title)
     if stall=='items':
+        frame(FORGE)
+        hud.text(366,175,f"방망이 단련 · 쇳조각 {game.rewards.scrap}",centered=True)
         frame(REFRESH)
         hud.text(575,543,f'새로고침  {shop.reroll_price} 골드',centered=True)
     hud.text(690,548,f'보유 골드  {game.rewards.gold}')
@@ -252,4 +287,4 @@ def draw_menu(hud,game):
             cost = '기회 소진' if shop.draws>=DRAW_LIMIT else f'뽑기  {DRAW_PRICE} 골드'
         hud.text(x,244,cost,centered=True,color=(238,196,117))
     hint = '이 식탁에서는 세 음식 중 하나만 먹을 수 있습니다' if stall=='meal' else '상품을 클릭해 거래합니다'
-    hud.text(640,177,game.shop_message or hint,centered=True)
+    hud.text(775 if stall=="items" else 640,177,game.shop_message or hint,centered=True)
