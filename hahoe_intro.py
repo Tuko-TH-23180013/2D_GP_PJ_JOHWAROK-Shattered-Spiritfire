@@ -124,7 +124,7 @@ def draw_overlay(hud,game):
         hud.draw_boss(game)
         hud.text(640,535,'마지막 수호자','The Last Guardian',centered=True,font=hud.title)
     if not scene.finishing:
-        hud.text(1100,30,'F 길게 · 건너뛰기','Hold F to skip',centered=True,font=hud.small)
+        hud.interact(1100,37,'길게 · 건너뛰기','Hold to skip')
         p.draw_rectangle(1010,14,1190,17,54,63,75,filled=True)
         p.draw_rectangle(1010,14,1010+180*min(1,scene.hold/SKIP_HOLD_SECONDS),17,159,201,218,filled=True)
 

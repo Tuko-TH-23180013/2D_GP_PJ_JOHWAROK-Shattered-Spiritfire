@@ -28,11 +28,9 @@ def labels(game,key,x,head,prompt=None):
     # F 안내의 실측 높이 + 여백 + 말풍선 꼬리까지 한 묶음으로 배치한다.
     y = round(head+25)
     if prompt:
-        glyph = hud.text_cache.get(hud.font,prompt)
-        half_height = glyph.h / (2*getattr(hud.font,'raster_scale',1))
-        gap = 18 + 10 + half_height
+        gap = 18 + 10 + 15  # 말풍선 꼬리, 여백, 키 안내판의 반높이
         prompt_y = min(y,650-gap)
-        hud.text(x,prompt_y,prompt,centered=True)
+        hud.interact(x,prompt_y,prompt,"Talk")
         y = round(prompt_y+gap)
     if not line:
         return

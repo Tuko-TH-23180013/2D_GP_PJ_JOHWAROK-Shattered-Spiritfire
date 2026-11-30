@@ -73,8 +73,8 @@ def draw(hud, game):
         nearby = gear.nearest_chest(game.player)
         if nearby and gear.chest_open is None:
             x,y = game.camera.screen_point(nearby.x+6,nearby.y+(94 if nearby.kind=='ability' else 70))
-            hud.text(max(130,min(1150,x)),y, 'F 혼법함 · 능력 선택' if nearby.kind == 'ability' else 'F 청동 장비함 · 아이템',
-                     'F ability chest' if nearby.kind == 'ability' else 'F item chest', centered=True, font=hud.small)
+            hud.interact(x,y,'혼법함 · 능력 선택' if nearby.kind=='ability' else '청동 장비함 · 아이템',
+                         'Ability chest' if nearby.kind=='ability' else 'Item chest')
     chest = gear.chest_open
     if cue.taking:
         draw_take(hud,game,cue)

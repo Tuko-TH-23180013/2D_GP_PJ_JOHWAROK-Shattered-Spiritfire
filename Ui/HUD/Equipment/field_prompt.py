@@ -22,9 +22,8 @@ def draw(hud, game):
         x, y = game.camera.screen_point(target.x+12, target.y+65)
         x = max(200, min(1080, x))
         hud.text(x, y, ITEMS[target.item_id].name, target.item_id, centered=True, font=hud.small)
-        hud.text(x, y-20, f'F 장착/교체 · {cfg.HOLD_SECONDS:g}초 유지: 골드 {cfg.CONVERT_GOLD}',
-                 f'F equip / hold {cfg.HOLD_SECONDS:g}s: {cfg.CONVERT_GOLD} gold',
-                 centered=True, font=hud.small)
+        hud.interact(x, y-24, f'장착/교체 · {cfg.HOLD_SECONDS:g}초 유지: 골드 {cfg.CONVERT_GOLD}',
+                 f'Equip / hold {cfg.HOLD_SECONDS:g}s: {cfg.CONVERT_GOLD} gold')
         if gear.hold_target is target:
-            p2d.draw_rectangle(x-50, y-35, x-50+100*min(1, gear.hold_time/cfg.HOLD_SECONDS),
-                               y-30, 240, 200, 100, filled=True)
+            p2d.draw_rectangle(x-50, y-47, x-50+100*min(1, gear.hold_time/cfg.HOLD_SECONDS),
+                               y-42, 240, 200, 100, filled=True)

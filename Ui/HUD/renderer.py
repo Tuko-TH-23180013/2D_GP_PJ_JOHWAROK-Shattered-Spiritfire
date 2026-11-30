@@ -41,6 +41,20 @@ class HUD:
         font = font or self.font
         self.text_cache.draw(font,value,x,y,color,centered,opacity)
 
+    def interact(self,x,y,ko,en=None):
+        from settings import WINDOW_WIDTH, WINDOW_HEIGHT
+        label = ko if self.korean or en is None else en
+        glyph = self.text_cache.get(self.font,label)
+        width = round(glyph.w/self.font.raster_scale)+48
+        left = max(4,min(WINDOW_WIDTH-width-4,round(x-width/2)))
+        y = max(17,min(WINDOW_HEIGHT-17,round(y)))
+        p2d.draw_rectangle(left,y-15,left+width,y+15,15,18,31,filled=True)
+        p2d.draw_rectangle(left,y-15,left+width,y+15,*GOLD)
+        p2d.draw_rectangle(left+4,y-11,left+28,y+11,69,53,44,filled=True)
+        p2d.draw_rectangle(left+4,y-11,left+28,y+11,*GOLD)
+        self.text(left+16,y,'F',centered=True,color=(255,231,175))
+        self.text(left+35,y,label)
+
     def asset(self, name, x, y, w, h):
         from .icon_theme import draw as draw_themed_icon
         if draw_themed_icon(self,name,x,y,w,h):
@@ -135,8 +149,12 @@ class HUD:
             x = max(70, min(1210, x))
             if gate.right >= game.camera.x and gate.left <= game.camera.x + game.camera.visible_width:
                 retry = game.stage.category in ('save','shop') and game.retry_room is not None
-                self.text(x, y, 'F 사망한 맵 재도전' if retry else 'F 다음 맵' if game.portal_open else '상자 열기 필요' if game.room_clear else '전투 완료 필요',
-                          'F: retry failed room' if retry else 'F: next map' if game.portal_open else 'Open chests' if game.room_clear else 'Clear enemies', centered=True, color=GOLD)
+                if game.portal_open:
+                    self.interact(x,y,'사망한 맵 재도전' if retry else '다음 맵',
+                                  'Retry failed room' if retry else 'Next map')
+                else:
+                    self.text(x,y,'상자 열기 필요' if game.room_clear else '전투 완료 필요',
+                              'Open chests' if game.room_clear else 'Clear enemies',centered=True,color=GOLD)
         elif game.checkpoint.can_activate(game.player):
             self.text(640, 565, '체크포인트 활성' if game.checkpoint.active else '↑ 체크포인트 활성화',
                       'Checkpoint active' if game.checkpoint.active else 'UP: activate checkpoint', centered=True)

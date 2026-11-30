@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- F 안내에 어두운 바탕과 금색 키캡을 적용했다. 네 NPC의 대기·대화 장면을 실제 SDL 입력 주입으로 시연했다. docs/captures/interaction-prompt.png, 전체 377개 검사 통과.
+
 - 감투 거점과 출정 통로에서도 같은 미니맵을 표시한다. SDL 이동·상호작용 입력 주입으로 거점 기상부터 출정 및 첫 전투방까지 시연했다. docs/captures/home-minimap.png 및 passage-minimap.png 보관. 전체 377개 검사 통과.
 
 - 미니맵의 플레이어·NPC를 바닥에 닿는 같은 사각 표식으로 그리고 겹치면 수평으로 분리한다. 화살표·연결선·범례를 제거하고 거래처 아이콘 세 종류를 유지했다. SDL 위치 주입 시연 docs/captures/market-minimap.png.

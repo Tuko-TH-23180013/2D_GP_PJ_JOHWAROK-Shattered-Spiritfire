@@ -51,7 +51,7 @@ def draw_residents(game, images):
         height = width*sprite.h/sprite.w
         npc_idle.draw(game,npc.asset,sprite,(0,0,sprite.w,sprite.h),x,y-height/2,width,height)
         npc_idle.labels(game,npc.asset,x,y+height/2,
-                        'F  대화' if npc is nearby_resident(game) else None)
+                        '대화' if npc is nearby_resident(game) else None)
 
 
 def near_door(game):
@@ -121,11 +121,11 @@ def draw(game):
             hud = visuals.hud
             hud.text(275, 124, speaker(game.talking_to.asset))
             hud.text(275, 83, game.resident_line)
-            hud.text(916, 55, 'F  닫기', 'F  Close')
+            hud.interact(936,55,'닫기','Close')
         elif near_door(game):
             x, y = camera.screen_point(game.stage.boss_entrance.left + 45, 210)
-            visuals.hud.text(x, y, 'F  출정 지도' if home else 'F  장승마을 입장',
-                             'F  Depart' if home else 'F  Enter village', centered=True)
+            visuals.hud.interact(x,y,'출정 지도' if home else '장승마을 입장',
+                                 'Depart' if home else 'Enter village')
     from Ui.HUD.minimap import draw as draw_minimap
     draw_minimap(visuals.hud,game)
     if home:

@@ -166,9 +166,9 @@ def draw_stalls(game):
             prop(game,key,x,y,height)
         if key in VOICES:
             head = y + (h if key=='merchant' else height)
-            npc_idle.labels(game,key,x,head,'F  '+name if nearby(game)==key else None)
+            npc_idle.labels(game,key,x,head,name if nearby(game)==key else None)
         elif nearby(game)==key and not game.shop_menu and not game.life:
-            game.visuals.hud.text(x,y+height+18,'F  '+name,'F  Shop',centered=True)
+            game.visuals.hud.interact(x,y+height+18,name,'Shop')
 
 
 def item_effect(stats):
@@ -212,7 +212,7 @@ def draw_menu(hud,game):
         frame((245,32,1035,150))
         hud.text(275,124,name)
         hud.text(275,83,game.shop_message)
-        hud.text(912,55,'F  닫기')
+        hud.interact(936,55,'닫기','Close')
         return
     frame((210,140,1070,585))
     hud.text(260,548,STALLS[stall][1],font=hud.title)
