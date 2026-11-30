@@ -1,5 +1,5 @@
 """Front-facing sacred guardian, living branch ledges and attack footprints."""
-from math import sin,pi,cos
+from math import sin,pi,cos,ceil
 from pathlib import Path
 from pico2d import pico2d as p
 from sdl2 import SDL_SetTextureColorMod
@@ -47,7 +47,7 @@ def draw_sled(image,rope,a,camera):
         image.opacify(1)
 
 
-def draw_area(attack,camera):
+def draw_area(fx,attack,camera):
     active=attack.phase=='ACTIVE'
     zones=attack.zones if active else attack.warning_zones
     wind=min(1.,attack.elapsed/attack.data.startup)
@@ -55,35 +55,28 @@ def draw_area(attack,camera):
         l,r,y,top=zone.left,zone.right,zone.bottom,zone.top
         p.draw_rectangle(*camera.screen_rect(l,y,r,top),166,43,65,a=57 if active else 28,filled=True)
         p.draw_rectangle(*camera.screen_rect(l,y,r,y+3),223,99,94,filled=True)
-        if attack.move=='ROOTS':
-            # Forked silhouettes stay inside each damaging patch.
-            for x in range(int(l)+8,int(r)-8,36):
-                tip=y+(top-y)*(.68+.28*abs(sin(x))) if active else y+7+5*wind
-                bend=min(r-2,x+7)
-                p.draw_line(*camera.screen_point(x,y),*camera.screen_point(bend,tip),157,99,111)
-                p.draw_line(*camera.screen_point(x+2,y+(tip-y)*.48),*camera.screen_point(x-6,y+(tip-y)*.73),121,88,103)
-        elif attack.move=='QUAKE':
-            if active:
-                mid=(l+r)/2
-                p.draw_line(*camera.screen_point(l,y+3),*camera.screen_point(mid,top),230,175,133)
-                p.draw_line(*camera.screen_point(mid,top),*camera.screen_point(r,y+3),193,131,117)
-            else:
-                # Three descending heel marks indicate the current footfall.
-                for j in range(attack.beat+1):
-                    x=attack.center+(j-attack.beat/2)*15
-                    p.draw_rectangle(*camera.screen_rect(x-4,y+8,x+4,y+11+18*(1-wind)),221,166,127,filled=True)
-        else:
-            for x in range(int(l)+10,int(r)-10,38):
-                depth=32 if active else 8+8*wind
-                p.draw_line(*camera.screen_point(x-8,top),*camera.screen_point(x,top-depth),159,153,193)
-                p.draw_line(*camera.screen_point(x,top-depth),*camera.screen_point(x+5,top),121,137,181)
+        if attack.move=='QUAKE' and not active:
+            for j in range(attack.beat+1):
+                x=attack.center+(j-attack.beat/2)*26
+                plate(fx,3,camera,x,y+9,25,18,.55+.4*wind)
+            continue
+        index={'ROOTS':2,'QUAKE':3,'SHADOW':4}[attack.move]
+        count=max(1,ceil((r-l)/(126 if index==2 else 85)))
+        width=(r-l)/count
+        strike=max(0,min(1,(attack.elapsed-attack.data.startup)/attack.data.active))
+        for j in range(count):
+            x=l+(j+.5)*width
+            height=(top-y)*(.87+.13*sin(pi*strike)) if active else 8+19*wind
+            center_y=top-height/2 if index==4 else y+height/2
+            plate(fx,index,camera,x,center_y,width,height,.87 if active else .55,
+                  flip='h' if j%2 else '')
     if attack.move in ('ROOTS','SHADOW'):
         half=102 if attack.move=='ROOTS' else attack.shelter_half
         for edge in (attack.safe-half,attack.safe+half):
             p.draw_line(*camera.screen_point(edge,attack.floor),*camera.screen_point(edge,attack.floor+12),149,203,183)
 
 
-def draw_bite(attack, camera):
+def draw_bite(fx, attack, camera):
     zone, = attack.zones
     elapsed = attack.elapsed - attack.data.startup
     rest = elapsed - attack.data.active
@@ -101,16 +94,13 @@ def draw_bite(attack, camera):
                              255, 105, 96, a=int(150+85*pulse), filled=True)
     for side in (-1, 1):
         edge = middle + side * height * gap
-        for index in range(9):
-            x = zone.left + (index + .5) * (zone.right-zone.left) / 9
-            depth = min(18 * fade, height * gap)
-            for step, width in enumerate((8, 6, 4, 2)):
-                y1 = edge - side * depth * step / 4
-                y2 = edge - side * depth * (step+1) / 4
-                p.draw_rectangle(*camera.screen_rect(x-width, min(y1,y2), x+width, max(y1,y2)),
-                                 255, 107, 91, a=int(245*fade), filled=True)
-                p.draw_rectangle(*camera.screen_rect(x-1, min(y1,y2), x+1, max(y1,y2)),
-                                 255, 226, 179, a=int(245*fade), filled=True)
+        for index in range(8):
+            width=(zone.right-zone.left)/8
+            x=zone.left+(index+.5)*width
+            depth=min(29*fade,height*gap)
+            plate(fx,4,camera,x,edge-side*depth/2,width*.92,depth,fade,
+                  flip='v' if side<0 else '')
+
 
 
 def draw_fusion(fx,camera, center, chest, age):
@@ -226,17 +216,24 @@ def draw(image,arm,sled,rope,b,camera,collapse,fx):
         p.draw_line(*camera.screen_point(zone.left,zone.bottom+1),
                     *camera.screen_point(zone.right,zone.bottom+1),255,129,95)
     elif a and a.move in ('ROOTS','QUAKE','SHADOW') and a.phase in ('STARTUP','ACTIVE'):
-        draw_area(a,camera)
+        draw_area(fx,a,camera)
     elif a and a.phase in ('STARTUP','ACTIVE'):
         active=a.phase=='ACTIVE'
         for z in (a.zones if active else a.warning_zones):
             p.draw_rectangle(*camera.screen_rect(z.left,z.bottom,z.right,z.top),197,45,61,
                              a=75 if active else 36,filled=True)
             p.draw_rectangle(*camera.screen_rect(z.left,z.bottom,z.right,z.bottom+4),244,96,78,filled=True)
+    if a and a.phase=='ACTIVE' and a.move in ('GRASP','ROOT_TAP','SWING','STEP'):
+        motif={'GRASP':6,'ROOT_TAP':2,'SWING':5,'STEP':3}[a.move]
+        age=(a.elapsed-a.data.startup)/a.data.active
+        for z in a.zones:
+            height=(z.top-z.bottom)*(.8+.2*sin(pi*age))
+            plate(fx,motif,camera,(z.left+z.right)/2,z.bottom+height/2,
+                  z.right-z.left,height,.84,flip='h' if a.facing<0 else '')
     if a and a.move=='STEP':
         draw_sled(sled,rope,a,camera)
     elif a and a.move=='BITE':
-        draw_bite(a,camera)
+        draw_bite(fx,a,camera)
 
 
 def draw_departure(b,camera,center,fx):
