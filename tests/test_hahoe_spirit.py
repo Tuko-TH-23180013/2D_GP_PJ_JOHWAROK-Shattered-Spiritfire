@@ -43,7 +43,8 @@ class SpiritTests(unittest.TestCase):
         self.hit(stagger=cfg.STAGGER_LIMIT)
         self.assertEqual((self.b.hp,self.b.stagger),(hp-1,0))
         self.b.update(.11,self.p,self.w)
-        self.hit(stagger=cfg.STAGGER_LIMIT)
+        self.assertEqual(self.b.stagger_limit,cfg.STAGGER_LIMIT+cfg.STAGGER_DOWN_GAIN)
+        self.hit(stagger=self.b.stagger_limit)
         self.assertEqual(self.b.state,'DOWN')
 
     def test_failure_random_cuts_invulnerability_and_cleanup(self):

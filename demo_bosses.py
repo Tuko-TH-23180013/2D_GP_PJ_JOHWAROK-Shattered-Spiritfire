@@ -46,6 +46,8 @@ class Hahoe(DemoBoss):
         super().__init__(x, y)
         self.init_demo('hahoe')
         self.max_hp = self.hp = hahoe.MAX_HP
+        self.combat_seconds = 0.0
+        self.down_count = 0
         self.stagger_limit = hahoe.STAGGER_LIMIT
         self.stagger_resist_remaining = 0.0
         self.pattern = 'SLASH'
@@ -62,7 +64,11 @@ class Hahoe(DemoBoss):
 
     def on_combat_hit(self):
         charging = self.spirit.mode == 'CHARGE'
+        previous_state = self.state
         super().on_combat_hit()
+        if self.state == "DOWN" and previous_state != "DOWN":
+            self.down_count += 1
+            self.stagger_limit += hahoe.STAGGER_DOWN_GAIN
         self.spirit.hit(self, charging)
         if self.state in ('DOWN', 'DEAD'):
             self.combo_index = None
@@ -91,6 +97,11 @@ class Hahoe(DemoBoss):
         self.state = 'STARTUP'
 
     def update(self, dt, player, world):
+        if self.hp > 0 and player.hp > 0:
+            self.combat_seconds += dt
+            intervals = int((self.combat_seconds+1e-9)/hahoe.STAGGER_GROWTH_SECONDS)
+            self.stagger_limit = (hahoe.STAGGER_LIMIT + intervals*hahoe.STAGGER_TIME_GAIN
+                                  + self.down_count*hahoe.STAGGER_DOWN_GAIN)
         waking = self.state == "WAKE"
         self.stagger_resist_remaining = max(0,self.stagger_resist_remaining-dt)
         self.motion_age += dt
