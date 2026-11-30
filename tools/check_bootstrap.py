@@ -23,8 +23,13 @@ def check(exit_type):
         if frame == 10:
             width, height = ctypes.c_int(), ctypes.c_int()
             sdl2.SDL_GetWindowSize(p2d.window, ctypes.byref(width), ctypes.byref(height))
-            assert sdl2.SDL_GetWindowFlags(p2d.window) & sdl2.SDL_WINDOW_MAXIMIZED
-            print(f"Maximized window: {width.value}x{height.value}")
+            flags = sdl2.SDL_GetWindowFlags(p2d.window)
+            assert flags & sdl2.SDL_WINDOW_FULLSCREEN_DESKTOP == sdl2.SDL_WINDOW_FULLSCREEN_DESKTOP
+            display = sdl2.SDL_GetWindowDisplayIndex(p2d.window)
+            bounds = sdl2.SDL_Rect()
+            assert sdl2.SDL_GetDisplayBounds(display, ctypes.byref(bounds)) == 0
+            assert (width.value, height.value) == (bounds.w, bounds.h)
+            print(f"Borderless desktop: {width.value}x{height.value}")
             sdl2.SDL_RenderGetLogicalSize(p2d.renderer, ctypes.byref(width), ctypes.byref(height))
             assert (width.value, height.value) == (WINDOW_WIDTH, WINDOW_HEIGHT)
         if frame > 120:

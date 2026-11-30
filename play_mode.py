@@ -935,11 +935,11 @@ def run(frame_hook=None, startup_hook=None):
     try:
         if not p2d.window or not p2d.renderer:
             raise RuntimeError("SDL 창 또는 렌더러를 생성하지 못했습니다.")
-        # 월드 좌표는 유지하고, 모니터 작업 영역에 맞춰 출력만 확대한다.
+        # 데스크톱 해상도에서 출력하고 HUD와 입력은 논리 좌표를 사용한다.
         if sdl2.SDL_RenderSetLogicalSize(p2d.renderer, WINDOW_WIDTH, WINDOW_HEIGHT) != 0:
             raise RuntimeError("논리 화면 크기를 설정하지 못했습니다.")
-        sdl2.SDL_SetWindowResizable(p2d.window, sdl2.SDL_TRUE)
-        sdl2.SDL_MaximizeWindow(p2d.window)
+        if sdl2.SDL_SetWindowFullscreen(p2d.window, sdl2.SDL_WINDOW_FULLSCREEN_DESKTOP) != 0:
+            raise RuntimeError("테두리 없는 전체화면 전환 실패: " + sdl2.SDL_GetError().decode(errors="replace"))
         from startup_screen import wait_for_start
         sdl2.SDL_SetWindowTitle(p2d.window, WINDOW_TITLE.encode("utf-8"))
         if not wait_for_start(poll_events,startup_hook):
