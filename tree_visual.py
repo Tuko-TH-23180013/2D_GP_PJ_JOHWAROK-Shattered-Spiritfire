@@ -1,4 +1,4 @@
-﻿"""Front-facing sacred guardian, living branch ledges and attack footprints."""
+"""Front-facing sacred guardian, living branch ledges and attack footprints."""
 from math import sin,pi
 from pathlib import Path
 from pico2d import pico2d as p
@@ -16,7 +16,7 @@ def draw(image,arm,b,camera):
         phase=1 if b.scene_time<1.3 else 2
         pose=2 if b.scene_time>1.3 else 1
     elif a:
-        pose=1 if a.phase=='STARTUP' else 2
+        pose=0 if a.move=='STEP' and a.phase=='STARTUP' else (1 if a.phase=='STARTUP' else 2)
     elif b.binding or b.state=='DOWN':
         pose=1 if b.binding else 2
     c=b.x+b.width/2
@@ -37,7 +37,7 @@ def draw(image,arm,b,camera):
                            width*camera.zoom,height*camera.zoom)
     if a and a.phase in ('STARTUP','ACTIVE'):
         active=a.phase=='ACTIVE'
-        for z in a.zones:
+        for z in (a.zones if active else a.warning_zones):
             p.draw_rectangle(*camera.screen_rect(z.left,z.bottom,z.right,z.top),197,45,61,
                              a=75 if active else 36,filled=True)
             p.draw_rectangle(*camera.screen_rect(z.left,z.bottom,z.right,z.bottom+4),244,96,78,filled=True)

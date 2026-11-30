@@ -1,0 +1,42 @@
+﻿import unittest
+
+from attack import Attack, BASIC_COMBO
+from combat_system import CombatSystem
+from map_route import ROOMS
+from player import Player
+
+
+class SacredTreeBasicTests(unittest.TestCase):
+    def setUp(self):
+        self.boss = ROOMS[-1].create_boss()
+        self.player = Player(160, 100)
+        self.world = ROOMS[-1].create_world()
+
+    def test_sweep_travels_inside_warning_on_each_side(self):
+        for direction in (-1, 1):
+            self.player.x = self.boss.x + self.boss.width/2 + direction*315
+            self.boss.begin(self.player, 'STEP')
+            a = self.boss.attack
+            warning, = a.warning_zones
+            start = a.wrist_x()
+            for _ in range(315):
+                self.boss.update(1/240, self.player, self.world)
+                if a.phase == 'ACTIVE':
+                    area, = a.zones
+                    self.assertLessEqual(warning.left-.01, area.left)
+                    self.assertLessEqual(area.right, warning.right+.01)
+            self.assertGreater((a.wrist_x()-start)*direction, 50)
+
+    def test_landed_wrist_can_take_one_counterhit(self):
+        self.boss.begin(self.player, 'SWING')
+        a = self.boss.attack
+        a.elapsed = a.data.startup + a.data.active + .05
+        self.player.x = a.wrist_x()-100
+        self.player.facing = 1
+        hit = Attack(self.player, BASIC_COMBO[0])
+        hit.elapsed = hit.data.startup
+        combat = CombatSystem(self.world)
+        combat.resolve([hit], [self.boss])
+        combat.begin_frame()
+        combat.resolve([hit], [self.boss])
+        self.assertEqual(self.boss.hp, self.boss.max_hp-hit.data.damage)

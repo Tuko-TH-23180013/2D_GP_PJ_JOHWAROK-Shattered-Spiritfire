@@ -30,6 +30,35 @@ class TreeStrike(Attack):
         # Adjacent clear lanes allow the second eruption to be reached on foot.
         self.safe=max(110,min(self.arena-110,self.target+(115 if self.target<self.arena/2 else -115)))
 
+    def wrist_offset(self):
+        """Offset from the resting wrist; damage and riding share this trajectory."""
+        wind = min(1., self.elapsed / self.data.startup)
+        active = max(0., min(1., (self.elapsed-self.data.startup)/self.data.active))
+        rest = max(0., (self.elapsed-self.data.startup-self.data.active)/self.data.recovery)
+        if self.move == 'SWING':
+            if wind < .72:
+                return 0., 80 * sin(wind/.72*pi/2)
+            if wind < 1:
+                return 0., 80 - 140*((wind-.72)/.28)**2
+            return 0., -60 * (1-min(1.,max(0.,(rest-.35)/.65)))
+        # Sweep draws inward and low, travels outward, then retracts.
+        if wind < 1:
+            return -108*wind, -60*wind
+        return (-108+174*active)*(1-min(1.,rest)), -60*(1-min(1.,rest))
+
+    def wrist_x(self):
+        dx,_=self.wrist_offset()
+        return self.owner.x+self.owner.width/2+self.facing*(270+dx)
+
+    @property
+    def warning_zones(self):
+        if self.move == 'STEP':
+            start=self.center+self.facing*(270-108)
+            end=self.center+self.facing*(270+66)+self.owner.preview_stride(self.facing*155*self.data.active)
+            return [Rect(max(0,min(start,end)-67),self.floor,
+                         min(self.arena,max(start,end)+67),self.floor+23)]
+        return self.zones
+
     @property
     def zones(self):
         c,t,w=self.center,self.target,self.arena
@@ -44,12 +73,16 @@ class TreeStrike(Attack):
             spans=[(0,self.safe-90),(self.safe+90,w)];height=145
         elif self.move=='ROOT_TAP':
             spans=[(t-52,t+52)];height=78
+        elif self.move in ('SWING','STEP'):
+            hand=self.wrist_x()
+            spans=[(hand-67,hand+67)]
+            height=23  # The upper bark is the rideable surface, dangerous underneath.
         elif self.move=='GRASP':
             spans=[(t-165,t+165)];height=130
         else:
             hand=c+self.facing*self.owner.width*.40
-            radius={'SWING':75,'STEP':110,'BITE':122}[self.move]
-            spans=[(hand-radius,hand+radius)];height=42 if self.move=='STEP' else 112
+            radius=122
+            spans=[(hand-radius,hand+radius)];height=112
         return [Rect(max(0,l),self.floor,min(w,r),self.floor+height) for l,r in spans if r>0 and l<w]
 
     @property
@@ -78,10 +111,13 @@ class SacredTree(Guardian):
         self.basic_due=False
         self.age=0.
 
-    def stride(self,world,distance):
+    def preview_stride(self,distance):
         home=(self.arena-self.width)/2
         destination=max(home-self.center_travel,min(home+self.center_travel,self.x+distance))
-        world.move_x(self,destination-self.x)
+        return destination-self.x
+
+    def stride(self,world,distance):
+        world.move_x(self,self.preview_stride(distance))
 
     def start_scene(self,scene):
         self.scene,self.scene_time=scene,0.
@@ -172,6 +208,16 @@ class SacredTree(Guardian):
             self.basic_due=False
 
     @property
+    def hurt_regions(self):
+        regions=[self.bounds]
+        a=self.attack
+        if a and a.move in ('SWING','STEP') and a.phase=='RECOVERY':
+            x=a.wrist_x()
+            _,dy=a.wrist_offset()
+            regions.append(Rect(x-67,self.y,x+67,self.y+83+dy))
+        return regions
+
+    @property
     def death_done(self):
         return self.hp<=0 and self.death_age>=1.55
 
@@ -189,6 +235,10 @@ class SacredTree(Guardian):
                 for spread,level,half in ((270,83,67),(165,174,62)):
                     x=center+side*(spread+lift*.14)
                     y=self.y+level+lift*(1 if spread>200 else .4)
+                    if spread==270 and self.attack and self.attack.facing==side and self.attack.move in ('SWING','STEP'):
+                        dx,dy=self.attack.wrist_offset()
+                        x=center+side*(spread+dx)
+                        y=self.y+level+dy
                     limbs.append(Rect(x-half,y-9,x+half,y,True))
         for index,old in enumerate(previous):
             world.solids.remove(old)
