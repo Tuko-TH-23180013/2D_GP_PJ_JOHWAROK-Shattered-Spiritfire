@@ -18,6 +18,7 @@ class Player:
     def __init__(self, x=120.0, y=100.0, weapon="basic"):
         if weapon not in WEAPONS:
             raise ValueError(f"알 수 없는 무기: {weapon}")
+        self.techniques = set()
         self.temper_levels = {}
         self.weapon = weapon
         self.team = "player"

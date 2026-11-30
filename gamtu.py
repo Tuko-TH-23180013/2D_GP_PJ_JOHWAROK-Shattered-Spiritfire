@@ -32,7 +32,8 @@ class Resident:
 
 SPIRIT = Resident('spirit', 410, 270, 145)
 TRAVELER = Resident('traveler', 916, 145, 102)
-RESIDENTS = (SPIRIT, TRAVELER)
+KEEPER = Resident("keeper",1080,140,76)
+RESIDENTS = (SPIRIT, TRAVELER, KEEPER)
 
 
 def nearby_resident(game):
@@ -70,6 +71,12 @@ def update(game, dt):
     if game.talking_to:
         if sdl2.SDLK_f in keys.pressed:
             game.talking_to = None
+        return
+    from archive_menu import DESK_X
+    if (game.room_index == HOME and sdl2.SDLK_f in keys.pressed and game.player.y < 145
+            and abs(game.player.x+game.player.width/2-DESK_X)<60):
+        game.archive_open=True
+        game.archive_message=""
         return
     if sdl2.SDLK_f in keys.pressed and nearby_resident(game):
         game.talking_to = nearby_resident(game)
@@ -109,6 +116,13 @@ def draw(game):
     images[game.room_index].draw(width / 2 - camera.x * camera.zoom, WINDOW_HEIGHT / 2,
                                 width, WINDOW_HEIGHT)
     if home:
+        from archive_menu import DESK_X
+        if "archive" not in images:
+            images["archive"]=p2d.load_image(str(ROOT/"archive.png"))
+        x,y=camera.screen_point(DESK_X,100)
+        images["archive"].draw(x,y+35*camera.zoom,70*camera.zoom,70*camera.zoom)
+        if not game.archive_open and abs(game.player.x+game.player.width/2-DESK_X)<60 and game.player.y<145:
+            visuals.hud.interact(x,y+90*camera.zoom,"비전록","Archive")
         draw_residents(game, images)
     if game.life:
         draw_life(visuals.life_images, game.life, camera)
@@ -135,5 +149,8 @@ def draw(game):
     if game.departure_open:
         from departure_map import draw as draw_map
         draw_map(game, images)
+    if game.archive_open:
+        from archive_menu import draw as draw_archive
+        draw_archive(game)
     draw_pause(visuals.hud, game)
     p2d.update_canvas()

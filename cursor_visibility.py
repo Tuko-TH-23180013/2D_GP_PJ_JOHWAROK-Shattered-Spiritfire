@@ -5,7 +5,7 @@ def menu_needs_cursor(game):
     if getattr(game,'shop_menu',None):
         from shop import VOICES
         return game.shop_menu not in VOICES
-    if getattr(game,'departure_open',False):
+    if getattr(game,'archive_open',False) or getattr(game,'departure_open',False):
         return True
     if getattr(getattr(game,'pause',None),'state',None) is not None:
         return True

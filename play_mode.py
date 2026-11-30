@@ -446,7 +446,7 @@ class Game:
 
 class MapGame(Game):
     """실행 기본 모드. 기존 Game은 이전 장승마을 회귀 검사용으로 보존한다."""
-    def __init__(self, *, start_at_home=False):
+    def __init__(self, *, start_at_home=False, profile_path=None):
         super().__init__()
         self.play_seconds = 0.0
         self.saved_room = None
@@ -456,7 +456,11 @@ class MapGame(Game):
         self.seen_intros = set()  # 실행 세션 동안 유지. 새 판도 재관람을 강요하지 않는다.
         self.projectiles = []
         from reward_system import RewardSystem
+        from archive_menu import Chronicle
+        self.chronicle = Chronicle(profile_path)
         self.rewards = RewardSystem()
+        self.rewards.jade = self.chronicle.jade
+        self.rewards.save_jade = self.chronicle.save
         from field_equipment import FieldEquipment
         self.gear = FieldEquipment()
         from special_abilities import Abilities
@@ -493,6 +497,8 @@ class MapGame(Game):
         self.talking_to = None
         self.shop_menu = None
         self.shop_message = ''
+        self.archive_open = False
+        self.archive_message = ""
         self.departure_open = False
         self.life = None
         self.gear.reset_room()
@@ -528,6 +534,7 @@ class MapGame(Game):
             from life_visual import LifeVisual
             self.life = LifeVisual('reviving', weapon, 1, self.player.x, self.player.y)
         self.player.skills = skills
+        self.player.techniques = self.chronicle.enabled
         self.player.spawn_protected = self.stage.category == 'normal'
         self.player.equipment = self.gear.equipment
         self.player.abilities = self.abilities
@@ -666,6 +673,9 @@ class MapGame(Game):
             return
         if self.player.hp <= 0 and not self.revive_available and not self.life and not self.victory and self.intro is None:
             self.handle_death()
+            return
+        if self.archive_open:
+            self.chronicle.update_menu(self)
             return
         if self.departure_open:
             from departure_map import update
@@ -836,6 +846,9 @@ class MapGame(Game):
         self.hero_animation.update(self.player, dt, previous_x)
         if self.room_clear:
             self.cleared_rooms.add(self.room_index)
+            if self.stage.category in ("mid","main") and self.stage.category not in self.chronicle.milestones:
+                self.chronicle.milestones.add(self.stage.category)
+                self.chronicle.save(self.rewards.jade)
             if self.stage.category == 'main':
                 self.victory = True
                 self.return_delay = 2.4
@@ -888,7 +901,8 @@ def run(frame_hook=None, startup_hook=None):
         sdl2.SDL_SetWindowTitle(p2d.window, WINDOW_TITLE.encode("utf-8"))
         if not wait_for_start(poll_events,startup_hook):
             return 0
-        game = MapGame(start_at_home=True)
+        from pathlib import Path
+        game = MapGame(start_at_home=True,profile_path=Path(__file__).resolve().parent/"saves"/"chronicle.json")
         game.visuals = DemoSprites()
         # Discard gameplay inputs queued during loading, but honor exits.
         for event in poll_events():

@@ -86,6 +86,7 @@ class RewardSystem:
         self.scrap = 0
         self.temper_levels = {}
         self.scrap_altars = set()
+        self.save_jade = None
         self.jade = 0
         self.reset_room()
 
@@ -113,6 +114,8 @@ class RewardSystem:
             self.gold += amount
         else:
             self.jade += amount
+            if self.save_jade:
+                self.save_jade(self.jade)
         previous = self.gains.get(kind,(0,0))[0]
         self.gains[kind] = (previous+amount,.85)
 

@@ -38,6 +38,8 @@ class CombatSkills:
             from dataclasses import replace
             from growth_settings import TEMPER_RESONANCE
             hit = replace(giant.A_HIT, reach=giant.A_HIT.reach*(1+TEMPER_RESONANCE[p.temper_level]))
+            if "giant" in p.techniques:
+                hit = replace(hit,startup=hit.startup*.8)
             p.attack=Attack(p,hit,not p.grounded)
             p.attack_queued=False
             return True
@@ -49,7 +51,11 @@ class CombatSkills:
         return True
 
     def next_hit(self, p):
-        p.attack = Attack(p, cfg.A_HITS[self.hit_index], not p.grounded,
+        data = cfg.A_HITS[self.hit_index]
+        if self.hit_index == len(cfg.A_HITS)-1 and "basic" in p.techniques:
+            from dataclasses import replace
+            data = replace(data,damage=data.damage*1.25)
+        p.attack = Attack(p, data, not p.grounded,
                           self.hit_index % 3)
         p.attack.resonance = self.hit_index == len(cfg.A_HITS)-1
         p.attack_queued = False

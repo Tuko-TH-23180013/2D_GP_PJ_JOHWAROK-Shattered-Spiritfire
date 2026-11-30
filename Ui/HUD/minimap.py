@@ -100,6 +100,9 @@ def draw(hud,game):
     if stage.category in ('save','shop'):
         draw_shop_icons(stage,(x,y))
     elif stage.category=='home':
+        from archive_menu import DESK_X
+        ax,ay=project(DESK_X,100,stage)
+        p2d.draw_rectangle(ax-4,ay+4,ax+4,ay+11,206,181,117,filled=True)
         from gamtu import RESIDENTS
         for npc in RESIDENTS:
             draw_npc(npc.x,stage.start_position[1],stage,(x,y))
