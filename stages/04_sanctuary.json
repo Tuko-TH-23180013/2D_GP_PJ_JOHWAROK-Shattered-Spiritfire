@@ -3,6 +3,7 @@
   "category": "save",
   "width": 1280,
   "height": 720,
+  "platforms": [[295,159,390,171,true],[405,224,715,238,true]],
   "camera_zoom": 1.5,
   "exit_position": [
     1150,

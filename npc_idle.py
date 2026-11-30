@@ -4,7 +4,7 @@ from npc_dialogue import CAST
 from settings import WINDOW_WIDTH
 
 
-FIRST_LINE = {'spirit': 2.5, 'traveler': 6.5, 'cook': 2.5, 'merchant': 6.5}
+FIRST_LINE = {'spirit': 2.5, 'traveler': 6.5, 'cook': 2.5, 'merchant': 6.5, 'smith': 4.5}
 INTERVAL = 8.0
 VISIBLE = 2.8
 
@@ -45,6 +45,7 @@ def labels(game,key,x,head,prompt=None):
 
 
 MOTION = {
+    'smith': (1.6,.8,0),
     'spirit': (1.6, 0, 2.4),
     'traveler': (1.7, .55, 0),
     'cook': (2.0, .85, 0),

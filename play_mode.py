@@ -761,6 +761,8 @@ class MapGame(Game):
             self.shop_menu = nearby(self)
             if self.shop_menu:
                 self.shop_message = ''
+                if self.shop_menu == 'forge':
+                    self.forge_preview = self.player.weapon
                 if self.shop_menu in VOICES:
                     turns = self.shops[self.room_index].chat_turn
                     from npc_dialogue import speak

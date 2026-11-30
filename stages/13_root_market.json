@@ -3,6 +3,7 @@
   "category": "shop",
   "width": 1280,
   "height": 720,
+  "platforms": [[295,159,390,171,true],[405,224,715,238,true]],
   "art_theme": "shrine",
   "exit_position": [1150, 100],
   "route": [[100,100],[1165,100]]

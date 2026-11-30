@@ -20,7 +20,10 @@ DRAW_LIMIT = 2
 REVEAL_SECONDS = .65
 STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
           'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
-FORGE = (225, 150, 507, 201)
+STALLS.update(smith=(465,'단야와 대화'), forge=(635,'방망이 화로'))
+
+def stall_floor(key):
+    return 238 if key in ('smith','forge') else 100
 TEMPER_HELP = {
     'basic': ('연속 평타의 마지막 타격 강화', '귀무 난타의 마무리 강화', '완충 폭쇄 명중 강화'),
     'giant': ('지상 2타 내려찍기 강화', '찌르기가 더 멀리 닿음', '낙하 높이에 따라 착지 범위 확대'),
@@ -30,7 +33,7 @@ def temper_help(form):
     return TEMPER_HELP.get(form, ('평타 피해 증가', '기술 피해 증가', '기술 피해 증가'))
 
 REFRESH = (475, 521, 674, 565)
-VOICES = ('cook', 'merchant')
+VOICES = ('cook', 'merchant', 'smith')
 CLOSE = (928, 521, 1020, 565)
 
 
@@ -106,9 +109,9 @@ class Shop:
 
 
 def nearby(game):
-    if game.stage.category in ('save', 'shop') and abs(game.player.y - 100) < 40:
+    if game.stage.category in ('save', 'shop'):
         x = game.player.x + game.player.width / 2
-        return next((key for key,(pos,_) in STALLS.items() if abs(x-pos) < 65), None)
+        return next((key for key,(pos,_) in STALLS.items() if abs(x-pos) < 65 and abs(game.player.y-stall_floor(key)) < 40), None)
 
 
 def cards(stall):
@@ -136,11 +139,6 @@ def update_menu(game,dt):
         game.shop_menu = None
         return
     for point in inputs.clicks:
-        if game.shop_menu=='items' and inside(point,FORGE):
-            game.shop_menu = 'forge'
-            game.forge_preview = game.player.weapon
-            game.shop_message = ''
-            return
         if game.shop_menu=='items' and inside(point,REFRESH):
             game.shop_message = game.shops[game.room_index].trade(game,'reroll')
             return
@@ -182,10 +180,23 @@ def draw_lining(game):
 
 
 def draw_stalls(game):
+    from pico2d import pico2d as canvas
+    for slab in game.stage.platforms:
+        canvas.draw_rectangle(*game.camera.screen_rect(slab.left,slab.bottom,slab.right,slab.top),83,56,61,filled=True)
+        canvas.draw_rectangle(*game.camera.screen_rect(slab.left,slab.top-3,slab.right,slab.top),182,137,91,filled=True)
     for key,(pos,name) in STALLS.items():
-        x,y = game.camera.screen_point(pos,100)
+        x,y = game.camera.screen_point(pos,stall_floor(key))
         height = (165 if key=='items' else 128)*game.camera.zoom
-        if key=='meal':
+        if key in ('smith','forge'):
+            if not hasattr(game.visuals,'forge_images'):
+                game.visuals.forge_images={k:canvas.load_image(str(Path(__file__).parent/'Ui'/'Shop'/(k+'.png'))) for k in ('smith','forge')}
+            image=game.visuals.forge_images[key]
+            height=78*game.camera.zoom
+            if key=='smith':
+                npc_idle.draw(game,key,image,(0,0,image.w,image.h),x,y,height*40/44,height)
+            else:
+                image.draw(x,y+height/2,height*40/44,height)
+        elif key=='meal':
             food_sprite(game,0,x,y+height*.36,height*.9)
         elif key=='merchant':
             if not hasattr(game.visuals,'shop_merchant'):
@@ -274,8 +285,6 @@ def draw_menu(hud,game):
         return
     hud.text(260,548,STALLS[stall][1],font=hud.title)
     if stall=='items':
-        frame(FORGE)
-        hud.text(366,175,f"방망이 단련 · 쇳조각 {game.rewards.scrap}",centered=True)
         frame(REFRESH)
         hud.text(575,543,f'새로고침  {shop.reroll_price} 골드',centered=True)
     hud.text(690,548,f'보유 골드  {game.rewards.gold}')

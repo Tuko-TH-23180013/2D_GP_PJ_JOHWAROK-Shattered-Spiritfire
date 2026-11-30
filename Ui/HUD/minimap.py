@@ -29,6 +29,7 @@ def chest_markers(game):
 
 
 SHOP_ICONS = {
+    'forge': ('0010100','0101100','0111110','1111111','1000001','1111111','1100011'),
     'meal':     ('0010100','0101000','0000000','1111111','0111110','0011100','0011100'),
     'items':    ('1111111','1000001','1010101','1111111','1000001','1101101','1111111'),
     'draw':     ('0011100','0110110','1101011','1011101','1101011','0110110','0011100'),
@@ -52,12 +53,12 @@ def draw_npc(position,floor,stage,player_point):
 
 def draw_shop_icons(stage,player_point):
     from pico2d import pico2d as p
-    from shop import STALLS, VOICES
+    from shop import STALLS, VOICES, stall_floor
     from .play import GOLD
     for key,(position,_) in STALLS.items():
-        x,y=project(position,100,stage)
+        x,y=project(position,stall_floor(key),stage)
         if key in VOICES:
-            draw_npc(position,100,stage,player_point)
+            draw_npc(position,stall_floor(key),stage,player_point)
             continue
         top=y+24
         p.draw_rectangle(x-9,top-16,x+9,top+2,12,17,29,filled=True)
