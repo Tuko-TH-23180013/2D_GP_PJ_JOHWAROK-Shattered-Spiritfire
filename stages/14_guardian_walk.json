@@ -1,11 +1,10 @@
 {
   "name": "Leaning guardian walk",
   "category": "approach",
-  "art_theme": "shrine",
+  "art_theme": "guardian_walk",
   "width": 2130,
   "camera_zoom": 1.35,
   "start_position": [95, 100],
   "exit_position": [1950, 100],
-  "structures": [[0, 388, 385, 432], [385, 418, 545, 454]],
   "route": [[95, 100], [900, 100], [1980, 100]]
 }

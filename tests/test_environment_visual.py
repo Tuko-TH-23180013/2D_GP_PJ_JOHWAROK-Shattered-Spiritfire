@@ -9,11 +9,13 @@ class EnvironmentVisualTests(unittest.TestCase):
     def test_final_arena_continues_the_last_combat_room_theme(self):
         rooms=[r for r in ROOMS if enabled(r)]
         self.assertEqual(len(rooms),len(ROOMS))
-        self.assertEqual({r.art_theme for r in rooms},set(STYLES))
+        from environment_visual import GUARDIAN_PLATES
+        self.assertEqual({r.art_theme for r in rooms},set(STYLES) | set(GUARDIAN_PLATES))
         for r in ROOMS:
             if r.category == 'main':
                 previous_combat = [room for room in ROOMS if room.category == "normal"][-1]
-                self.assertEqual(r.art_theme,previous_combat.art_theme)
+                self.assertNotEqual(r.art_theme,previous_combat.art_theme)
+                self.assertEqual([room.art_theme for room in ROOMS[-2:]],['guardian_walk','guardian_heart'])
 
     def test_props_rest_on_supports_and_keep_portal_space(self):
         for r in ROOMS:

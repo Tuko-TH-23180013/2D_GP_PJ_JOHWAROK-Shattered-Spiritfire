@@ -255,7 +255,7 @@ class Game:
             import market_gate
             market = market_gate.is_market(self.room_index)
             leads_to_market = market_gate.is_market(self.room_index+1)
-            if market or self.market_arrival:
+            if market or (self.market_arrival and self.stage.category!='approach'):
                 sx,sy = self.stage.start_position
                 market_gate.draw(self,sx+18,sy,0)
             if self.stage.category=='normal':
@@ -269,12 +269,6 @@ class Game:
                 from stage_portal import draw_reward_chest
                 for chest in self.gear.chests:
                     draw_reward_chest(self.visuals.chest_image,chest,self.camera)
-            elif self.stage.category in ('approach','main'):
-                from hahoe_precinct import draw_link_prop
-                x = gate.left+45 if self.stage.category=='approach' else 30
-                draw_link_prop(self.visuals.granary_link,'arch',self.camera,x,100,224)
-                if self.stage.category=='approach':
-                    draw_link_prop(self.visuals.granary_link,'lamp',self.camera,x-120,100,45)
             elif market:
                 market_gate.draw(self,(gate.left+gate.right)/2,gate.bottom,1)
             elif self.stage.category=='passage':
@@ -284,7 +278,7 @@ class Game:
                 from hahoe_precinct import draw_threshold, draw_granary_departure
                 draw_threshold(self.visuals.hahoe_gate,gate,self.camera,1,self.portal_visual.progress,190)
                 draw_granary_departure(self.visuals.granary_link,gate,self.camera,self.portal_visual.progress)
-            else:
+            elif self.stage.category not in ('approach','main'):
                 from stage_portal import draw_portal
                 draw_portal(gate,self.camera,self.portal_open,self.elapsed)
         else:

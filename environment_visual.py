@@ -36,16 +36,18 @@ STYLES={
 }
 
 
+GUARDIAN_PLATES = {'guardian_walk':'approach.png', 'guardian_heart':'arena.png'}
+
+
 def enabled(room):
-    return room.category in ('normal','save','shop','passage','approach','mid','main') and room.art_theme in STYLES
+    return room.category in ('normal','save','shop','passage','approach','mid','main') and (room.art_theme in STYLES or room.art_theme in GUARDIAN_PLATES)
 
 
 def decorations(room):
     """Deterministic support-aligned props, kept clear of spawn and reward portal."""
     if not enabled(room):return ()
     if room.category in ('passage','mid'):return ()
-    if room.category=='approach':
-        return ((6,220,100,90),(16,590,100,118),(17,960,100,85),(16,1310,100,152),(17,1600,100,94))
+    if room.art_theme in GUARDIAN_PLATES:return ()
     if room.category=='main':
         return ((17,65,100,74),(16,room.width-78,100,148))
     if room.category=='save':
@@ -95,13 +97,22 @@ class EnvironmentVisual:
         import sdl2
         from pico2d import pico2d as p2d
         if room.art_theme not in self.backgrounds:
-            path=(POTTERY_ROOT/'background.png' if room.art_theme=='workshop' else
+            path=(ROOT.parent/'guardian_precinct'/GUARDIAN_PLATES[room.art_theme] if room.art_theme in GUARDIAN_PLATES else
+                  POTTERY_ROOT/'background.png' if room.art_theme=='workshop' else
                   EXPANDED_ROOT/(room.art_theme+'.png') if room.art_theme in ('pottery','cloister') else
                   ROUTE_ROOT/(room.art_theme+'.png'))
             image=p2d.load_image(str(path))
             sdl2.SDL_SetTextureScaleMode(image.texture,sdl2.SDL_ScaleModeNearest)
             self.backgrounds[room.art_theme]=image
         image=self.backgrounds[room.art_theme]
+        if room.art_theme in GUARDIAN_PLATES:
+            # Both paintings place the walking surface at 73% from the top.
+            width = room.width if room.category=='approach' else room.width+220
+            height = 740
+            sdl2.SDL_SetTextureColorMod(image.texture, 169, 178, 195)
+            image.draw(*camera.screen_point(room.width/2,100+.23*height),
+                       width*camera.zoom,height*camera.zoom)
+            return
         if room.art_theme in ('hahoe_approach','hahoe_arena'):
             crop=round(image.h*(.10 if room.category=='passage' else .18))
             image.clip_draw(0,crop,image.w,image.h-crop,*camera.screen_point(room.width/2,410),
@@ -127,6 +138,7 @@ class EnvironmentVisual:
 
     def draw_props(self,room,camera,gust=0.):
         import sdl2
+        if room.art_theme in GUARDIAN_PLATES:return
         if room.art_theme=='hahoe_arena':
             gate=room.boss_entrance
             # 담장 끝을 문턱 아래까지 겹쳐 하나의 기단처럼 보이게 한다.
@@ -162,6 +174,7 @@ class EnvironmentVisual:
 
     def draw_terrain(self,room,world,camera):
         from pico2d import pico2d as p2d
+        if room.art_theme in GUARDIAN_PLATES:return
         style=STYLES[room.art_theme]
         for s in world.solids:
             if room.category=='main' and s.one_way and s not in room.platforms:
