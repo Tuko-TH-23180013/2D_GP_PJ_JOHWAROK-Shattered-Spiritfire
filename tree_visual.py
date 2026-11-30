@@ -220,9 +220,35 @@ def draw(image,arm,sled,rope,b,camera):
     elif a and a.move=='BITE':
         draw_bite(a,camera)
     if b.hp<=0:
-        t=min(1,b.death_age/1.55)
-        x,y=camera.screen_point(c+140*t,b.y+200-105*t+15*sin(t*pi))
-        size=max(1,round(10*(1-t)*camera.zoom))
-        p.draw_rectangle(x-size,y-size,x+size,y+size,67,211,246,filled=True)
-        p.draw_rectangle(x-size/2,y-size/2,x+size/2,y+size/2,206,253,255,filled=True)
+        draw_departure(b,camera,c)
 
+
+def draw_departure(b,camera,center):
+    from sacred_tree import DEPARTURE_SECONDS
+    age=b.death_age
+    if age<.35:
+        return
+    def ease(t):
+        t=max(0,min(1,t))
+        return t*t*(3-2*t)
+    target_x,target_y=getattr(b,'spirit_target',(center-95,b.y+80))
+    meet=ease((age-.35)/1.45)
+    leave=ease((age-2.65)/1.25)
+    x=center+(target_x-center)*meet
+    y=b.y+180+(target_y-b.y-180)*meet+48*sin(pi*meet)
+    x+=(b.arena-50-x)*leave
+    y+=8*sin(age*6)+78*leave
+    scale=ease((age-.35)/.3)*ease((DEPARTURE_SECONDS-age)/.55)
+    for i in range(6,0,-1):
+        drift=i*(3+leave*3)
+        px=x-drift if leave else x+(center-target_x)*.012*i
+        py=y+sin(age*9-i)*3+i
+        r=(7-i)*scale
+        p.draw_rectangle(*camera.screen_rect(px-r,py-r,px+r,py+r),73,145,178,filled=True)
+    for dx,dy,w,h,color in ((0,0,9,9,(47,137,185)),(-3,8,5,9,(85,201,223)),
+                            (1,15,3,7,(113,220,232)),(0,-1,6,6,(147,239,237)),
+                            (2,-1,3,3,(230,255,239))):
+        cx=x+dx*scale
+        cy=y+dy*scale
+        p.draw_rectangle(*camera.screen_rect(cx-w*scale,cy-h*scale,cx+w*scale,cy+h*scale),
+                         *color,filled=True)

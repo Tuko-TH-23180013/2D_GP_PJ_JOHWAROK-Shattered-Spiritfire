@@ -18,7 +18,7 @@ def main():
     p.update_canvas = lambda: None
     try:
         game.rewards.gold, game.rewards.jade = 55, 9
-        for tick in range(410):
+        for tick in range(580):
             game.inputs.collect(poll_events())
             if game.inputs.quit_requested:
                 return

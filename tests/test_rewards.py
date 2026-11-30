@@ -107,7 +107,8 @@ class HealingTests(unittest.TestCase):
             self.assertEqual(game.player.hp, expected)
             self.assertFalse(game.rewards.orbs)
             game.player.hp -= 5
-            for _ in range(120):
+            from sacred_tree import DEPARTURE_SECONDS
+            for _ in range(round(DEPARTURE_SECONDS*60)+1 if room==13 else 120):
                 game.update(1 / 60)
             self.assertEqual(game.player.hp, expected - 5)
             self.assertEqual(game.victory, room == 13)

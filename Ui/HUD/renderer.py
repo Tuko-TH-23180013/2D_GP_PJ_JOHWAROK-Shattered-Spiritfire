@@ -180,6 +180,16 @@ class HUD:
                  play_time(game.play_seconds), victory=True)
             draw_pause(self, game)
             return
+        if hasattr(game.boss,'phase_number') and game.boss.hp<=0 and not game.boss.death_done:
+            from pause_menu import draw as draw_pause
+            if 1.65 < game.boss.death_age < 3.15:
+                from Ui.HUD.dialogue import draw as draw_dialogue
+                age=game.boss.death_age
+                draw_dialogue(self,'도깨비불','저 너머에도… 아직 불씨가 있다.',
+                              speaker_en='Spiritfire',line_en='Beyond here... another ember lives.',
+                              opacity=min(1,(age-1.65)/.2,(3.15-age)/.2))
+            draw_pause(self,game)
+            return
         if getattr(game.boss,'scene',None) in ('entrance','fusion'):
             from sacred_tree import ENTRANCE_SECONDS, REVEAL_TIME, FUSION_SECONDS
             from pico2d import pico2d as canvas

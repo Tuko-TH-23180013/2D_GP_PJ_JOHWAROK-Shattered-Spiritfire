@@ -10,6 +10,7 @@ ENTRANCE_SECONDS = 4.8
 REVEAL_TIME = 2.35
 FUSION_IMPACT = 1.55
 FUSION_SECONDS = 3.4
+DEPARTURE_SECONDS = 4.2
 
 MOVES = { # windup, active, recovery, damage
     'SWING': (.80,.20,.85,19), 'STEP': (.85,.58,.75,21),
@@ -198,6 +199,8 @@ class SacredTree(Guardian):
         self.state='STARTUP'
 
     def update(self,dt,player,world):
+        if self.hp<=0:
+            self.spirit_target=(min(self.arena-95,player.x+player.width/2+45),player.y+player.height+18)
         self.age+=dt
         if dt>0 and self.last_player_x is not None:
             self.player_speed=(player.x-self.last_player_x)/dt
@@ -277,7 +280,7 @@ class SacredTree(Guardian):
 
     @property
     def death_done(self):
-        return self.hp<=0 and self.death_age>=1.55
+        return self.hp<=0 and self.death_age>=DEPARTURE_SECONDS
 
     def sync_limbs(self,world,player):
         """Replace only this actor's moving supports, preserving rider and drop-through."""

@@ -53,12 +53,15 @@ class CurrencyDropTests(unittest.TestCase):
         game.enter_room(13)
         game.boss.hp = 0
         game.boss.on_combat_hit()
-        for _ in range(120): game.update(1/60)
+        from sacred_tree import DEPARTURE_SECONDS
+        for _ in range(round(DEPARTURE_SECONDS*60)-1): game.update(1/60)
+        self.assertFalse(game.victory)
+        game.update(.04)
         self.assertTrue(game.victory)
         from reward_system import CurrencyDrop
         game.rewards.currency_drops.append(CurrencyDrop('gold',7,game.player.x+100,180,0,100))
         game.gear.equipment.equip(0,'fang')
-        for _ in range(120): game.update(1/60)
+        for _ in range(150): game.update(1/60)
         from gamtu import HOME
         self.assertEqual(game.room_index,HOME)
         self.assertFalse(any(game.gear.equipment.slots))
