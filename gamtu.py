@@ -59,7 +59,11 @@ def draw_residents(game, images):
         width = npc.width * game.camera.zoom
         x,y = game.camera.screen_point(npc.x,npc.center_y)
         height = width*src[3]/src[2]
-        npc_idle.draw(game,npc.asset,sprite,src,x,y-height/2,width,height)
+        if npc is KEEPER:
+            from keeper_idle import draw as draw_keeper
+            draw_keeper(sprite,src,x,y-height/2,width,height,game.elapsed-game.room_started_at)
+        else:
+            npc_idle.draw(game,npc.asset,sprite,src,x,y-height/2,width,height)
         npc_idle.labels(game,npc.asset,x,y+height/2,
                         '대화' if npc is nearby_resident(game) else None)
 
