@@ -18,7 +18,7 @@ class SacredTreeBasicTests(unittest.TestCase):
             self.boss.begin(self.player, 'STEP')
             a = self.boss.attack
             warning, = a.warning_zones
-            start = a.wrist_x()
+            start = a.sled_x
             trunk = self.boss.x
             self.boss.sync_limbs(self.world,self.player)
             ledges = tuple(self.boss.limbs)
@@ -29,10 +29,10 @@ class SacredTreeBasicTests(unittest.TestCase):
                 if a.phase == 'ACTIVE':
                     self.assertEqual(self.boss.x,trunk)
                     area, = a.zones
-                    self.assertFalse(area.left <= a.wrist_x() <= area.right)
+                    self.assertAlmostEqual((area.left+area.right)/2,a.sled_x)
                     self.assertLessEqual(warning.left-.01, area.left)
                     self.assertLessEqual(area.right, warning.right+.01)
-            self.assertGreater((a.wrist_x()-start)*direction, 50)
+            self.assertGreater((start-a.sled_x)*direction, 50)
 
     def test_landed_wrist_can_take_one_counterhit(self):
         self.boss.begin(self.player, 'SWING')

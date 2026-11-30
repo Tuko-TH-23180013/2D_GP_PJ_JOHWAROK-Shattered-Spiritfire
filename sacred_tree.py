@@ -17,8 +17,8 @@ FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
 
 
 class TreeStrike(Attack):
-    claw_tip = 73
-    claw_radius = 21
+    sled_radius = 32
+    sled_height = 23
 
     def __init__(self, boss, player, move, beat=0):
         wind,active,rest,damage=MOVES[move]
@@ -36,18 +36,17 @@ class TreeStrike(Attack):
     def wrist_offset(self):
         """Offset from the resting wrist; damage and riding share this trajectory."""
         wind = min(1., self.elapsed / self.data.startup)
-        active = max(0., min(1., (self.elapsed-self.data.startup)/self.data.active))
         rest = max(0., (self.elapsed-self.data.startup-self.data.active)/self.data.recovery)
-        if self.move == 'SWING':
-            if wind < .72:
-                return 0., 80 * sin(wind/.72*pi/2)
-            if wind < 1:
-                return 0., 80 - 140*((wind-.72)/.28)**2
-            return 0., -60 * (1-min(1.,max(0.,(rest-.35)/.65)))
-        # Sweep draws inward and low, travels outward, then retracts.
+        if wind < .72:
+            return 0., 80 * sin(wind/.72*pi/2)
         if wind < 1:
-            return -108*wind, -60*wind
-        return (-108+174*(active*active*(3-2*active)))*(1-min(1.,rest)), -60*(1-min(1.,rest))
+            return 0., 80 - 140*((wind-.72)/.28)**2
+        return 0., -60 * (1-min(1.,max(0.,(rest-.35)/.65)))
+
+    @property
+    def sled_x(self):
+        t=max(0.,min(1.,(self.elapsed-self.data.startup)/self.data.active))
+        return self.center+self.facing*(409-174*t*t*(3-2*t))
 
     def wrist_x(self):
         dx,_=self.wrist_offset()
@@ -56,10 +55,10 @@ class TreeStrike(Attack):
     @property
     def warning_zones(self):
         if self.move == 'STEP':
-            start=self.center+self.facing*(270-108+self.claw_tip)
-            end=self.center+self.facing*(270+66+self.claw_tip)
-            return [Rect(max(0,min(start,end)-self.claw_radius),self.floor,
-                         min(self.arena,max(start,end)+self.claw_radius),self.floor+23)]
+            start=self.center+self.facing*(235)
+            end=self.center+self.facing*(409)
+            return [Rect(max(0,min(start,end)-self.sled_radius),self.floor,
+                         min(self.arena,max(start,end)+self.sled_radius),self.floor+self.sled_height)]
         return self.zones
 
     @property
@@ -77,8 +76,7 @@ class TreeStrike(Attack):
         elif self.move=='ROOT_TAP':
             spans=[(t-52,t+52)];height=78
         elif self.move=='STEP':
-            tip=self.wrist_x()+self.facing*self.claw_tip
-            spans=[(tip-self.claw_radius,tip+self.claw_radius)];height=23
+            spans=[(self.sled_x-self.sled_radius,self.sled_x+self.sled_radius)];height=self.sled_height
         elif self.move=='SWING':
             hand=self.wrist_x()
             spans=[(hand-67,hand+67)]
@@ -217,7 +215,7 @@ class SacredTree(Guardian):
     def hurt_regions(self):
         regions=[self.bounds]
         a=self.attack
-        if a and a.move in ('SWING','STEP') and a.phase=='RECOVERY':
+        if a and a.move=='SWING' and a.phase=='RECOVERY':
             x=a.wrist_x()
             _,dy=a.wrist_offset()
             regions.append(Rect(x-67,self.y,x+67,self.y+83+dy))
