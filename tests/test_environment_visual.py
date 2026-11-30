@@ -6,14 +6,14 @@ from environment_visual import enabled,decorations,STYLES,EnvironmentVisual
 
 
 class EnvironmentVisualTests(unittest.TestCase):
-    def test_nine_unique_profiles_and_boss_exclusion(self):
+    def test_final_arena_continues_the_last_combat_room_theme(self):
         rooms=[r for r in ROOMS if enabled(r)]
-        self.assertEqual(len(rooms),12)
+        self.assertEqual(len(rooms),len(ROOMS))
         self.assertEqual({r.art_theme for r in rooms},set(STYLES))
         for r in ROOMS:
             if r.category == 'main':
-                self.assertFalse(enabled(r))
-                self.assertEqual(decorations(r),())
+                previous_combat = [room for room in ROOMS if room.category == "normal"][-1]
+                self.assertEqual(r.art_theme,previous_combat.art_theme)
 
     def test_props_rest_on_supports_and_keep_portal_space(self):
         for r in ROOMS:

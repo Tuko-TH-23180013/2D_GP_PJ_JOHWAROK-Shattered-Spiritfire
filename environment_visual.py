@@ -37,13 +37,15 @@ STYLES={
 
 
 def enabled(room):
-    return room.category in ('normal','save','shop','passage','mid') and room.art_theme in STYLES
+    return room.category in ('normal','save','shop','passage','mid','main') and room.art_theme in STYLES
 
 
 def decorations(room):
     """Deterministic support-aligned props, kept clear of spawn and reward portal."""
     if not enabled(room):return ()
     if room.category in ('passage','mid'):return ()
+    if room.category=='main':
+        return ((17,65,100,74),(16,room.width-78,100,148))
     if room.category=='save':
         return ((7,640,100,200),(6,350,100,95),(6,900,100,95),(5,210,100,40))
     style=STYLES[room.art_theme]
@@ -160,6 +162,8 @@ class EnvironmentVisual:
         from pico2d import pico2d as p2d
         style=STYLES[room.art_theme]
         for s in world.solids:
+            if room.category=='main' and s.one_way and s not in room.platforms:
+                continue  # Moving limbs supply their own bark artwork.
             if not visible((s.left,s.bottom,s.right,s.top),camera):continue
             if s in room.structures:
                 p2d.draw_rectangle(*camera.screen_rect(s.left,s.bottom,s.right,s.top),20,20,28,filled=True)

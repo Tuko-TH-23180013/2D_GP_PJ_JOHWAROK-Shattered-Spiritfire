@@ -1,6 +1,7 @@
 {
   "name": "Corrupted guardian shrine",
   "category": "main",
+  "art_theme": "shrine",
   "width": 1080,
   "height": 720,
   "camera_zoom": 1.18,
