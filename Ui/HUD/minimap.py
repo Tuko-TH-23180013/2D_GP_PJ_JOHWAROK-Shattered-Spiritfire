@@ -29,34 +29,48 @@ def chest_markers(game):
 
 
 SHOP_ICONS = {
-    'cook':     ('0110110','1111111','1111111','0111110','0101010','0111110','0000000'),
     'meal':     ('0010100','0101000','0000000','1111111','0111110','0011100','0011100'),
     'items':    ('1111111','1000001','1010101','1111111','1000001','1101101','1111111'),
-    'merchant': ('0111110','1100011','1000001','1010101','1100011','0111100','0100000'),
     'draw':     ('0011100','0110110','1101011','1011101','1101011','0110110','0011100'),
 }
 
 
-def draw_shop_icons(stage):
+def draw_actor(x,y,color):
+    from pico2d import pico2d as p
+    p.draw_rectangle(x-4,y-4,x+4,y+4,8,15,24,filled=True)
+    p.draw_rectangle(x-2,y-2,x+2,y+2,*color,filled=True)
+
+
+def draw_npc(position,floor,stage,player_point):
+    from .play import VIOLET
+    x,y=project(position,floor,stage)
+    px,py=player_point
+    if abs(y-py)<8 and abs(x-px)<9:
+        x=px+9 if x>=px else px-9
+    draw_actor(x,y+4,VIOLET)
+
+
+def draw_shop_icons(stage,player_point):
     from pico2d import pico2d as p
     from shop import STALLS, VOICES
-    from .play import CYAN,GOLD
+    from .play import GOLD
     for key,(position,_) in STALLS.items():
         x,y=project(position,100,stage)
-        color=CYAN if key in VOICES else GOLD
-        top=y+30
-        p.draw_line(x,y+2,x,top-16,*color)
+        if key in VOICES:
+            draw_npc(position,100,stage,player_point)
+            continue
+        top=y+24
         p.draw_rectangle(x-9,top-16,x+9,top+2,12,17,29,filled=True)
         for row,line in enumerate(SHOP_ICONS[key]):
             for col,pixel in enumerate(line):
                 if pixel=='1':
                     l,b=round(x-7+2*col),round(top-2*row-2)
-                    p.draw_rectangle(l,b,l+1,b+1,*color,filled=True)
+                    p.draw_rectangle(l,b,l+1,b+1,*GOLD,filled=True)
 
 
 def draw(hud,game):
     from pico2d import pico2d as p2d
-    from .play import frame,CYAN,GOLD
+    from .play import frame,CYAN
     stage=game.stage
     frame((LEFT-5,BOTTOM-5,LEFT+WIDTH+5,BOTTOM+HEIGHT+5))
     for kind,rect in terrain(game.world,stage):
@@ -81,11 +95,11 @@ def draw(hud,game):
         p2d.draw_rectangle(x-4,y-3,x+4,y+3,*color)
         p2d.draw_line(x-4,y+1,x+4,y+1,*color)
         p2d.draw_rectangle(x,y-1,x+1,y+1,*color,filled=True)
+    x,y=project(game.player.x+game.player.width/2,game.player.y,stage)
     if stage.category in ('save','shop'):
-        draw_shop_icons(stage)
-    x,y=project(game.player.x+game.player.width/2,game.player.y+game.player.height/2,stage)
-    p2d.draw_rectangle(x-4,y-4,x+4,y+4,8,15,24,filled=True)
-    p2d.draw_rectangle(x-2,y-2,x+2,y+2,*CYAN,filled=True)
-    p2d.draw_line(x,y+7,x-3,y+10,*CYAN)
-    p2d.draw_line(x,y+7,x+3,y+10,*CYAN)
-    hud.text(LEFT, BOTTOM-18,'■ 벽  ━ 발판  ◆ 나', 'Solid / Platform / You',font=hud.small,color=GOLD)
+        draw_shop_icons(stage,(x,y))
+    elif stage.category=='home':
+        from gamtu import RESIDENTS
+        for npc in RESIDENTS:
+            draw_npc(npc.x,stage.start_position[1],stage,(x,y))
+    draw_actor(x,y+4,CYAN)

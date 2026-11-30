@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 미니맵의 플레이어·NPC를 바닥에 닿는 같은 사각 표식으로 그리고 겹치면 수평으로 분리한다. 화살표·연결선·범례를 제거하고 거래처 아이콘 세 종류를 유지했다. SDL 위치 주입 시연 docs/captures/market-minimap.png.
+
 - 중간보스 기상 후 5초간 강인도 축적을 막는다. 보호 중 체력 피해와 종료 후 다운 검증. SDL 시연 docs/captures/hahoe-stagger-guard.png. 전체 377개 통과. 직접 전투 체감은 후속 조정.
 
 - 난무는 한 번에 4·5·6·7·8개 검흔을 플레이어 주변 및 전장에 분산한다. 40개 시드 검사와 실제 SDL 시연. docs/captures/hahoe-arena-flurry.png.
