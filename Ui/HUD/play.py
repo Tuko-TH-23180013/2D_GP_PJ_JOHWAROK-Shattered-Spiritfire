@@ -26,10 +26,12 @@ def player(hud,game):
     frame((125,35,386,63),GOLD,fill=(38,20,35))
     hud.meter('meter_hp',130,49,251,18,ratio(p.hp,p.max_hp))
     hud.text(255,49,f'{p.hp} / {p.max_hp}',centered=True)
-    for i,weapon in enumerate(('basic','giant')):
+    for i,weapon in enumerate(p.equipped_forms):
         x=418+i*40
         frame((x-17,35,x+17,69),CYAN if p.weapon==weapon else (81,77,90))
         hud.asset('weapon_basic' if weapon=='basic' else 'weapon_heavy',x,52,30,30)
+        if weapon in p.techniques:
+            p2d.draw_rectangle(x+9,60,x+14,65,*GOLD,filled=True)
     key(hud,'Space',438,18,52)
     if p.switch_cooldown > 1e-9:
         ready = 1-ratio(p.switch_cooldown,SWITCH_COOLDOWN)

@@ -20,6 +20,7 @@ class Player:
             raise ValueError(f"알 수 없는 무기: {weapon}")
         self.techniques = set()
         self.temper_levels = {}
+        self.equipped_forms = ("basic","giant")
         self.weapon = weapon
         self.team = "player"
         self.max_hp = self.hp = 100
@@ -107,7 +108,7 @@ class Player:
         return True
 
     def perform_switch(self):
-        self.weapon = "giant" if self.weapon == "basic" else "basic"
+        self.weapon = self.equipped_forms[1-self.equipped_forms.index(self.weapon)]
         self.refresh_stats()
         self.attack = None
         self.attack_queued = False

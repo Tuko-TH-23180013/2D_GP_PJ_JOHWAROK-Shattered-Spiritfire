@@ -85,8 +85,12 @@ class EquipmentUITests(unittest.TestCase):
         self.assertEqual(g.abilities.equipped,'enlarge')
         g.enter_room(4,hp=70)
         g.gear.open=True
-        click(g,'form:giant');click(g,'ability:blink')
-        self.assertEqual(g.player.weapon,'giant')
+        click(g,'form:giant')
+        self.assertEqual(g.gear.editing_form,1)
+        self.assertFalse(g.gear.select_form(g,'basic'))
+        g.gear.select_form(g,'giant')
+        click(g,'ability:blink')
+        self.assertEqual(g.player.weapon,'basic')
         self.assertEqual(g.abilities.equipped,'blink')
 
     def test_death_discards_open_animation(self):

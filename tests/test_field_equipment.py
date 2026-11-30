@@ -73,8 +73,14 @@ class FieldTests(unittest.TestCase):
         self.assertFalse(game.gear.can_change_form(game))
         game.enter_room(4)
         game.gear.open = True
-        self.assertTrue(game.gear.select_form(game, 'giant'))
-        self.assertEqual(game.player.weapon, 'giant')
+        game.gear.editing_form = 0
+        self.assertFalse(game.gear.select_form(game, 'giant'))
+        self.assertEqual(game.player.weapon, 'basic')
+        game.gear.unlocked_forms += ('ranged_fixture',)
+        self.assertTrue(game.gear.select_form(game,'ranged_fixture'))
+        self.assertEqual(game.player.weapon,'ranged_fixture')
+        game.player.perform_switch()
+        self.assertEqual(game.player.weapon,'giant')
 
     def test_death_and_restart_reset_run_but_transition_keeps_equipment(self):
         game = MapGame()

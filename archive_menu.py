@@ -64,6 +64,13 @@ class Chronicle:
                 return
 
 
+def training_status(game,form):
+    if form not in TECHNIQUES:
+        return '등록된 영구 수련 없음'
+    state = '활성' if form in game.chronicle.enabled else '해제' if form in game.chronicle.learned else '미해금'
+    return f'{TECHNIQUES[form][0]} · {state}'
+
+
 def draw(game):
     from equipment_ui import frame
     hud=game.visuals.hud
@@ -77,7 +84,7 @@ def draw(game):
         frame(rect)
         x=(rect[0]+rect[2])/2
         hud.text(x,397,name,centered=True,font=hud.title)
-        hud.text(x,356,weapon,centered=True)
+        hud.text(x,356,weapon + (" · 편성 중" if form in game.gear.equipped_forms else " · 미편성"),centered=True)
         hud.text(x,320,effect,centered=True,font=hud.small)
         action=('사용 중 · 해제' if form in book.enabled else '장착') if form in book.learned else f'영구 해금 · 옥석 {price}'
         hud.text(x,270,action,centered=True)

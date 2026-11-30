@@ -45,6 +45,7 @@ class FieldEquipment:
     def __init__(self):
         self.equipment = Equipment()
         self.unlocked_forms = ('basic', 'giant')  # 기존 두 폼, 영구 구매/저장은 후속.
+        self.equipped_forms = ('basic','giant')
         self.special_claimed = False
         self.rng = random.Random()
         self.reset_room()
@@ -58,6 +59,7 @@ class FieldEquipment:
         self.chests = []
         self.chest_open = None
         self.rewarded = set()
+        self.editing_form = None
         self.open = False
         self.pending = None
         self.reset_hold()
@@ -71,6 +73,7 @@ class FieldEquipment:
             drop = self.pending
             drop.x,drop.y = player.x+player.width/2-drop.width/2,player.y
             drop.vx,drop.vy = player.facing*cfg.DROP_FORWARD_SPEED,cfg.DROP_UP_SPEED
+        self.editing_form = None
         self.open = not self.open
         self.pending = None
         self.reset_hold()
@@ -192,7 +195,7 @@ class FieldEquipment:
             self.chests.append(RewardChest('ability', ('enlarge', 'blink'),
                                            *positions[1]))
 
-    def can_change_form(self, game):
+    def can_change_ability(self, game):
         return (game.player.hp > 0 and game.encounters.finished
                 and not game.player.skills.busy
                 and not game.enemies and (game.boss is None or game.boss.death_done)
@@ -200,9 +203,20 @@ class FieldEquipment:
                 and game.player.dash_remaining <= 1e-9
                 and game.player.switch_remaining <= 1e-9)
 
+    def can_change_form(self, game):
+        return game.stage.category in ('save','shop') and self.can_change_ability(game)
+
     def select_form(self, game, form):
-        if self.open and form in self.unlocked_forms and self.can_change_form(game):
+        slot = self.editing_form
+        if (slot is None or not self.open or not self.can_change_form(game)
+                or form not in self.unlocked_forms or form == self.equipped_forms[1-slot]):
+            return False
+        old = self.equipped_forms[slot]
+        forms = list(self.equipped_forms)
+        forms[slot] = form
+        self.equipped_forms = game.player.equipped_forms = tuple(forms)
+        if game.player.weapon == old:
             game.player.weapon = form
             game.player.refresh_stats()
-            return True
-        return False
+        self.editing_form = None
+        return True

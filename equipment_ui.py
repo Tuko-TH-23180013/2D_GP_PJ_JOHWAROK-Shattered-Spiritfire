@@ -15,7 +15,7 @@ def buttons(game):
     for i in range(len(game.gear.equipment.slots)):
         x,y=420+i%3*96,477-i//3*95
         result.append((f'slot:{i}',(x,y,x+86,y+86),'',''))
-    for i,form in enumerate(game.gear.unlocked_forms):
+    for i,form in enumerate(game.gear.equipped_forms):
         x=110+i*132
         result.append((f'form:{form}',(x,280,x+120,365),
                        '기본 방망이' if form=='basic' else '거대 방망이',form))
@@ -50,6 +50,16 @@ def handle_clicks(game):
     if not gear.open:
         return
     for point in game.inputs.clicks:
+        if gear.editing_form is not None:
+            pos = pointer(game,point)
+            if inside(pos,PICKER_CLOSE):
+                gear.editing_form = None
+            else:
+                for form,rect in picker_cards(gear):
+                    if inside(pos,rect):
+                        gear.select_form(game,form)
+                        break
+            return
         for action,rect,_,_ in buttons(game):
             if not inside(pointer(game,point),rect):
                 continue
@@ -66,10 +76,46 @@ def handle_clicks(game):
                 gear.menu.flash=CHANGE_SECONDS
                 return
             elif action.startswith('form:'):
-                gear.select_form(game,action.split(':')[1])
-            elif action.startswith('ability:') and gear.can_change_form(game):
+                if gear.can_change_form(game):
+                    gear.editing_form = gear.equipped_forms.index(action.split(':')[1])
+                return
+            elif action.startswith('ability:') and gear.can_change_ability(game):
                 game.abilities.equip(action.split(':')[1])
             break
+
+
+PICKER_CLOSE = (935,507,1000,546)
+
+def picker_cards(gear):
+    for i,form in enumerate(gear.unlocked_forms):
+        x,y = 280 + i%3*245, 305 - i//3*140
+        yield form,(x,y,x+226,y+134)
+
+
+def draw_picker(hud,game):
+    from archive_menu import TECHNIQUES,training_status
+    from loadout_help import describe
+    gear=game.gear
+    slot=gear.editing_form
+    frame((240,145,1040,565),CYAN)
+    hud.text(283,530,f'방망이 편성 · {slot+1}번 칸',font=hud.title)
+    frame(PICKER_CLOSE)
+    hud.text(968,528,'닫기',centered=True)
+    for form,rect in picker_cards(gear):
+        name,_,icon,_=describe('form:'+form)
+        used=form in gear.equipped_forms
+        status=('이 칸에 장착' if form==gear.equipped_forms[slot] else '다른 칸에 장착 중') if used else '선택하여 장착'
+        frame(rect,MUTED if used else CYAN)
+        x=(rect[0]+rect[2])/2
+        y=rect[1]
+        hud.asset(icon,x-69,y+99,45,45)
+        hud.text(x+17,y+100,name,centered=True)
+        hud.text(x,y+70,'출정 단련 · '+cfg.TEMPER_STAGES[game.rewards.temper_levels.get(form,0)],centered=True,font=hud.small)
+        hud.text(x,y+52,training_status(game,form),centered=True,font=hud.small,color=GOLD)
+        if form in TECHNIQUES:
+            hud.text(x,y+29,TECHNIQUES[form][2],centered=True,font=hud.small)
+        hud.text(x,y+9,status,centered=True,font=hud.small,color=MUTED if used else CYAN)
+    hud.text(640,171,'같은 방망이는 한 칸에만 장착할 수 있습니다',centered=True,font=hud.small)
 
 
 def comparison(game):
@@ -124,7 +170,7 @@ def draw_board(hud,game):
         x,y=170+i*22,438+int(3*sin(cue.clock*2+i))
         p2d.draw_rectangle(x,y,x+3,y+7,*CYAN,filled=True)
     can_change=gear.can_change_form(game)
-    hud.text(240,260,'폼·능력 변경 가능' if can_change else '전투 중 폼·능력 변경 잠김',
+    hud.text(240,260,'방망이를 눌러 편성' if can_change else '방망이 편성은 장터에서',
              'Form / ability ready' if can_change else 'Locked in combat',
              centered=True,font=hud.small,color=CYAN if can_change else MUTED)
     hud.text(240,236,'특수 능력','Special ability',centered=True,color=GOLD)
@@ -136,7 +182,7 @@ def draw_board(hud,game):
         l,b,r,t=rect
         hover=gear.open and inside(pointer(game,game.inputs.mouse),rect)
         selected=action in (f'slot:{cue.selected}',f'form:{p.weapon}',f'ability:{game.abilities.equipped}')
-        locked=action.startswith(('form:','ability:')) and not can_change
+        locked=(action.startswith('form:') and not can_change or action.startswith('ability:') and not gear.can_change_ability(game))
         color=CYAN if hover else GOLD if selected else MUTED
         frame(rect,color,(29,32,47) if selected else (20,23,37))
         if action.startswith('slot:'):
@@ -208,6 +254,9 @@ def draw_board(hud,game):
             hud.asset('dash_ready' if shown>=need else 'dash_empty',1090+n*18,y-2,15,21)
     draw_skill_slots(hud,game)
     draw_loadout_help(hud,game)
+    if gear.editing_form is not None:
+        draw_picker(hud,game)
+        return
     hud.text(640,91,'Tab 닫기 · 마우스로 선택 · 미장착품은 바닥에 놓임',
              'Tab close / Mouse select / Closing cancels pending replacement',centered=True,font=hud.small,color=GOLD)
     if cue.progress<1:
@@ -285,9 +334,13 @@ def draw_loadout_help(hud,game):
         level = game.player.temper_levels.get(form,0)
         hint = temper_help(form)[0] if level else "화로에서 방망이를 단련하세요"
         hud.text(770,244,f"단련 {cfg.TEMPER_STAGES[level]} · {hint}",font=hud.small,color=GOLD)
-    hud.text(770,210,'클릭하면 장착합니다.' if game.gear.can_change_form(game) else '전투가 끝나면 장착을 바꿀 수 있습니다.',
-             'Click to equip.' if game.gear.can_change_form(game) else 'You can change equipment after combat.',
-             font=hud.small,color=CYAN)
+    if action.startswith('form:'):
+        from archive_menu import training_status
+        hud.text(770,272,training_status(game,form),font=hud.small,color=GOLD)
+        hint = '클릭해서 이 칸의 방망이 선택' if game.gear.can_change_form(game) else '방망이 편성은 장터에서 가능합니다'
+    else:
+        hint = '클릭하면 장착합니다' if game.gear.can_change_ability(game) else '전투 후 장착할 수 있습니다'
+    hud.text(770,210,hint,font=hud.small,color=CYAN)
 
 
 def draw(hud,game):

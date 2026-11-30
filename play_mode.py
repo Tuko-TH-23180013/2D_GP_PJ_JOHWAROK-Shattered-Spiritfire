@@ -524,7 +524,8 @@ class MapGame(Game):
                              ground_screen_y=140, vertical_follow=True,
                              follow_screen_y=440 if self.stage.height > 720 else 620)
         switch_cooldown = self.player.switch_cooldown
-        self.player = Player(*self.stage.start_position, weapon=weapon)
+        self.player = Player(*self.stage.start_position, weapon=weapon if weapon in self.gear.equipped_forms else self.gear.equipped_forms[0])
+        self.player.equipped_forms = self.gear.equipped_forms
         self.player.temper_levels = self.rewards.temper_levels
         self.player.switch_cooldown = switch_cooldown
         if index < 0:
@@ -684,6 +685,9 @@ class MapGame(Game):
         if self.shop_menu:
             from shop import update_menu
             update_menu(self,dt)
+            return
+        if self.gear.editing_form is not None and sdl2.SDLK_ESCAPE in self.inputs.pressed:
+            self.gear.editing_form = None
             return
         if self.pause.update(self.inputs, self.return_home):
             if self.visuals is not None:
