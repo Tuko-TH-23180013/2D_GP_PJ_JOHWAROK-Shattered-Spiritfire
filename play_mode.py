@@ -356,10 +356,8 @@ class Game:
         for shot in getattr(self, 'projectiles', ()):
             if getattr(shot,'kind','')=='hahoe_wave':
                 continue
-            draw_world(shot.x, shot.y, shot.x + shot.width, shot.y + shot.height,
-                       55, 185, 235, filled=True)
-            draw_world(shot.x + 5, shot.y + 5, shot.x + shot.width - 5, shot.y + shot.height - 5,
-                       195, 255, 255, filled=True)
+            self.visuals.draw_normal_trail('ember', shot.bounds, shot.facing,
+                                          (shot.elapsed * 6) % 1, self.camera)
         dummy = self.dummy
         self.visuals.draw_dummy(dummy, self.camera)
         draw_world(dummy.x - 10, 205, dummy.x + 70, 213, 70, 40, 40, filled=True)

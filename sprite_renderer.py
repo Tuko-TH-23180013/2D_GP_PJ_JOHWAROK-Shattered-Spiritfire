@@ -25,6 +25,9 @@ class DemoSprites:
         sdl2.SDL_SetTextureScaleMode(self.granary_link.texture,sdl2.SDL_ScaleModeNearest)
         sdl2.SDL_SetTextureScaleMode(self.hahoe_intro_image.texture,sdl2.SDL_ScaleModeNearest)
         sdl2.SDL_SetTextureScaleMode(self.hahoe_effects.texture,sdl2.SDL_ScaleModeNearest)
+        trail_path = hahoe_fx.ROOT.parent.parent / 'normal' / 'attack_trails.png'
+        self.normal_trails = p2d.load_image(str(trail_path))
+        sdl2.SDL_SetTextureScaleMode(self.normal_trails.texture,sdl2.SDL_ScaleModeNearest)
         hahoe_fx.bind(self.hahoe_effects)
         import hahoe_charge_visual
         self.hahoe_charge=p2d.load_image(str(hahoe_charge_visual.ROOT/'charge.png'))
@@ -169,7 +172,10 @@ class DemoSprites:
         if getattr(actor,'kind','') in ATLAS:
             active = actor.attack is not None and actor.attack.phase == 'ACTIVE' and actor.hp > 0
             if active and actor.kind != 'ember':
-                cue = Telegraph(actor.attack.bounds,(0,0),(0,0),1)
+                attack = actor.attack
+                progress = (attack.elapsed - attack.data.startup) / attack.data.active
+                self.draw_normal_trail(actor.kind, attack.bounds, attack.facing, progress, camera)
+                return
             if cue is None:
                 return
             color = (255,55,70) if active else (int(170+85*cue.progress),35,50)
@@ -202,6 +208,14 @@ class DemoSprites:
         self.font.draw(x - 4, y + 12, '!', color)
         p2d.draw_rectangle(x - 30, y - 8, x + 30, y - 3, 75, 65, 35, filled=True)
         p2d.draw_rectangle(x - 30, y - 8, x - 30 + 60 * cue.progress, y - 3, *color, filled=True)
+
+    def draw_normal_trail(self, kind, bounds, facing, progress, camera):
+        rows = ('jangseung', 'sotdae', 'mask', 'onggi', 'rice_chest', 'jige', 'ember')
+        row = rows.index(kind)
+        frame = max(0, min(3, int(progress * 4)))
+        left, bottom, right, top = camera.screen_rect(bounds.left, bounds.bottom, bounds.right, bounds.top)
+        self.normal_trails.clip_composite_draw(frame * 96, (6-row) * 64, 96, 64,
+            0, 'h' if facing < 0 else '', (left+right)/2, (bottom+top)/2, right-left, top-bottom)
 
     def draw_background(self, camera):
         from pico2d import pico2d as p2d
