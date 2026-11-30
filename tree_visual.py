@@ -9,6 +9,20 @@ SHEET=Path(__file__).resolve().parent/'Sprite_sheet/Monster/main/sacred_tree_twi
 from tree_rope import draw as draw_rope
 
 
+def plate(image, index, camera, x, y, width, height, opacity=1., angle=0., flip=''):
+    if width<1 or height<1 or opacity<=0:
+        return
+    col,row=index%4,index//4
+    l,r=round(col*image.w/4),round((col+1)*image.w/4)
+    top,bottom=round(row*image.h/2),round((row+1)*image.h/2)
+    image.opacify(min(1.,opacity))
+    try:
+        image.clip_composite_draw(l,image.h-bottom,r-l,bottom-top,angle,flip,
+                                  *camera.screen_point(x,y),width*camera.zoom,height*camera.zoom)
+    finally:
+        image.opacify(1.)
+
+
 def draw_sled(image,rope,a,camera):
     wind=min(1.,a.elapsed/a.data.startup)
     rest=max(0.,(a.elapsed-a.data.startup-a.data.active)/a.data.recovery)
@@ -99,7 +113,7 @@ def draw_bite(attack, camera):
                                  255, 226, 179, a=int(245*fade), filled=True)
 
 
-def draw_fusion(camera, center, chest, age):
+def draw_fusion(fx,camera, center, chest, age):
     from sacred_tree import FUSION_IMPACT
     # Successive wisps bend in from alternating sides, converging on the mask.
     for i in range(6):
@@ -107,16 +121,13 @@ def draw_fusion(camera, center, chest, age):
         if not 0<t<1:
             continue
         side=1 if i%2 else -1
-        for trail in range(5,-1,-1):
-            u=max(0,t-trail*.024)
-            x=center+side*(1-u)*(172+i*17)
-            y=chest+(1-u)*(i*25-70)+sin(u*pi)*(52-i*4)
-            size=(7-trail)*min(1,t*9,(1-t)*12)
-            color=(198,246,238) if trail==0 else (91,112+trail*7,177)
-            p.draw_rectangle(*camera.screen_rect(x-size,y-size,x+size,y+size*1.6),
-                             *color,filled=True)
+        x=center+side*(1-t)*(172+i*17)
+        y=chest+(1-t)*(i*25-70)+sin(t*pi)*(52-i*4)
+        size=36*min(1,t*9,(1-t)*12)
+        plate(fx,0,camera,x,y,size,size*1.18,angle=.28*side)
     pulse=max(0,1-abs(age-FUSION_IMPACT)/.48)
     if pulse:
+        plate(fx,7,camera,center,chest,176,153,pulse*.85)
         for i in range(11):
             angle=i*2.4
             x,y=center,chest
@@ -128,7 +139,16 @@ def draw_fusion(camera, center, chest, age):
                 x,y=end
 
 
-def draw(image,arm,sled,rope,b,camera):
+def draw(image,arm,sled,rope,b,camera,collapse,fx):
+    if b.hp<=0:
+        center=b.x+b.width/2
+        # Hold the split face long enough to see the horned spirit leave the wood.
+        frame=sum(b.death_age>=cut for cut in (.18,.38,.62,.90,1.18,1.5,1.86))
+        plate(collapse,frame,camera,center,b.y+192,684,416)
+        burst=max(0,1-abs(b.death_age-1.15)/.3)
+        plate(fx,7,camera,center,b.y+97,245,170,burst*.64)
+        draw_departure(b,camera,center,fx)
+        return
     a=b.attack
     phase=b.phase_number
     pose=0
@@ -142,9 +162,9 @@ def draw(image,arm,sled,rope,b,camera):
                 angle=i*2.4+gather*.6
                 x=center+sin(angle)*(1-gather)*205
                 y=b.y+155+sin(angle+1.57)*(1-gather)*100
-                radius=(2+i%3)*min(1,gather*4)
-                p.draw_rectangle(*camera.screen_rect(x-radius,y-radius,x+radius,y+radius),
-                                 143,205,211,filled=True)
+                size=(12+i%4*3)*min(1,gather*4)
+                plate(fx,0,camera,x,y,size,size*1.2,.85)
+            plate(fx,1,camera,center,b.y+155,95*gather,78*gather,gather*.75,angle=gather*.8)
         if age < REVEAL_TIME:
             return
         pose=1 if age<REVEAL_TIME+1.35 else 0
@@ -162,8 +182,6 @@ def draw(image,arm,sled,rope,b,camera):
     height=416+2*sin(b.age*2)
     if b.state=='DOWN':
         height*=.73
-    if b.hp<=0:
-        height*=1-.55*min(1,b.death_age/.8)
     twist=0.
     if b.scene=='fusion':
         tension=max(0,1-abs(b.scene_time-FUSION_IMPACT)/.87)
@@ -176,7 +194,7 @@ def draw(image,arm,sled,rope,b,camera):
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,twist,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
     if b.scene=='fusion':
-        draw_fusion(camera,c,b.y+height*.54,b.scene_time)
+        draw_fusion(fx,camera,c,b.y+height*.54,b.scene_time)
     if b.scene=='entrance' and b.limbs:
         wrist=b.limbs[0]
         lift=wrist.top-b.y-83
@@ -219,36 +237,22 @@ def draw(image,arm,sled,rope,b,camera):
         draw_sled(sled,rope,a,camera)
     elif a and a.move=='BITE':
         draw_bite(a,camera)
-    if b.hp<=0:
-        draw_departure(b,camera,c)
 
 
-def draw_departure(b,camera,center):
+def draw_departure(b,camera,center,fx):
     from sacred_tree import DEPARTURE_SECONDS
     age=b.death_age
-    if age<.35:
+    if age<.78:
         return
     def ease(t):
         t=max(0,min(1,t))
         return t*t*(3-2*t)
     target_x,target_y=getattr(b,'spirit_target',(center-95,b.y+80))
-    meet=ease((age-.35)/1.45)
+    meet=ease((age-.78)/1.00)
     leave=ease((age-2.65)/1.25)
     x=center+(target_x-center)*meet
-    y=b.y+180+(target_y-b.y-180)*meet+48*sin(pi*meet)
+    y=b.y+282+(target_y-b.y-282)*meet+48*sin(pi*meet)
     x+=(b.arena-50-x)*leave
     y+=8*sin(age*6)+78*leave
-    scale=ease((age-.35)/.3)*ease((DEPARTURE_SECONDS-age)/.55)
-    for i in range(6,0,-1):
-        drift=i*(3+leave*3)
-        px=x-drift if leave else x+(center-target_x)*.012*i
-        py=y+sin(age*9-i)*3+i
-        r=(7-i)*scale
-        p.draw_rectangle(*camera.screen_rect(px-r,py-r,px+r,py+r),73,145,178,filled=True)
-    for dx,dy,w,h,color in ((0,0,9,9,(47,137,185)),(-3,8,5,9,(85,201,223)),
-                            (1,15,3,7,(113,220,232)),(0,-1,6,6,(147,239,237)),
-                            (2,-1,3,3,(230,255,239))):
-        cx=x+dx*scale
-        cy=y+dy*scale
-        p.draw_rectangle(*camera.screen_rect(cx-w*scale,cy-h*scale,cx+w*scale,cy+h*scale),
-                         *color,filled=True)
+    scale=ease((age-.78)/.18)*ease((DEPARTURE_SECONDS-age)/.55)
+    plate(fx,0,camera,x,y,48*scale,59*scale,angle=.09*sin(age*6))
