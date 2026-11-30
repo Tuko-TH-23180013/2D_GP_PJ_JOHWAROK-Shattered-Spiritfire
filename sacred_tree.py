@@ -13,6 +13,8 @@ MOVES = { # windup, active, recovery, damage
     'ROOT_TAP': (.92,.18,.65,15),
     'SHADOW': (1.5,.45,1.15,32),
 }
+AREA_MOVES = ("ROOTS","QUAKE","SHADOW")
+FUSED_DAMAGE_SCALE = 1.2
 FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
 
 
@@ -29,6 +31,14 @@ class TreeStrike(Attack):
 
     def __init__(self, boss, target, move, beat=0):
         wind,active,rest,damage=MOVES[move]
+        self.fused=boss.phase_number==2
+        if self.fused:
+            damage=round(damage*FUSED_DAMAGE_SCALE)
+            self.sled_radius,self.sled_height=68,50
+            if move=='QUAKE':
+                active*=.84
+        self.shelter_half=74 if self.fused else 90
+        self.palm_radius=82 if self.fused else 67
         if move=='QUAKE' and beat==2:
             wind+=.42
         super().__init__(boss, AttackData(move,wind,active,rest,damage,0,0,0))
@@ -38,7 +48,6 @@ class TreeStrike(Attack):
         self.hand_shift=max(-90,min(90,target-(self.center+self.facing*270)))
         self.arena=boss.arena
         self.floor=boss.y
-        self.fused=boss.phase_number==2
         # Adjacent clear lanes allow the second eruption to be reached on foot.
         if move=='SHADOW':
             # Inside the planted wrist on the player's side, fixed at windup.
@@ -79,7 +88,7 @@ class TreeStrike(Attack):
             return [Rect(0,self.floor,self.arena,self.floor+32)]
         if self.move == 'SWING':
             x=self.center+self.facing*270+self.hand_shift
-            return [Rect(max(0,x-67),self.floor,min(self.arena,x+67),self.floor+23)]
+            return [Rect(max(0,x-self.palm_radius),self.floor,min(self.arena,x+self.palm_radius),self.floor+23)]
         if self.move == 'STEP':
             start,end=self.sled_path
             return [Rect(max(0,min(start,end)-self.sled_radius),self.floor,
@@ -97,21 +106,22 @@ class TreeStrike(Attack):
             spans=[(c-radius-28,c-radius+28),(c+radius-28,c+radius+28)];height=32
         elif self.move=='SHADOW':
             # The planted wrist is the shelter, within running distance at the cue.
-            spans=[(0,self.safe-90),(self.safe+90,w)];height=145
+            spans=[(0,self.safe-self.shelter_half),(self.safe+self.shelter_half,w)];height=145
         elif self.move=='ROOT_TAP':
-            spans=[(t-52,t+52)];height=78
+            radius=66 if self.fused else 52
+            spans=[(t-radius,t+radius)];height=78
         elif self.move=='STEP':
             spans=[(self.sled_x-self.sled_radius,self.sled_x+self.sled_radius)];height=self.sled_height
         elif self.move=='SWING':
             hand=self.wrist_x()
-            spans=[(hand-67,hand+67)]
+            spans=[(hand-self.palm_radius,hand+self.palm_radius)]
             height=23  # The upper bark is the rideable surface, dangerous underneath.
         elif self.move=='GRASP':
             radius=205 if self.fused else 165
             spans=[(t-radius,t+radius)];height=168 if self.fused else 130
         else:
             hand=max(c-255,min(c+255,t))
-            radius=122
+            radius=146 if self.fused else 122
             spans=[(hand-radius,hand+radius)];height=112
         return [Rect(max(0,l),self.floor,min(w,r),self.floor+height) for l,r in spans if r>0 and l<w]
 
@@ -222,8 +232,10 @@ class SacredTree(Guardian):
         self.cooldown=max(0,self.cooldown-dt)
         if self.cooldown:return
         if not self.basic_due and self.area_timer<=0:
-            options=['ROOTS','QUAKE']+(['SHADOW'] if self.phase_number==2 else [])
-            move=choice([m for m in options if m!=self.last_area]) if self.last_area else options[-1] if self.phase_number==2 else 'ROOTS'
+            if self.last_area:
+                move=choice([m for m in AREA_MOVES if m!=self.last_area])
+            else:
+                move='SHADOW' if self.phase_number==2 else 'ROOTS'
             self.last_area=move
             self.area_timer=AREA_INTERVAL
             self.basic_due=True

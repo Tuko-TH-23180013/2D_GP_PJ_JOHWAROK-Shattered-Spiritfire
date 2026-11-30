@@ -35,6 +35,25 @@ class SacredTreeBasicTests(unittest.TestCase):
             self.assertAlmostEqual((start-a.sled_x)*direction, 360)
             self.assertEqual(warning.right-warning.left, 474)
 
+    def test_phase_one_area_pool_and_fused_attacks(self):
+        from unittest.mock import patch
+        from sacred_tree import MOVES
+        self.boss.last_area='ROOTS'
+        self.boss.cooldown=self.boss.area_timer=0
+        with patch('sacred_tree.choice',return_value='SHADOW') as pick:
+            self.boss.update(.01,self.player,self.world)
+        self.assertCountEqual(pick.call_args.args[0],('QUAKE','SHADOW'))
+        self.assertEqual(self.boss.pattern,'SHADOW')
+        for move in MOVES:
+            self.boss.phase_number=1
+            self.boss.begin(self.player,move)
+            normal=self.boss.attack
+            self.boss.phase_number=2
+            self.boss.begin(self.player,move)
+            self.assertGreater(self.boss.attack.data.damage,normal.data.damage)
+            if move=='SHADOW':
+                self.assertLess(self.boss.attack.shelter_half,normal.shelter_half)
+
     def test_prediction_locks_before_player_reverses(self):
         self.boss.cooldown=10
         self.boss.update(.05,self.player,self.world)

@@ -64,7 +64,7 @@ def draw_area(attack,camera):
                 p.draw_line(*camera.screen_point(x-8,top),*camera.screen_point(x,top-depth),159,153,193)
                 p.draw_line(*camera.screen_point(x,top-depth),*camera.screen_point(x+5,top),121,137,181)
     if attack.move in ('ROOTS','SHADOW'):
-        half=102 if attack.move=='ROOTS' else 90
+        half=102 if attack.move=='ROOTS' else attack.shelter_half
         for edge in (attack.safe-half,attack.safe+half):
             p.draw_line(*camera.screen_point(edge,attack.floor),*camera.screen_point(edge,attack.floor+12),149,203,183)
 
