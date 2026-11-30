@@ -89,7 +89,7 @@ class HUD:
             state=(f"강인도 보호 {resist:.1f}초",f"Stagger guard {resist:.1f}s")
         self.text(640, 613, state[0], state[1], font=self.small, centered=True, color=GOLD)
         if getattr(boss,'binding',0)>0:
-            self.text(640,589,'금줄 조이기 · 강인도를 무너뜨리세요','Break its guard',centered=True,color=GOLD)
+            self.text(640,589,f'금줄 조이기 {boss.binding:.1f}초 · 강인도를 무너뜨리세요',f'Break its guard · {boss.binding:.1f}s' ,centered=True,color=GOLD)
         spirit=getattr(boss,'spirit',None)
         if spirit and spirit.mode=='CHARGE':
             self.text(640,589,f'혼기 축적 {spirit.remaining:.1f}초 · 공격해 강인도를 무너뜨리세요',

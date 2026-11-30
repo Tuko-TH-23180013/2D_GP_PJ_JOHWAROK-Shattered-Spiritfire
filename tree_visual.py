@@ -50,6 +50,8 @@ def draw(image,arm,sled,b,camera):
         pose=1 if b.binding else 2
     c=b.x+b.width/2
     height=416+2*sin(b.age*2)
+    if b.state=='DOWN':
+        height*=.73
     if b.hp<=0:
         height*=1-.55*min(1,b.death_age/.8)
     sx,sy=camera.screen_point(c,b.y+height*.47)
@@ -64,6 +66,23 @@ def draw(image,arm,sled,b,camera):
         center=(ledge.left+ledge.right)/2
         arm.composite_draw(0,'h' if i>=2 else '',*camera.screen_point(center,ledge.top-height*.12),
                            width*camera.zoom,height*camera.zoom)
+    if b.binding or b.binding_broken or (a and a.move=='GRASP'):
+        from sacred_tree import BIND_SECONDS
+        tension=1-b.binding/BIND_SECONDS
+        broken=b.binding_broken>0
+        for side in (-1,1):
+            previous=None
+            for i in range(25):
+                t=i/24
+                x=c+side*(38+215*t)
+                y=b.y+205-106*t-(1-tension)*48*sin(pi*t)
+                if broken:
+                    y-=(1-b.binding_broken/.6)*46*sin(pi*t)
+                point=camera.screen_point(x,y)
+                if previous and not (broken and .36<t<.68):
+                    p.draw_line(*previous,*point,234,int(184-72*tension),84)
+                    p.draw_line(previous[0],previous[1]+2,point[0],point[1]+2,136,87,64)
+                previous=point
     if a and a.move=='STEP' and a.phase=='ACTIVE':
         zone,=a.zones
         p.draw_rectangle(*camera.screen_rect(zone.left,zone.bottom,zone.right,zone.top),
