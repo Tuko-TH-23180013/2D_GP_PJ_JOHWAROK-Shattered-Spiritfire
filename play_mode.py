@@ -846,7 +846,7 @@ class MapGame(Game):
         from market_gate import is_market
         if (self.stage.category == "normal" and self.portal_open and is_market(self.room_index + 1)
                 and self.room_index not in self.rewards.scrap_altars):
-            self.rewards.scrap += 1 if self.rewards.scrap_altars else 2
+            self.rewards.gain('scrap',1 if self.rewards.scrap_altars else 2)
             self.rewards.scrap_altars.add(self.room_index)
         self.portal_visual.update(dt,self.portal_open)
         gate = self.stage.boss_entrance

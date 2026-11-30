@@ -98,18 +98,24 @@ def skills(hud,game):
 
 def currency_row(hud,rewards,kind):
     from currency_visuals import draw_icon
-    y,value = (50,rewards.jade) if kind=='jade' else (86,rewards.gold)
+    y = {'jade':50,'gold':86,'scrap':122}[kind]
+    value = getattr(rewards,kind)
     gain,left=rewards.gains.get(kind,(0,0))
     if left:
         rise=1-left/.85
         color=(247,203,108) if kind=='gold' else (171,230,209)
         hud.text(1149,y+round(13*rise),f'+{gain}',centered=True,font=hud.small,color=color,opacity=min(1,left/.25))
-    draw_icon(kind,1250,y,25+round(7*left/.85))
+    size = 25+round(7*left/.85)
+    if kind == "scrap":
+        hud.asset("scrap",1250,y,size,size)
+    else:
+        draw_icon(kind,1250,y,size)
     hud.text(1206,y,str(value),centered=True,font=hud.title)
 
 
 
 def currency(hud,game):
+    currency_row(hud,game.rewards,'scrap')
     currency_row(hud,game.rewards,'gold')
     currency_row(hud,game.rewards,'jade')
     key(hud,'Tab',1206,16,38)

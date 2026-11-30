@@ -107,7 +107,9 @@ class RewardSystem:
         self.gain(drop.kind,drop.amount)
 
     def gain(self,kind,amount):
-        if kind == 'gold':
+        if kind == 'scrap':
+            self.scrap += amount
+        elif kind == 'gold':
             self.gold += amount
         else:
             self.jade += amount
