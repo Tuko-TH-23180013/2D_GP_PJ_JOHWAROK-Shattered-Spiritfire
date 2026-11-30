@@ -52,18 +52,18 @@ class DashTests(unittest.TestCase):
         self.advance(0.04)
         self.assertTrue(self.p.dash_invulnerable)
         self.advance(0.05)
-        self.assertFalse(self.p.dash_invulnerable)
+        self.assertTrue(self.p.dash_invulnerable)
         self.assertGreater(self.p.dash_remaining, 0)
         self.advance(0.12)
         self.assertFalse(self.p.start_dash())
         self.advance(0.07)
         self.assertTrue(self.p.start_dash())
 
-    def test_successful_jump_ends_only_invulnerability(self):
+    def test_jump_preserves_dash_invulnerability(self):
         self.p.start_dash()
         old_x = self.p.x
         self.p.update(0.02, 0, True, self.world)
-        self.assertFalse(self.p.dash_invulnerable)
+        self.assertTrue(self.p.dash_invulnerable)
         self.assertGreater(self.p.dash_remaining, 0)
         self.assertAlmostEqual(self.p.x - old_x, DASH_SPEED * 0.02)
         self.assertGreater(self.p.vy, 0)
@@ -93,7 +93,9 @@ class DashTests(unittest.TestCase):
         self.p.start_dash()
         self.advance(0.04)
         self.assertEqual(self.p.hazard_hits, 0)
-        self.advance(0.06)
+        self.advance(0.15)
+        self.assertEqual(self.p.hazard_hits, 0)
+        self.advance(0.02)
         self.assertEqual(self.p.hazard_hits, 1)
         self.assertTrue(self.p.hazard_exposed)
 

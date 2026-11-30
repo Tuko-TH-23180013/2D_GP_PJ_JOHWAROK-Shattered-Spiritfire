@@ -27,12 +27,11 @@ class WeaponTests(unittest.TestCase):
         p = Player(y=1000)
         p.start_dash()
         p.request_switch()
-        self.assertFalse(p.dash_invulnerable)
+        self.assertTrue(p.dash_invulnerable)
         self.assertTrue(p.invulnerable)
-        p.end_dash_invulnerability()
         self.assertTrue(p.invulnerable)
         p.update(0.11, 0, False, World([]))
-        self.assertFalse(p.invulnerable)
+        self.assertTrue(p.invulnerable)
         self.assertGreater(p.switch_remaining, 0)
 
     def test_switch_in_hazard_then_vulnerable_tail(self):
@@ -52,7 +51,7 @@ class WeaponTests(unittest.TestCase):
         p.request_switch()
         p.start_dash()
         p.update(0.09, 0, False, World([]))
-        self.assertFalse(p.dash_invulnerable)
+        self.assertTrue(p.dash_invulnerable)
         self.assertTrue(p.invulnerable)
 
     def test_giant_damage_after_game_switch(self):
@@ -116,14 +115,14 @@ class WeaponTests(unittest.TestCase):
         self.assertEqual(p.weapon, 'giant')
         self.assertIsNone(p.attack)
         self.assertGreater(p.dash_remaining, 0)
-        self.assertFalse(p.dash_invulnerable)
+        self.assertTrue(p.dash_invulnerable)
 
     def test_switch_during_dash_keeps_movement(self):
         p = Player()
         p.start_dash()
         p.request_switch()
         self.assertGreater(p.dash_remaining, 0)
-        self.assertFalse(p.dash_invulnerable)
+        self.assertTrue(p.dash_invulnerable)
         self.assertEqual(p.weapon, 'giant')
 
     def test_game_space_and_reset_clear_pending(self):

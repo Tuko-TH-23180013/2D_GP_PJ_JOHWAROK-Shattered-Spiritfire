@@ -40,7 +40,6 @@ class CombatSkills:
             hit = replace(giant.A_HIT, reach=giant.A_HIT.reach*(1+TEMPER_RESONANCE[p.temper_level]))
             p.attack=Attack(p,hit,not p.grounded)
             p.attack_queued=False
-            p.end_dash_invulnerability()
             return True
         if not self.available(p) or self.a_cooldown > 1e-9:
             return False
@@ -54,7 +53,6 @@ class CombatSkills:
                           self.hit_index % 3)
         p.attack.resonance = self.hit_index == len(cfg.A_HITS)-1
         p.attack_queued = False
-        p.end_dash_invulnerability()
 
     @property
     def charge_ratio(self):
@@ -76,7 +74,6 @@ class CombatSkills:
             self.slam_from_ground=p.grounded
             self.slam_peak_y=p.y
             p.drop_platforms.clear()
-            p.end_dash_invulnerability()
             return True
         if not self.available(p) or self.s_charges == 0:
             return False
@@ -84,7 +81,6 @@ class CombatSkills:
             self.s_recharge = cfg.S_RECHARGE
         self.s_charges -= 1
         self.kind, self.age, self.charge, self.power = 'charge', 0.0, 0.0, 0.0
-        p.end_dash_invulnerability()
         return True
 
     def release_s(self, p):

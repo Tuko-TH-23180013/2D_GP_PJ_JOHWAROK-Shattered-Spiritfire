@@ -95,11 +95,11 @@ class CombatTests(unittest.TestCase):
         self.assertIs(p.attack, attack)
         self.assertTrue(attack.airborne)
 
-    def test_attack_ends_dash_invulnerability_not_movement(self):
+    def test_attack_preserves_dash_invulnerability(self):
         p = self.player
         p.start_dash()
         p.request_attack()
-        self.assertFalse(p.dash_invulnerable)
+        self.assertTrue(p.dash_invulnerable)
         self.assertGreater(p.dash_remaining, 0)
 
     def test_turning_attack_moves_hitbox_without_resetting_hits(self):

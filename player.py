@@ -6,7 +6,7 @@ from world import Rect
 
 from settings import (GRAVITY, JUMP_SPEED, MAX_FALL_SPEED, MOVE_SPEED,
                       PHYSICS_STEP, PLAYER_HEIGHT, PLAYER_WIDTH,
-                      DASH_SPEED, DASH_DURATION, DASH_INVULNERABLE,
+                      DASH_SPEED, DASH_DURATION,
                       DASH_GAP, DASH_RECHARGE, DASH_MAX_CHARGES, SWITCH_DURATION,
                       SWITCH_INVULNERABLE, SWITCH_COOLDOWN)
 
@@ -36,7 +36,6 @@ class Player:
         self.jumps_used = 0
         self.drop_platforms = set()
         self.dash_remaining = 0.0
-        self.dash_invulnerability = 0.0
         self.dash_lockout = 0.0
         self.dash_direction = 1
         self.dash_charges = DASH_MAX_CHARGES
@@ -111,7 +110,6 @@ class Player:
         self.switch_cooldown = SWITCH_COOLDOWN
         self.switch_remaining = SWITCH_DURATION
         self.switch_invulnerability = SWITCH_INVULNERABLE
-        self.end_dash_invulnerability()
 
     def start_attack(self, combo_index=0):
         if self.hp <= 0:
@@ -123,7 +121,6 @@ class Player:
         if not airborne and combo_index == len(weapon.combo)-1:
             self.attack.resonance = True
         self.attack_queued = False
-        self.end_dash_invulnerability()
 
     def request_attack(self):
         if self.skills.busy:
@@ -156,11 +153,7 @@ class Player:
 
     @property
     def dash_invulnerable(self):
-        return self.dash_invulnerability > 1e-9
-
-    def end_dash_invulnerability(self):
-        """점프 및 향후 공격/전환 시작 시 호출. 대시 이동은 유지한다."""
-        self.dash_invulnerability = 0.0
+        return self.dash_remaining > 1e-9
 
     def start_dash(self):
         if self.hp <= 0:
@@ -179,7 +172,6 @@ class Player:
         self.dash_charges -= 1
         self.dash_direction = self.facing
         self.dash_remaining = DASH_DURATION
-        self.dash_invulnerability = DASH_INVULNERABLE
         self.dash_lockout = DASH_DURATION + DASH_GAP
         if self.switch_queued:
             self.perform_switch()
@@ -191,14 +183,13 @@ class Player:
         self.skills.cancel(self)
         self.attack = None
         self.attack_queued = self.switch_queued = False
-        self.dash_remaining = self.dash_invulnerability = self.dash_lockout = 0.0
+        self.dash_remaining = self.dash_lockout = 0.0
         self.switch_remaining = self.switch_invulnerability = 0.0
         self.hurt_invulnerability = 0.0
         self.vy = 0.0
 
     def advance_dash_timers(self, step):
         self.dash_remaining = max(0.0, self.dash_remaining - step)
-        self.dash_invulnerability = max(0.0, self.dash_invulnerability - step)
         self.dash_lockout = max(0.0, self.dash_lockout - step)
         if self.dash_charges < DASH_MAX_CHARGES:
             self.recharge_remaining -= step
@@ -248,13 +239,11 @@ class Player:
         dropping = (jump_pressed and down_held and self.grounded
                     and all(s.one_way for s in supports))
         if dropping:
-            self.end_dash_invulnerability()
             self.drop_platforms.update(supports)
             self.vy = -80.0  # 하강 시작용 임시 속도(px/s).
             self.jumps_used = 1
             self.grounded = False
         elif jump_pressed and self.jumps_used < 2:
-            self.end_dash_invulnerability()
             self.vy = JUMP_SPEED
             self.jumps_used += 1
             self.grounded = False
@@ -263,7 +252,7 @@ class Player:
         while remaining > 1e-9:
             step = min(remaining, PHYSICS_STEP)
             # 구간 경계에서 나누어 FPS에 따른 이동 거리·무적 시간 차이를 막는다.
-            for timer in (self.dash_remaining, self.dash_invulnerability,
+            for timer in (self.dash_remaining,
                           self.switch_invulnerability, self.abilities.giant_remaining):
                 if timer > 1e-9:
                     step = min(step, timer)
