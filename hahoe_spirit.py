@@ -77,6 +77,8 @@ class SpiritCycle:
         self.age=0
         self.index=0
         self.rng=random.Random()
+        self.health_burst_used=False
+        self.eruption_left=0.
 
     def begin(self,boss):
         self.mode='CHARGE';self.remaining=cfg.SPIRIT_CHARGE;self.age=0
@@ -84,7 +86,17 @@ class SpiritCycle:
         # 기존 누적 강인도는 보존. 축적 중 피해/강인도 공격 허용.
         boss.invulnerable=False
 
+    def burst(self,boss,world,player):
+        self.mode='BURST'
+        self.index=0
+        boss.pattern='SPIRIT'
+        boss.combo_index=None
+        boss.invulnerable=True
+        boss.attack=SpiritWave(boss,world,player,0,self.rng)
+        boss.state='STARTUP'
+
     def stop(self,boss):
+        self.eruption_left=0.
         self.mode=None;self.remaining=0;self.cooldown=cfg.SPIRIT_INTERVAL
         boss.invulnerable=False
 
@@ -94,6 +106,12 @@ class SpiritCycle:
             self.stop(boss)
 
     def update(self,boss,dt,player,world):
+        self.eruption_left=max(0.,self.eruption_left-dt)
+        if not self.health_burst_used and boss.hp<=boss.max_hp*cfg.SPIRIT_HEALTH_THRESHOLD:
+            self.health_burst_used=True
+            self.eruption_left=cfg.SPIRIT_ERUPTION_SECONDS
+            self.burst(boss,world,player)
+            return True
         if self.mode is None:
             self.cooldown=max(0,self.cooldown-dt)
             return False
@@ -101,8 +119,7 @@ class SpiritCycle:
         if self.mode=='CHARGE':
             self.remaining=max(0,self.remaining-dt)
             if self.remaining<=1e-9:
-                self.mode='BURST';self.index=0;boss.invulnerable=True
-                boss.attack=SpiritWave(boss,world,player,0,self.rng);boss.state='STARTUP'
+                self.burst(boss,world,player)
             return True
         boss.attack.update(dt);boss.state=boss.attack.phase
         if boss.state=='DONE':

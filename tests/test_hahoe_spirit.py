@@ -47,6 +47,24 @@ class SpiritTests(unittest.TestCase):
         self.hit(stagger=self.b.stagger_limit)
         self.assertEqual(self.b.state,'DOWN')
 
+    def test_health_burst_interrupts_charge_once(self):
+        self.b.spirit.begin(self.b)
+        self.b.hp=cfg.MAX_HP*cfg.SPIRIT_HEALTH_THRESHOLD
+        self.b.update(.01,self.p,self.w)
+        self.assertEqual(self.b.spirit.mode,'BURST')
+        self.assertEqual(self.b.attack.phase,'STARTUP')
+        self.assertGreater(self.b.spirit.eruption_left,0)
+        self.b.spirit.stop(self.b)
+        self.b.attack=None
+        self.b.update(.01,self.p,self.w)
+        self.assertIsNone(self.b.spirit.mode)
+
+    def test_time_growth_counts_intervals_and_preserves_progress(self):
+        self.b.stagger=17
+        self.b.update(cfg.STAGGER_GROWTH_SECONDS*2,self.p,self.w)
+        self.assertEqual(self.b.stagger_limit,cfg.STAGGER_LIMIT+2*cfg.STAGGER_TIME_GAIN)
+        self.assertEqual(self.b.stagger,17)
+
     def test_failure_random_cuts_invulnerability_and_cleanup(self):
         self.b.spirit.begin(self.b);self.b.update(cfg.SPIRIT_CHARGE,self.p,self.w)
         before=self.b.hp;self.hit(100,90);self.assertEqual(self.b.hp,before)
