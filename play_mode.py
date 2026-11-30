@@ -319,7 +319,7 @@ class Game:
                 from hahoe_intro import draw_actor
                 draw_actor(self.visuals,self)
                 continue
-            if getattr(enemy,'scene',None)=='entrance':
+            if getattr(enemy,'scene',None) in ('entrance','fusion'):
                 self.visuals.draw_monster(enemy,self.camera)
                 continue
             self.visuals.draw_attack_telegraph(enemy, self.camera)

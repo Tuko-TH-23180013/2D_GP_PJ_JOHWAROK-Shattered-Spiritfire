@@ -1,5 +1,5 @@
 """Front-facing sacred guardian, living branch ledges and attack footprints."""
-from math import sin,pi
+from math import sin,pi,cos
 from pathlib import Path
 from pico2d import pico2d as p
 from sdl2 import SDL_SetTextureColorMod
@@ -99,6 +99,35 @@ def draw_bite(attack, camera):
                                  255, 226, 179, a=int(245*fade), filled=True)
 
 
+def draw_fusion(camera, center, chest, age):
+    from sacred_tree import FUSION_IMPACT
+    # Successive wisps bend in from alternating sides, converging on the mask.
+    for i in range(6):
+        t=(age-i*.105)/1.02
+        if not 0<t<1:
+            continue
+        side=1 if i%2 else -1
+        for trail in range(5,-1,-1):
+            u=max(0,t-trail*.024)
+            x=center+side*(1-u)*(172+i*17)
+            y=chest+(1-u)*(i*25-70)+sin(u*pi)*(52-i*4)
+            size=(7-trail)*min(1,t*9,(1-t)*12)
+            color=(198,246,238) if trail==0 else (91,112+trail*7,177)
+            p.draw_rectangle(*camera.screen_rect(x-size,y-size,x+size,y+size*1.6),
+                             *color,filled=True)
+    pulse=max(0,1-abs(age-FUSION_IMPACT)/.48)
+    if pulse:
+        for i in range(11):
+            angle=i*2.4
+            x,y=center,chest
+            for segment in range(3):
+                length=(18+5*segment)*pulse
+                bend=angle+sin(i+segment)*.4
+                end=(x+cos(bend)*length,y+sin(bend)*length)
+                p.draw_line(*camera.screen_point(x,y),*camera.screen_point(*end),193,153,216)
+                x,y=end
+
+
 def draw(image,arm,sled,rope,b,camera):
     a=b.attack
     phase=b.phase_number
@@ -120,8 +149,9 @@ def draw(image,arm,sled,rope,b,camera):
             return
         pose=1 if age<REVEAL_TIME+1.35 else 0
     elif b.scene=='fusion':
-        phase=1 if b.scene_time<1.3 else 2
-        pose=2 if b.scene_time>1.3 else 1
+        from sacred_tree import FUSION_IMPACT
+        phase=1 if b.scene_time<FUSION_IMPACT else 2
+        pose=1 if phase==1 else (2 if b.scene_time<2.75 else 0)
     elif a:
         pose=0 if a.move=='STEP' else (1 if a.phase=='STARTUP' else 2)
         if a.move=='BITE' and a.phase=='RECOVERY':
@@ -134,12 +164,19 @@ def draw(image,arm,sled,rope,b,camera):
         height*=.73
     if b.hp<=0:
         height*=1-.55*min(1,b.death_age/.8)
+    twist=0.
+    if b.scene=='fusion':
+        tension=max(0,1-abs(b.scene_time-FUSION_IMPACT)/.87)
+        twist=.09*sin(b.scene_time*7)*tension
+        height*=1-.10*tension
     sx,sy=camera.screen_point(c,b.y+height*.47)
     light=min(1,.18+max(0,b.scene_time-REVEAL_TIME)*1.8) if b.scene=='entrance' else 1
     SDL_SetTextureColorMod(image.texture,int(255*light),160 if b.hit_flash>0 else int(255*light),150 if b.hit_flash>0 else int(255*light))
     flip='h' if a and a.move!='STEP' and a.facing>0 and phase==1 else ''
-    image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
+    image.clip_composite_draw(pose*512,(2-phase)*512,512,512,twist,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
+    if b.scene=='fusion':
+        draw_fusion(camera,c,b.y+height*.54,b.scene_time)
     if b.scene=='entrance' and b.limbs:
         wrist=b.limbs[0]
         lift=wrist.top-b.y-83

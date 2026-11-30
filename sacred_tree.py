@@ -8,6 +8,8 @@ from demo_bosses import Guardian
 
 ENTRANCE_SECONDS = 4.8
 REVEAL_TIME = 2.35
+FUSION_IMPACT = 1.55
+FUSION_SECONDS = 3.4
 
 MOVES = { # windup, active, recovery, damage
     'SWING': (.80,.20,.85,19), 'STEP': (.85,.58,.75,21),
@@ -204,7 +206,7 @@ class SacredTree(Guardian):
         if not self.begin_update(dt,player,world):return
         if self.scene:
             self.scene_time+=dt
-            if self.scene_time >= (3.4 if self.scene=='fusion' else ENTRANCE_SECONDS):
+            if self.scene_time >= (FUSION_SECONDS if self.scene=='fusion' else ENTRANCE_SECONDS):
                 self.scene=None
                 self.invulnerable=False
                 self.cooldown=.7
@@ -289,6 +291,9 @@ class SacredTree(Guardian):
                     # The wrist nearest the gate answers first, then the far wrist.
                     t = max(0, min(1, (self.scene_time-REVEAL_TIME-(0 if side<0 else .36))/1.45))
                     lift = 62*sin(pi*t)**2
+                if self.scene=='fusion':
+                    t=max(0,min(1,(self.scene_time-.6)/2.45))
+                    lift=side*41*sin(pi*t)**2 + 18*sin(4*pi*t)*sin(pi*t)
                 if self.attack and self.attack.move!='STEP' and self.attack.facing==side:
                     a=self.attack
                     lift=sin(pi*min(1,a.elapsed/a.data.startup))*42 if a.phase=='STARTUP' else 0.
