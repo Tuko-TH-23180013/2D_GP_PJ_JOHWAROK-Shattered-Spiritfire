@@ -269,6 +269,9 @@ class Game:
                 from stage_portal import draw_reward_chest
                 for chest in self.gear.chests:
                     draw_reward_chest(self.visuals.chest_image,chest,self.camera)
+            elif self.stage.category in ('shop','approach'):
+                from guardian_gate import draw as draw_guardian_gate
+                draw_guardian_gate(self,gate,self.stage.category=='approach')
             elif market:
                 market_gate.draw(self,(gate.left+gate.right)/2,gate.bottom,1)
             elif self.stage.category=='passage':
@@ -714,6 +717,7 @@ class MapGame(Game):
             return
         if self.gate_opening.opening:
             if self.gate_opening.update(dt):
+                self.gear.bank_drops(self.rewards)
                 self.enter_room(self.room_index+1,hp=self.player.hp,weapon=self.player.weapon,play_intro=True)
             return
         if self.intro is not None:
@@ -900,7 +904,7 @@ class MapGame(Game):
                             and self.player.y < gate.top and self.player.grounded)
         if sdl2.SDLK_f in self.inputs.pressed and not item_interaction and self.player.hp > 0 and not self.victory:
             if self.at_boss_gate and self.portal_open:
-                if self.stage.category=='passage':
+                if self.stage.category in ('passage','approach') or (self.stage.category=='shop' and self.retry_room is None):
                     self.gate_opening.opening=True
                     self.player.skills.cancel(self.player)
                     self.player.attack=None
