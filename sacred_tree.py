@@ -7,7 +7,7 @@ from combat_system import overlaps
 from demo_bosses import Guardian
 
 MOVES = { # windup, active, recovery, damage
-    'SWING': (.80,.20,.85,19), 'STEP': (.85,.45,.75,21),
+    'SWING': (.80,.20,.85,19), 'STEP': (.85,.58,.75,21),
     'BITE': (.85,.30,.85,23), 'GRASP': (1.05,.35,1.1,31),
     'ROOTS': (1.45,.42,.55,27), 'QUAKE': (.85,1.15,.30,25),
     'ROOT_TAP': (.92,.18,.65,15),
@@ -17,8 +17,10 @@ FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
 
 
 class TreeStrike(Attack):
-    sled_radius = 32
-    sled_height = 23
+    sled_radius = 57
+    sled_height = 43
+    sled_outer = 475
+    sled_inner = 115
 
     def __init__(self, boss, player, move, beat=0):
         wind,active,rest,damage=MOVES[move]
@@ -46,7 +48,14 @@ class TreeStrike(Attack):
     @property
     def sled_x(self):
         t=max(0.,min(1.,(self.elapsed-self.data.startup)/self.data.active))
-        return self.center+self.facing*(409-174*t*t*(3-2*t))
+        start,end=self.sled_path
+        return start+(end-start)*t*t*(3-2*t)
+
+    @property
+    def sled_path(self):
+        start=self.center+self.facing*self.sled_outer
+        start=max(self.sled_radius,min(self.arena-self.sled_radius,start))
+        return start,self.center+self.facing*self.sled_inner
 
     def wrist_x(self):
         dx,_=self.wrist_offset()
@@ -55,8 +64,7 @@ class TreeStrike(Attack):
     @property
     def warning_zones(self):
         if self.move == 'STEP':
-            start=self.center+self.facing*(235)
-            end=self.center+self.facing*(409)
+            start,end=self.sled_path
             return [Rect(max(0,min(start,end)-self.sled_radius),self.floor,
                          min(self.arena,max(start,end)+self.sled_radius),self.floor+self.sled_height)]
         return self.zones

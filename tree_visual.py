@@ -17,7 +17,7 @@ def draw_sled(image,a,camera):
     height=a.sled_height*min(1.,.15+wind*1.7)
     width=a.sled_radius*2.55
     eye=x+direction*width*.18
-    anchor=a.center+a.facing*175
+    anchor=a.center+a.facing*(a.sled_inner-a.sled_radius)
     sag=12*(1-wind)
     previous=camera.screen_point(eye,y+height*.55)
     for i in range(1,17):

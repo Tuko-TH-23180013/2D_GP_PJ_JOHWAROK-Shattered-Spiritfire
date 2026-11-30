@@ -22,7 +22,7 @@ class SacredTreeBasicTests(unittest.TestCase):
             trunk = self.boss.x
             self.boss.sync_limbs(self.world,self.player)
             ledges = tuple(self.boss.limbs)
-            for _ in range(315):
+            for _ in range(350):
                 self.boss.update(1/240, self.player, self.world)
                 self.boss.sync_limbs(self.world,self.player)
                 self.assertEqual(tuple(self.boss.limbs),ledges)
@@ -32,7 +32,8 @@ class SacredTreeBasicTests(unittest.TestCase):
                     self.assertAlmostEqual((area.left+area.right)/2,a.sled_x)
                     self.assertLessEqual(warning.left-.01, area.left)
                     self.assertLessEqual(area.right, warning.right+.01)
-            self.assertGreater((start-a.sled_x)*direction, 50)
+            self.assertAlmostEqual((start-a.sled_x)*direction, 360)
+            self.assertEqual(warning.right-warning.left, 474)
 
     def test_landed_wrist_can_take_one_counterhit(self):
         self.boss.begin(self.player, 'SWING')
