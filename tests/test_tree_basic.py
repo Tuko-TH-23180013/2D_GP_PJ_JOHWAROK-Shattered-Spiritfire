@@ -80,3 +80,22 @@ class SacredTreeBasicTests(unittest.TestCase):
         combat.begin_frame()
         combat.resolve([hit], [self.boss])
         self.assertEqual(self.boss.hp, self.boss.max_hp-hit.data.damage)
+
+    def test_guard_grows_across_down_and_fusion(self):
+        boss = self.boss
+        boss.update(20, self.player, self.world)
+        self.assertEqual(boss.stagger_limit, 765)
+        boss.stagger_remaining = 2
+        boss.on_combat_hit()
+        boss.on_combat_hit()
+        self.assertEqual((boss.down_count, boss.stagger_limit), (1, 1005))
+        boss.stagger_remaining = 0
+        boss.update(.01, self.player, self.world)
+        boss.update(.71, self.player, self.world)
+        self.assertFalse(boss.can_accumulate_stagger)
+        boss.hp = 0
+        boss.on_combat_hit()
+        boss.update(3.5, self.player, self.world)
+        self.assertEqual((boss.phase_number,boss.hp,boss.stagger_limit), (2,2300,1005))
+        boss.update(8.01, self.player, self.world)
+        self.assertTrue(boss.can_accumulate_stagger)

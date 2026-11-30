@@ -11,6 +11,11 @@ REVEAL_TIME = 2.35
 FUSION_IMPACT = 1.55
 FUSION_SECONDS = 3.4
 FUSED_DAMAGE_REDUCTION = .30
+TREE_STAGGER_BASE = 720
+TREE_STAGGER_PERIOD = 20.0
+TREE_STAGGER_TIME_GAIN = 45
+TREE_STAGGER_DOWN_GAIN = 240
+TREE_STAGGER_GUARD = 8.0
 DEPARTURE_SECONDS = 4.2
 
 MOVES = { # windup, active, recovery, damage
@@ -148,7 +153,10 @@ class SacredTree(Guardian):
         super().__init__(x)
         self.arena=arena
         self.hp=self.max_hp=2300
-        self.stagger_limit=250
+        self.stagger_limit=TREE_STAGGER_BASE
+        self.combat_seconds=0.
+        self.down_count=0
+        self.stagger_resist_remaining=0.
         self.phase_number=1
         self.scene=None
         self.scene_time=0.
@@ -181,6 +189,10 @@ class SacredTree(Guardian):
     def damage_reduction(self):
         return FUSED_DAMAGE_REDUCTION if self.phase_number==2 else 0.
 
+    @property
+    def can_accumulate_stagger(self):
+        return super().can_accumulate_stagger and not self.scene and self.stagger_resist_remaining<=0.
+
     def on_combat_hit(self):
         if self.hp<=0 and self.phase_number==1:
             self.phase_number=2
@@ -191,8 +203,11 @@ class SacredTree(Guardian):
             self.area_timer=6.
             self.stagger=self.stagger_remaining=0
             return
+        previous_state=self.state
         super().on_combat_hit()
-        if self.state=='DOWN':
+        if self.state=='DOWN' and previous_state!='DOWN':
+            self.down_count+=1
+            self.stagger_limit+=TREE_STAGGER_DOWN_GAIN
             if self.binding:
                 self.binding_broken=.6
             self.binding=0
@@ -214,7 +229,17 @@ class SacredTree(Guardian):
             self.player_speed=(player.x-self.last_player_x)/dt
         self.last_player_x=player.x
         self.binding_broken=max(0,self.binding_broken-dt)
-        if not self.begin_update(dt,player,world):return
+        if not self.scene and self.hp>0 and player.hp>0:
+            self.combat_seconds+=dt
+            intervals=int((self.combat_seconds+1e-9)/TREE_STAGGER_PERIOD)
+            self.stagger_limit=(TREE_STAGGER_BASE+intervals*TREE_STAGGER_TIME_GAIN
+                                +self.down_count*TREE_STAGGER_DOWN_GAIN)
+            self.stagger_resist_remaining=max(0.,self.stagger_resist_remaining-dt)
+        waking=self.state=='WAKE'
+        if not self.begin_update(dt,player,world):
+            if waking and self.state=='NORMAL':
+                self.stagger_resist_remaining=TREE_STAGGER_GUARD
+            return
         if self.scene:
             self.scene_time+=dt
             if self.scene=='fusion':
