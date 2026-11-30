@@ -28,18 +28,25 @@ def draw(image,arm,claw,b,camera):
     flip='h' if a and a.move!='STEP' and a.facing>0 and phase==1 else ''
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
+    if a and a.move=='STEP':
+        if a.phase=='STARTUP':
+            frame=int(a.elapsed>=a.data.startup*.55)
+        else:
+            frame=2 if a.phase=='ACTIVE' else 3
+        cw,ch=claw.w//2,claw.h//2
+        _,dy=a.wrist_offset()
+        width,height=345,134
+        tip=a.wrist_x()+a.facing*a.claw_tip
+        palm_x=tip-a.facing*width*.45
+        palm_y=b.y+height*.48+60+dy
+        claw.clip_composite_draw(frame%2*cw,(1-frame//2)*ch,cw,ch,0,
+                                 'h' if a.facing>0 else '',*camera.screen_point(palm_x,palm_y),
+                                 width*camera.zoom,height*camera.zoom)
     SDL_SetTextureColorMod(arm.texture,159,155,179)
     for i,ledge in enumerate(b.limbs):
         width=(ledge.right-ledge.left)*1.34
         height=width*.34
         center=(ledge.left+ledge.right)/2
-        if a and a.move=='STEP' and i==(0 if a.facing<0 else 2):
-            frame = 0 if a.elapsed<a.data.startup*.55 else 1 if a.phase=='STARTUP' else 2 if a.phase=='ACTIVE' else 3
-            cw,ch=claw.w//2,claw.h//2
-            claw.clip_composite_draw(frame%2*cw,(1-frame//2)*ch,cw,ch,0,
-                                     'h' if a.facing>0 else '',*camera.screen_point(center,ledge.top-2),
-                                     width*camera.zoom,48*camera.zoom)
-            continue
         arm.composite_draw(0,'h' if i>=2 else '',*camera.screen_point(center,ledge.top-height*.12),
                            width*camera.zoom,height*camera.zoom)
     if a and a.move=='STEP' and a.phase=='ACTIVE':

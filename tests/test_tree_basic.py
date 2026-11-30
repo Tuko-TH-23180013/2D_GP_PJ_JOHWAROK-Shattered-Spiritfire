@@ -20,8 +20,12 @@ class SacredTreeBasicTests(unittest.TestCase):
             warning, = a.warning_zones
             start = a.wrist_x()
             trunk = self.boss.x
+            self.boss.sync_limbs(self.world,self.player)
+            ledges = tuple(self.boss.limbs)
             for _ in range(315):
                 self.boss.update(1/240, self.player, self.world)
+                self.boss.sync_limbs(self.world,self.player)
+                self.assertEqual(tuple(self.boss.limbs),ledges)
                 if a.phase == 'ACTIVE':
                     self.assertEqual(self.boss.x,trunk)
                     area, = a.zones

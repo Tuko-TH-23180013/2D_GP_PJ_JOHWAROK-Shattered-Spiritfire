@@ -235,13 +235,13 @@ class SacredTree(Guardian):
         if self.hp>0:
             for side in (-1,1):
                 lift=0.
-                if self.attack and self.attack.facing==side:
+                if self.attack and self.attack.move!='STEP' and self.attack.facing==side:
                     a=self.attack
                     lift=sin(pi*min(1,a.elapsed/a.data.startup))*42 if a.phase=='STARTUP' else 0.
                 for spread,level,half in ((270,83,67),(165,174,62)):
                     x=center+side*(spread+lift*.14)
                     y=self.y+level+lift*(1 if spread>200 else .4)
-                    if spread==270 and self.attack and self.attack.facing==side and self.attack.move in ('SWING','STEP'):
+                    if spread==270 and self.attack and self.attack.facing==side and self.attack.move=='SWING':
                         dx,dy=self.attack.wrist_offset()
                         x=center+side*(spread+dx)
                         y=self.y+level+dy
