@@ -89,5 +89,5 @@ ROOMS = tuple(load_room(name) for name in (
     '01_village_roofs.json','10_pottery_workshop.json','02_pottery_steps.json','08_market_courtyard.json',
     '04_sanctuary.json','12_hahoe_approach.json','03_hahoe_courtyard.json',
     '05_granary_lofts.json','11_ruined_cloister.json','06_forest_canopy.json','09_shrine_approach.json',
-    '13_root_market.json','07_guardian_shrine.json'))
+    '13_root_market.json','14_guardian_walk.json','07_guardian_shrine.json'))
 

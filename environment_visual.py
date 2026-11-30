@@ -37,13 +37,15 @@ STYLES={
 
 
 def enabled(room):
-    return room.category in ('normal','save','shop','passage','mid','main') and room.art_theme in STYLES
+    return room.category in ('normal','save','shop','passage','approach','mid','main') and room.art_theme in STYLES
 
 
 def decorations(room):
     """Deterministic support-aligned props, kept clear of spawn and reward portal."""
     if not enabled(room):return ()
     if room.category in ('passage','mid'):return ()
+    if room.category=='approach':
+        return ((6,220,100,90),(16,590,100,118),(17,960,100,85),(16,1310,100,152),(17,1600,100,94))
     if room.category=='main':
         return ((17,65,100,74),(16,room.width-78,100,148))
     if room.category=='save':

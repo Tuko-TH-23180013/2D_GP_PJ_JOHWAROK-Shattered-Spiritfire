@@ -13,7 +13,7 @@ from tools.demo_pause import capture
 
 def fight(form, show, observe_first_cycle=False):
     game = MapGame()
-    game.enter_room(12, weapon=form, play_intro=True)
+    game.enter_room(13, weapon=form, play_intro=True)
     boss, hero = game.boss, game.player
     assert hero.weapon == form
     random.seed(42)

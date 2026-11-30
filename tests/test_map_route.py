@@ -40,7 +40,7 @@ class MapRouteTests(unittest.TestCase):
         if game.crossing:self.step(game,.85)
 
     def test_route_contains_all_monsters_and_requested_order(self):
-        self.assertEqual([r.category for r in ROOMS], ['normal']*4+['save','passage','mid']+['normal']*4+['shop','main'])
+        self.assertEqual([r.category for r in ROOMS], ['normal']*4+['save','passage','mid']+['normal']*4+['shop','approach','main'])
         self.assertEqual({kind for r in ROOMS for kind, x, y in r.spawns}, set(SPECS))
 
     def test_exit_after_rewards_preserves_hp_weapon(self):

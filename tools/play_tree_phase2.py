@@ -12,7 +12,7 @@ def main():
     p2d.open_canvas(WINDOW_WIDTH, WINDOW_HEIGHT, sync=True)
     game = MapGame()
     try:
-        game.enter_room(12)
+        game.enter_room(13)
         boss = game.boss
         boss.hp = boss.max_hp // 2
         boss.on_combat_hit()

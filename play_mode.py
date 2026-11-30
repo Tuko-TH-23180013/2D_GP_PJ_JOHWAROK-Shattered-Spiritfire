@@ -269,6 +269,12 @@ class Game:
                 from stage_portal import draw_reward_chest
                 for chest in self.gear.chests:
                     draw_reward_chest(self.visuals.chest_image,chest,self.camera)
+            elif self.stage.category in ('approach','main'):
+                from hahoe_precinct import draw_link_prop
+                x = gate.left+45 if self.stage.category=='approach' else 30
+                draw_link_prop(self.visuals.granary_link,'arch',self.camera,x,100,224)
+                if self.stage.category=='approach':
+                    draw_link_prop(self.visuals.granary_link,'lamp',self.camera,x-120,100,45)
             elif market:
                 market_gate.draw(self,(gate.left+gate.right)/2,gate.bottom,1)
             elif self.stage.category=='passage':
@@ -792,10 +798,22 @@ class MapGame(Game):
             self.player.skills.cancel(self.player)
             self.player.attack=None
             self.projectiles.clear()
+            entering = self.boss.scene=='entrance'
+            if entering:
+                old_x = self.player.x
+                walk_time = max(0, min(dt, 1.65-self.boss.scene_time))
+                self.world.move_x(self.player, 85*walk_time)
+                self.player.grounded = True
+                self.hero_animation.update(self.player, dt, old_x)
+                progress = min(1,(self.boss.scene_time+dt)/2.5)
+                self.camera.zoom = self.stage.camera_zoom*(.86+.14*progress*progress*(3-2*progress))
             self.boss.update(dt,self.player,self.world)
             self.boss.sync_limbs(self.world,self.player)
             focus=self.boss.x+self.boss.width/2-self.camera.visible_width/2
-            self.camera.x=max(0,min(self.stage.width-self.camera.visible_width,focus))
+            if entering:
+                self.camera.follow(self.player)
+            else:
+                self.camera.x=max(0,min(self.stage.width-self.camera.visible_width,focus))
             return
         self.play_seconds += dt
         self.elapsed += dt

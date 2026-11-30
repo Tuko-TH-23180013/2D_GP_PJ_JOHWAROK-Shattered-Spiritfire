@@ -39,13 +39,13 @@ class CameraZoomTests(unittest.TestCase):
 
     def test_boss_room_can_override_zoom_without_changing_combat(self):
         rooms = list(ROOMS)
-        rooms[12] = replace(rooms[12], camera_zoom=.75)
+        rooms[13] = replace(rooms[13], camera_zoom=.75)
         with patch('map_route.ROOMS', tuple(rooms)):
             game = MapGame()
             self.assertEqual(game.camera.zoom, 1.5)
-            game.enter_room(12)
+            game.enter_room(13)
             self.assertEqual(game.camera.zoom, .75)
-            self.assertEqual(game.boss.hp, ROOMS[12].create_boss().max_hp)
+            self.assertEqual(game.boss.hp, ROOMS[13].create_boss().max_hp)
             self.assertEqual(game.player.width, 36)
 
     def test_invalid_zoom_rejected(self):

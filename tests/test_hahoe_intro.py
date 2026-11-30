@@ -46,7 +46,7 @@ class IntroTests(unittest.TestCase):
     def test_door_triggers_and_no_intro_on_other_boss(self):
         g=MapGame();g.enter_room(5);g.gate_opening.opening=True;g.update(2)
         self.assertIsNotNone(g.intro);self.assertFalse(g.intro.short)
-        g.enter_room(12,play_intro=True);self.assertIsNone(g.intro)
+        g.enter_room(13,play_intro=True);self.assertIsNone(g.intro)
 
     def test_all_frames_and_camera_stays_inside_world(self):
         g=self.game();frames=set()

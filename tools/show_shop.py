@@ -57,7 +57,7 @@ def main():
         assert game.shops[4].rolls==1 and any(game.gear.equipment.slots)
         from map_route import ROOMS
         game.revive_available=False
-        game.enter_room(len(ROOMS)-2)
+        game.enter_room(next(i for i,r in enumerate(ROOMS) if r.category=="shop"))
         assert game.revive_available
         game.rewards.gain('gold',10)
         game.rewards.gain('jade',2)
