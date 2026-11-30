@@ -1,4 +1,4 @@
-﻿"""감투 비전록. 옥석과 영구 수련만 저장한다."""
+"""감투 비전록. 옥석과 영구 수련만 저장한다."""
 import json
 from pathlib import Path
 import os
@@ -12,8 +12,12 @@ TECHNIQUES = {
     'basic': ('잔불 수련', '기본 방망이', '귀무 난타 마지막 타격 피해 +25%', 15),
     'giant': ('돌뿔 수련', '거대 방망이', '귀왕 파쇄 준비 시간 20% 단축', 20),
 }
-CARDS = ((270,245,620,435),(660,245,1010,435))
-CLOSE = (935,480,1010,525)
+ART = Path(__file__).parent / "docs/concepts/gamtu-training-ledger.png"
+ROWS = ((115,398,867,531),(115,239,867,378))
+ACTION = (601,86,863,159)
+CLOSE = (1170,659,1260,699)
+GOLD = (247,202,116)
+JADE = (157,228,197)
 
 
 class Chronicle:
@@ -22,6 +26,8 @@ class Chronicle:
         self.learned = set()
         self.enabled = set()
         self.milestones = set()
+        self.selected = next(iter(TECHNIQUES))
+        self.stamp_age = 1.0
         self.jade = 0
         if self.path and self.path.exists():
             record = json.loads(self.path.read_text(encoding='utf8'))
@@ -47,21 +53,28 @@ class Chronicle:
             if inside(point,CLOSE):
                 game.archive_open=False
                 return
-            for form,rect in zip(TECHNIQUES,CARDS):
-                if not inside(point,rect):continue
-                if form in self.learned:
-                    self.enabled.symmetric_difference_update({form})
-                else:
-                    price=TECHNIQUES[form][3]
-                    if game.rewards.jade < price:
-                        game.archive_message='옥석이 부족합니다'
-                        return
-                    self.learned.add(form)
-                    self.enabled.add(form)
-                    game.rewards.jade-=price
-                self.save(game.rewards.jade)
-                game.archive_message=''
-                return
+            for form,rect in zip(TECHNIQUES,ROWS):
+                if inside(point,rect):
+                    self.selected=form
+                    game.archive_message=''
+                    return
+            if not inside(point,ACTION):
+                continue
+            form=self.selected
+            if form in self.learned:
+                self.enabled.symmetric_difference_update({form})
+            else:
+                price=TECHNIQUES[form][3]
+                if game.rewards.jade < price:
+                    game.archive_message='옥석이 부족합니다'
+                    return
+                self.learned.add(form)
+                self.enabled.add(form)
+                game.rewards.jade-=price
+                self.stamp_age=0.
+            self.save(game.rewards.jade)
+            game.archive_message=''
+            return
 
 
 def training_status(game,form):
@@ -72,21 +85,49 @@ def training_status(game,form):
 
 
 def draw(game):
+    from pico2d import pico2d as p
     from equipment_ui import frame
     hud=game.visuals.hud
     book=game.chronicle
-    frame((220,150,1060,555))
-    hud.text(275,505,'감투 비전록',font=hud.title)
-    hud.text(500,505,f'옥석 {game.rewards.jade}     수련 해금 {len(book.learned)} / {len(TECHNIQUES)}')
+    if not hasattr(game.visuals,'ledger_art'):
+        game.visuals.ledger_art=p.load_image(str(ART))
+    art=game.visuals.ledger_art
+    art.draw(640,360,1280,720)
+
+    def silk(left,bottom,right,top):
+        # Sample unprinted silk from the approved ledger so dynamic fields share its grain.
+        art.clip_draw(412,art.h-609,117,40,(left+right)/2,(bottom+top)/2,right-left,top-bottom)
+
+    def emblem(form,x,y,size):
+        sx,sy=(593,279) if form=='basic' else (603,465)
+        art.clip_draw(sx,art.h-sy-101,101,101,x,y,size,size)
+
+    silk(758,570,866,609)
+    hud.text(811,588,f'옥석 {game.rewards.jade}',centered=True,font=hud.title,color=JADE)
     frame(CLOSE)
-    hud.text(972,503,'닫기',centered=True)
-    for (form,(name,weapon,effect,price)),rect in zip(TECHNIQUES.items(),CARDS):
-        frame(rect)
-        x=(rect[0]+rect[2])/2
-        hud.text(x,397,name,centered=True,font=hud.title)
-        hud.text(x,356,weapon + (" · 편성 중" if form in game.gear.equipped_forms else " · 미편성"),centered=True)
-        hud.text(x,320,effect,centered=True,font=hud.small)
-        action=('사용 중 · 해제' if form in book.enabled else '장착') if form in book.learned else f'영구 해금 · 옥석 {price}'
-        hud.text(x,270,action,centered=True)
-    reached='  ·  '.join(label+' '+('완료' if key in book.milestones else '미달성') for key,label in (('mid','중간보스'),('main','지역 정화')))
-    hud.text(640,195,game.archive_message or reached,centered=True)
+    hud.text(1215,678,'닫기',centered=True)
+    for form,rect in zip(TECHNIQUES,ROWS):
+        _,bottom,_,top=rect
+        y=(bottom+top)/2
+        silk(406,bottom,871,top)
+        selected=form==book.selected
+        frame((434,y-42,518,y+42),GOLD if selected else (113,104,95))
+        emblem(form,476,y,72)
+        hud.text(545,y+14,TECHNIQUES[form][0],font=hud.title,color=GOLD if selected else (217,203,190))
+        status='활성' if form in book.enabled else '비활성' if form in book.learned else '미해금'
+        hud.text(545,y-18,status+'  ·  '+('편성 중' if form in game.gear.equipped_forms else '미편성'),font=hud.small)
+        if form in book.learned:
+            size=22+round(9*max(0,1-book.stamp_age/.28)) if selected else 22
+            frame((814-size,y-size,814+size,y+size),(232,136,109),(111,45,44))
+            hud.text(814,y,'기록',centered=True,font=hud.small)
+    form=book.selected
+    name,_,effect,price=TECHNIQUES[form]
+    silk(78,65,883,207)
+    emblem(form,155,140,83)
+    hud.text(225,164,name,font=hud.title,color=GOLD)
+    hud.text(225,121,effect)
+    frame(ACTION,JADE if form in book.learned or game.rewards.jade>=price else (138,123,108))
+    action=('활성 해제' if form in book.enabled else '활성화') if form in book.learned else f'옥석 {price} · 해금'
+    hud.text(732,122,action,centered=True,color=JADE)
+    progress='   ·   '.join(label+' '+('완료' if key in book.milestones else '미달성') for key,label in (('mid','중간보스'),('main','지역 정화')))
+    hud.text(225,83,game.archive_message or progress,font=hud.small)

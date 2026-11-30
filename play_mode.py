@@ -676,6 +676,7 @@ class MapGame(Game):
             self.handle_death()
             return
         if self.archive_open:
+            self.chronicle.stamp_age = min(1,self.chronicle.stamp_age+dt)
             self.chronicle.update_menu(self)
             return
         if self.departure_open:

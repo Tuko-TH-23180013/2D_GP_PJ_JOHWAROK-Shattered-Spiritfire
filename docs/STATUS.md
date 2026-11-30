@@ -1081,3 +1081,5 @@
 - 두 장터 전용 TAB 방망이 편성창과 두 슬롯 Space 전환을 분리했다. 목록에 출정 단계와 영구 수련 설명·상태를 표시하고 비전록에 편성 여부를 표시한다. 실제 SDL 위치·입력·수련 상태 주입으로 중복 차단, ESC 복귀, Space 전환을 확인. 가상 세 번째 식별자 슬롯 교체 단위검사 포함, 전체 377개 통과. docs/captures/market-weapon-loadout.png.
 
 - 감투 비전록 화면 시안 docs/concepts/gamtu-training-ledger.png. 폼별 수련 행, 옥석, 글새 초상과 하단 효과·구매 영역. 흐린 후속 칸은 확장 예시다. 디자인 검토 단계.
+
+- 감투 비전록 시안을 실제 거점에 적용. SDL 위치·입력 주입으로 선택 시 무과금, 32→12옥석 해금, 낙관·활성 해제·잔액 부족 및 저장 재로드 확인. 전체 377개 검사 통과. docs/captures/ledger-preview.png, ledger-sealed.png.
