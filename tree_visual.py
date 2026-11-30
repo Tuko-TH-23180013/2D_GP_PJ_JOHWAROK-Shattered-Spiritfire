@@ -129,6 +129,31 @@ def draw_fusion(fx,camera, center, chest, age):
                 x,y=end
 
 
+def draw_summoning(fx,camera,center,height,age,reveal):
+    start=.5
+    if not start < age < reveal+.55:
+        return
+    gather=min(1,(age-start)/(reveal-start))
+    after=max(0,(age-reveal)/.55)
+    # Broad, staggered arcs leave a quiet strip along the player's approach.
+    for i in range(36):
+        delay=(i%6)*.075
+        t=(gather-delay)/(1-delay)
+        if not 0<t<1:
+            continue
+        radius=1-t*t
+        angle=i*2.39996+(.82 if i%2 else -.65)*t
+        x=center+cos(angle)*(315+i%5*31)*radius
+        y=height+sin(angle)*146*radius+65*radius
+        major=i%4==0
+        size=(70+i%3*9 if major else 23+i%5*5)*min(1,t*9,(1-t)*7)
+        plate(fx,0,camera,x,y,size,size*1.26,.96 if major else .74,angle=.24*sin(angle))
+    ring=80+225*gather+165*after
+    plate(fx,1,camera,center,height,ring,ring*.86,gather*(1-after)*.83,angle=gather*.95+after*.35)
+    if after:
+        plate(fx,7,camera,center,height,210+300*after,175+220*after,(1-after)**2*.9)
+
+
 def draw(image,arm,sled,rope,b,camera,collapse,fx):
     if b.hp<=0:
         center=b.x+b.width/2
@@ -146,15 +171,7 @@ def draw(image,arm,sled,rope,b,camera,collapse,fx):
         from sacred_tree import REVEAL_TIME
         age=b.scene_time
         center=b.x+b.width/2
-        if .8 < age < REVEAL_TIME:
-            gather=(age-.8)/(REVEAL_TIME-.8)
-            for i in range(13):
-                angle=i*2.4+gather*.6
-                x=center+sin(angle)*(1-gather)*205
-                y=b.y+155+sin(angle+1.57)*(1-gather)*100
-                size=(12+i%4*3)*min(1,gather*4)
-                plate(fx,0,camera,x,y,size,size*1.2,.85)
-            plate(fx,1,camera,center,b.y+155,95*gather,78*gather,gather*.75,angle=gather*.8)
+        draw_summoning(fx,camera,center,b.y+185,age,REVEAL_TIME)
         if age < REVEAL_TIME:
             return
         pose=1 if age<REVEAL_TIME+1.35 else 0
