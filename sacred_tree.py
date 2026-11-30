@@ -10,6 +10,7 @@ ENTRANCE_SECONDS = 4.8
 REVEAL_TIME = 2.35
 FUSION_IMPACT = 1.55
 FUSION_SECONDS = 3.4
+FUSED_DAMAGE_REDUCTION = .30
 DEPARTURE_SECONDS = 4.2
 
 MOVES = { # windup, active, recovery, damage
@@ -176,19 +177,26 @@ class SacredTree(Guardian):
         self.state='NORMAL'
         self.projectiles.clear()
 
+    @property
+    def damage_reduction(self):
+        return FUSED_DAMAGE_REDUCTION if self.phase_number==2 else 0.
+
     def on_combat_hit(self):
+        if self.hp<=0 and self.phase_number==1:
+            self.phase_number=2
+            # Keep this actor alive while its second health bar fills.
+            self.hp=1
+            self.start_scene('fusion')
+            self.last_area=None
+            self.area_timer=6.
+            self.stagger=self.stagger_remaining=0
+            return
         super().on_combat_hit()
         if self.state=='DOWN':
             if self.binding:
                 self.binding_broken=.6
             self.binding=0
             self.basic_due=True
-        if 0<self.hp<=self.max_hp/2 and self.phase_number==1:
-            self.phase_number=2
-            self.start_scene('fusion')
-            self.last_area=None
-            self.area_timer=6.
-            self.stagger=self.stagger_remaining=0
 
     def begin(self,player,move,beat=0):
         lead=max(-MAX_LEAD,min(MAX_LEAD,self.player_speed*LEAD_SECONDS))
@@ -209,6 +217,9 @@ class SacredTree(Guardian):
         if not self.begin_update(dt,player,world):return
         if self.scene:
             self.scene_time+=dt
+            if self.scene=='fusion':
+                fill=min(1.,max(0.,(self.scene_time-.20)/(FUSION_SECONDS-.55)))
+                self.hp=max(1,round(self.max_hp*fill*fill*(3-2*fill)))
             if self.scene_time >= (FUSION_SECONDS if self.scene=='fusion' else ENTRANCE_SECONDS):
                 self.scene=None
                 self.invulnerable=False

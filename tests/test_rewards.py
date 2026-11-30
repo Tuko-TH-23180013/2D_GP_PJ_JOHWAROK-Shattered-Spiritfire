@@ -26,6 +26,8 @@ class CurrencyTests(unittest.TestCase):
         for room, amount in ((0,1),(6,10),(13,30)):
             game.enter_room(room)
             actor = game.boss or game.enemies[0]
+            if hasattr(actor, "phase_number"):
+                actor.phase_number = 2
             actor.hp = 0
             game.update(.01)
             for _ in range(120):
@@ -41,6 +43,8 @@ class CurrencyTests(unittest.TestCase):
             actor = game.boss or game.enemies[0]
             game.update(.01)
             self.assertEqual(game.rewards.gold, expected)
+            if hasattr(actor, "phase_number"):
+                actor.phase_number = 2
             actor.hp = 0
             actor.on_combat_hit()
             for _ in range(120):
@@ -101,6 +105,8 @@ class HealingTests(unittest.TestCase):
         for room, expected in ((6, 70), (13, 100)):
             game = MapGame()
             game.enter_room(room, hp=30)
+            if hasattr(game.boss, "phase_number"):
+                game.boss.phase_number = 2
             game.boss.hp = 0
             game.boss.on_combat_hit()
             game.update(.01)

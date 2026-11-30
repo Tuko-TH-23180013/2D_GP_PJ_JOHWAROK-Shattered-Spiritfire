@@ -14,7 +14,7 @@ def main():
     try:
         game.enter_room(13)
         boss = game.boss
-        boss.hp = boss.max_hp // 2
+        boss.hp = 0
         boss.on_combat_hit()
         boss.pattern_index = 2
         game.player.x = boss.x + boss.width / 2 - 65

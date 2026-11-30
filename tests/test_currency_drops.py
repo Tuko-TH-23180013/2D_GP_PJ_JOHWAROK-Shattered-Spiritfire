@@ -9,6 +9,8 @@ class CurrencyDropTests(unittest.TestCase):
             game = MapGame()
             game.enter_room(room)
             actor = game.boss or game.enemies[0]
+            if hasattr(actor, "phase_number"):
+                actor.phase_number = 2
             actor.hp = 0
             actor.on_combat_hit()
             game.update(.01)
@@ -51,6 +53,8 @@ class CurrencyDropTests(unittest.TestCase):
     def test_victory_continues_collection_without_world_combat(self):
         game = MapGame()
         game.enter_room(13)
+        if hasattr(game.boss, "phase_number"):
+            game.boss.phase_number = 2
         game.boss.hp = 0
         game.boss.on_combat_hit()
         from sacred_tree import DEPARTURE_SECONDS

@@ -201,6 +201,8 @@ class HUD:
             if bar:
                 canvas.draw_rectangle(0,720-bar,1280,720,4,7,14,filled=True)
                 canvas.draw_rectangle(0,0,1280,bar,4,7,14,filled=True)
+            if not entering:
+                self.draw_boss(game)
             if entering and REVEAL_TIME+.65 < age < ENTRANCE_SECONDS-.35:
                 self.text(640,545,'잠식된 신수목','The Corrupted Guardian Tree',centered=True,font=self.title)
             draw_pause(self,game)

@@ -32,6 +32,8 @@ def main():
                 game.enter_room(len(ROOMS)-1)
                 game.gear.equipment.equip(0, 'fang')
             if tick == 160:
+                if hasattr(game.boss, "phase_number"):
+                    game.boss.phase_number = 2
                 game.boss.hp = 0
                 game.boss.on_combat_hit()
             game.update(1/60)
