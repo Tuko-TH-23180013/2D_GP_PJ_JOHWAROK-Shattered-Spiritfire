@@ -29,6 +29,9 @@ class DemoSprites:
         import hahoe_charge_visual
         self.hahoe_charge=p2d.load_image(str(hahoe_charge_visual.ROOT/'charge.png'))
         sdl2.SDL_SetTextureScaleMode(self.hahoe_charge.texture,sdl2.SDL_ScaleModeNearest)
+        eruption_path = hahoe_charge_visual.ROOT.parent / 'hahoe_spirit_v1' / 'eruption.png'
+        self.hahoe_eruption = p2d.load_image(str(eruption_path))
+        sdl2.SDL_SetTextureScaleMode(self.hahoe_eruption.texture,sdl2.SDL_ScaleModeNearest)
         hahoe_charge_visual.bind(self.hahoe_charge)
         # 보스 접근/첫 공격 중 디스크 로딩으로 프레임이 끊기지 않도록 미리 로드.
         from hahoe_visual import ROOT as HAHOE_ROOT, ATLAS as HAHOE_ATLAS, RIM_ROOT
@@ -149,7 +152,7 @@ class DemoSprites:
         if getattr(actor,'kind','')=='hahoe':
             if actor.spirit.mode is not None:
                 from hahoe_spirit_visual import draw
-                draw(actor,camera)
+                draw(actor,camera,self.hahoe_eruption)
                 return
             if actor.pattern=='SWEEP':
                 from hahoe_sweep_visual import draw

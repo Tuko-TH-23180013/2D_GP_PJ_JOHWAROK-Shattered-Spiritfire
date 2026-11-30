@@ -1,8 +1,8 @@
 """축적은 몸 바깥 혼불, 검무는 실제 판정 전체 예고와 가느다란 검흔."""
-from math import sin,cos,pi
 
 
-def draw(actor,camera):
+
+def draw(actor,camera,eruption_image):
     from pico2d import pico2d as p
     import sdl2
     sdl2.SDL_SetRenderDrawBlendMode(p.renderer,sdl2.SDL_BLENDMODE_BLEND)
@@ -14,18 +14,12 @@ def draw(actor,camera):
     if spirit.eruption_left > 0:
         from hahoe_settings import SPIRIT_ERUPTION_SECONDS
         progress=1-spirit.eruption_left/SPIRIT_ERUPTION_SECONDS
-        cx,cy=actor.x+actor.width/2,actor.y+actor.height*.58
-        radius=22+102*(1-(1-progress)**2)
-        for i in range(14):
-            angle=i*2*pi/14
-            x=cx+cos(angle)*radius
-            y=cy+sin(angle)*radius*.65
-            size=(1-progress)*5+1
-            sx,sy=camera.screen_point(x,y)
-            tx,ty=camera.screen_point(x-cos(angle)*size*2,y-sin(angle)*size*2)
-            p.draw_line(tx,ty,sx,sy,128,109,208)
-            p.draw_rectangle(*camera.screen_rect(x-size,y-size,x+size,y+size),103,222,251,a=int(220*(1-progress)),filled=True)
-            p.draw_rectangle(*camera.screen_rect(x-size*.4,y-size*.4,x+size*.4,y+size*.4),225,244,255,filled=True)
+        frame = min(5, int(progress * 6))
+        cell = eruption_image.w // 3
+        width = (140 + 185 * (1 - (1 - progress) ** 2)) * camera.zoom
+        center = camera.screen_point(actor.x + actor.width / 2, actor.y + actor.height * .72)
+        eruption_image.clip_draw(frame % 3 * cell, (1 - frame // 3) * cell,
+                                 cell, cell, *center, width, width * .70)
     a=actor.attack
     for cut in getattr(a,'cuts',(a,)):
         draw_cut(cut,camera)
