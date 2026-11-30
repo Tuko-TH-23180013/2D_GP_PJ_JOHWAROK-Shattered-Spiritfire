@@ -24,7 +24,7 @@ STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
 STALLS.update(smith=(508,'단야와 대화'), forge=(645,'방망이 화로'))
 
 def stall_floor(key):
-    return 238 if key in ('smith','forge') else 100
+    return 291 if key in ('smith','forge') else 100
 TEMPER_HELP = {
     'basic': ('연속 평타의 마지막 타격 강화', '귀무 난타의 마무리 강화', '완충 폭쇄 명중 강화'),
     'giant': ('지상 2타 내려찍기 강화', '찌르기가 더 멀리 닿음', '낙하 높이에 따라 착지 범위 확대'),
