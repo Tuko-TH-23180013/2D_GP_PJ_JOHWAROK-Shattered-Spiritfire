@@ -9,11 +9,20 @@ THRUST = AttackData('Hahoe thrust', .40, .18, .40, 15, 0, 150, 70)
 
 
 class DemoBoss(DemoLife, Boss):
+    basic_delay = 0.0
+
+    def apply_skill_stun(self, seconds):
+        if self.attack and self.pattern in ('COMBO', 'SWING'):
+            self.basic_delay = max(self.basic_delay, seconds)
+
     def begin_update(self, dt, player, world):
         if self.update_death(dt):
             return False
         if self.state in ('DOWN', 'WAKE') or player.hp <= 0:
             super().update(dt, player, world)
+            return False
+        if self.attack is None and self.basic_delay > 0:
+            self.basic_delay = max(0, self.basic_delay - dt)
             return False
         return True
 
@@ -69,6 +78,8 @@ class Hahoe(DemoBoss):
         if self.state == "DOWN" and previous_state != "DOWN":
             self.down_count += 1
             self.stagger_limit += hahoe.STAGGER_DOWN_GAIN
+        if self.state in ('DOWN', 'DEAD'):
+            self.basic_delay = 0
         self.spirit.hit(self, charging)
         if self.state in ('DOWN', 'DEAD'):
             self.combo_index = None
@@ -140,7 +151,7 @@ class Hahoe(DemoBoss):
             a.advance(dt)
             self.state = a.phase
             if a.phase == 'DONE':
-                if self.combo_index == 0:
+                if self.combo_index == 0 and not self.basic_delay:
                     dx = player.x + player.width/2 - (self.x + self.width/2)
                     self.facing = 1 if dx >= 0 else -1
                     self.begin_cut(1)
