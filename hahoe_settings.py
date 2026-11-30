@@ -46,4 +46,4 @@ SPIRIT_OPENING_RADIUS = 110  # 첫 묶음의 검흔 중심 분산 반경
 SPIRIT_RANDOM_TILT = 240
 SPIRIT_RANDOM_HIT = AttackData('혼기 난무', 1.0, .18, .45, 22, 0, 0, SPIRIT_RANDOM_HEIGHT)
 # 각 묶음의 동시 검흔 수 / 예고 / 회수. 후반 가속, 피해는 묶음당 한 번.
-SPIRIT_WAVES = ((2,.80,.32),(2,.75,.29),(3,.70,.26),(3,.60,.20),(4,.50,.16))
+SPIRIT_WAVES = ((4,.80,.32),(5,.75,.29),(6,.70,.26),(7,.60,.20),(8,.50,.16))

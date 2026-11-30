@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 난무는 한 번에 4·5·6·7·8개 검흔을 플레이어 주변 및 전장에 분산한다. 40개 시드 검사와 실제 SDL 시연. docs/captures/hahoe-arena-flurry.png.
+
 - 상점 다섯 상호작용 지점을 실제 좌표에 청색 NPC·금색 거래 아이콘으로 표시했다. SDL 시연 캡처 docs/captures/market-minimap.png.
 
 - 유물 뽑기 후 0.65초 등장 연출과 이름·각인·효과를 확인할 수 있다. 결과창 재결제 방지 검사 및 실제 SDL 상태·입력 주입 시연. docs/captures/market-relic-result.png 보관.

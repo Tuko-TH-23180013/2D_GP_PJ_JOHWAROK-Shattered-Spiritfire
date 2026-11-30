@@ -104,8 +104,9 @@ class SpiritTests(unittest.TestCase):
                 wave=SpiritWave(self.b,self.w,self.p,i,random.Random(seed))
                 self.assertEqual(len(wave.cuts),count,(seed,i))
                 if i==0 and self.p.x==650:
-                    for cut in wave.cuts:
-                        self.assertLessEqual(abs(cut.x-wave.x),cfg.SPIRIT_OPENING_RADIUS)
+                    self.assertLessEqual(abs(wave.cuts[0].x-wave.x),cfg.SPIRIT_OPENING_RADIUS)
+                xs=[cut.x for cut in wave.cuts]
+                self.assertGreater(max(xs)-min(xs),800)
                 self.assertLess(wave.data.startup,previous);previous=wave.data.startup
                 self.assertTrue(wave.safe_positions)
                 for safe in wave.safe_positions:self.assertFalse(wave.overlaps_target(safe))
