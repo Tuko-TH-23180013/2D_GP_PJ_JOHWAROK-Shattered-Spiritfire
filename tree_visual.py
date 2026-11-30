@@ -1,9 +1,9 @@
-"""Front-facing sacred guardian, living branch ledges and attack footprints."""
+﻿"""Front-facing sacred guardian, living branch ledges and attack footprints."""
 from math import sin,pi
 from pathlib import Path
 from pico2d import pico2d as p
 from sdl2 import SDL_SetTextureColorMod
-SHEET=Path(__file__).resolve().parent/'Sprite_sheet/Monster/main/sacred_tree.png'
+SHEET=Path(__file__).resolve().parent/'Sprite_sheet/Monster/main/sacred_tree_twilight.png'
 
 
 def draw(image,arm,b,camera):
@@ -28,6 +28,7 @@ def draw(image,arm,b,camera):
     flip='h' if a and a.facing>0 and phase==1 else ''
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
+    SDL_SetTextureColorMod(arm.texture,159,155,179)
     for i,ledge in enumerate(b.limbs):
         width=(ledge.right-ledge.left)*1.34
         height=width*.34
@@ -46,3 +47,4 @@ def draw(image,arm,b,camera):
         size=max(1,round(10*(1-t)*camera.zoom))
         p.draw_rectangle(x-size,y-size,x+size,y+size,67,211,246,filled=True)
         p.draw_rectangle(x-size/2,y-size/2,x+size/2,y+size/2,206,253,255,filled=True)
+
