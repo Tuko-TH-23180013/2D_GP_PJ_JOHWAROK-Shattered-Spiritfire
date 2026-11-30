@@ -67,6 +67,9 @@ class HUD:
         self.meter('meter_stagger', 397, 632, 484, 5, ratio(boss.stagger, boss.stagger_limit or 0))
         self.asset('boss_stagger_frame', 639, 632, 500, 16)
         state = {'DOWN': ('다운', 'DOWN'), 'WAKE': ('기상', 'WAKE')}.get(boss.state, ('스태거', 'STAGGER'))
+        resist=getattr(boss,"stagger_resist_remaining",0)
+        if resist>0:
+            state=(f"강인도 보호 {resist:.1f}초",f"Stagger guard {resist:.1f}s")
         self.text(640, 613, state[0], state[1], font=self.small, centered=True, color=GOLD)
         spirit=getattr(boss,'spirit',None)
         if spirit and spirit.mode=='CHARGE':

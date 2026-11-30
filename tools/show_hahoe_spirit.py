@@ -24,7 +24,7 @@ def main():
                 if case=='success' and tick==100:
                     # 강인도 90 공격 fixture; 실제 CombatSystem의 피해/다운 경로 사용.
                     g.player.facing=1
-                    a=Attack(g.player,AttackData('check',0,.1,0,1,90,160,100))
+                    a=Attack(g.player,AttackData('check',0,.1,0,1,g.boss.stagger_limit,160,100))
                     g.combat.begin_frame();g.combat.resolve([a],[g.boss])
                 g.inputs.collect(poll_events());g.update(1/60);g.draw()
                 mode=g.boss.spirit.mode;a=g.boss.attack

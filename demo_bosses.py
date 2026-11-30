@@ -46,7 +46,8 @@ class Hahoe(DemoBoss):
         super().__init__(x, y)
         self.init_demo('hahoe')
         self.max_hp = self.hp = hahoe.MAX_HP
-        self.stagger_limit = 90
+        self.stagger_limit = hahoe.STAGGER_LIMIT
+        self.stagger_resist_remaining = 0.0
         self.pattern = 'SLASH'
         self.combo_index = None
         self.motion_age = 0.0
@@ -54,6 +55,10 @@ class Hahoe(DemoBoss):
         self.next_skill = 'DRAW'
         from hahoe_spirit import SpiritCycle
         self.spirit = SpiritCycle()
+
+    @property
+    def can_accumulate_stagger(self):
+        return super().can_accumulate_stagger and self.stagger_resist_remaining <= 1e-9
 
     def on_combat_hit(self):
         charging = self.spirit.mode == 'CHARGE'
@@ -86,8 +91,12 @@ class Hahoe(DemoBoss):
         self.state = 'STARTUP'
 
     def update(self, dt, player, world):
+        waking = self.state == "WAKE"
+        self.stagger_resist_remaining = max(0,self.stagger_resist_remaining-dt)
         self.motion_age += dt
         if not self.begin_update(dt, player, world):
+            if waking and self.state=='NORMAL':
+                self.stagger_resist_remaining = hahoe.STAGGER_RESIST_SECONDS
             if player.hp <= 0:
                 self.combo_index = None
                 self.spirit.stop(self)
@@ -131,7 +140,7 @@ class Hahoe(DemoBoss):
         self.cooldown = max(0, self.cooldown - dt)
         if self.cooldown > 0:
             return
-        if self.spirit.cooldown <= 0:
+        if self.spirit.cooldown <= 0 and self.can_accumulate_stagger:
             self.spirit.begin(self)
             return
         dx = player.x + player.width / 2 - self.x - self.width / 2

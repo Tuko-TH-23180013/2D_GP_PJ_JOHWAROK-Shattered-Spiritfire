@@ -29,9 +29,22 @@ class SpiritTests(unittest.TestCase):
     def test_keeps_stagger_and_hit_interrupts_with_long_down(self):
         self.b.stagger=40;self.b.spirit.begin(self.b)
         self.b.update(2,self.p,self.w);self.assertEqual(self.b.stagger,40)
-        self.hit();self.assertEqual(self.b.state,'DOWN')
+        self.hit(stagger=self.b.stagger_limit-40);self.assertEqual(self.b.state,'DOWN')
         self.assertEqual(self.b.stagger_remaining,cfg.SPIRIT_DOWN)
         self.assertIsNone(self.b.spirit.mode);self.assertFalse(self.b.invulnerable)
+
+    def test_recovery_protects_stagger_but_not_health(self):
+        self.hit(stagger=cfg.STAGGER_LIMIT)
+        self.c.update_target(self.b,self.b.stagger_remaining)
+        self.b.update(.01,self.p,self.w)
+        self.b.update(.7,self.p,self.w)
+        hp=self.b.hp
+        self.b.update(cfg.STAGGER_RESIST_SECONDS-.1,self.p,self.w)
+        self.hit(stagger=cfg.STAGGER_LIMIT)
+        self.assertEqual((self.b.hp,self.b.stagger),(hp-1,0))
+        self.b.update(.11,self.p,self.w)
+        self.hit(stagger=cfg.STAGGER_LIMIT)
+        self.assertEqual(self.b.state,'DOWN')
 
     def test_failure_random_cuts_invulnerability_and_cleanup(self):
         self.b.spirit.begin(self.b);self.b.update(cfg.SPIRIT_CHARGE,self.p,self.w)
@@ -79,7 +92,7 @@ class SpiritTests(unittest.TestCase):
         self.assertEqual(a.polygon,b.polygon)
 
     def test_lethal_charge_and_player_death_clear_mode(self):
-        self.b.spirit.begin(self.b);self.hit(999,90)
+        self.b.spirit.begin(self.b);self.hit(cfg.MAX_HP,90)
         self.assertEqual(self.b.state,'DEAD');self.assertIsNone(self.b.spirit.mode)
         self.b=Hahoe(700);self.b.spirit.begin(self.b);self.b.update(5,self.p,self.w)
         self.p.hp=0;self.b.update(.01,self.p,self.w)
