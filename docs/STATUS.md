@@ -1057,3 +1057,5 @@
 - Windows TEMP의 johwarok-combo-1.5-1-3.png 및 johwarok-boss-camera-6.png를 열어 발 정렬, 커진 이펙트, 주인공/보스 구도 확인. 다른 방향/타격 및 중간 보스 캡처도 생성.
 - 남은 사항: 사용자 직접 전투 체감 평가, 이동·대기 등 후속 시트 화풍 통일, 보스 크기에 따른 자동 줌은 미구현.
 
+
+- 출정 단련 연속 시연. 실제 SDL 창에서 장터 직전 방의 적 처치 상태·위치·입력을 주입했다. 제단 상자를 열고 닫은 뒤 쇳조각 0→1, F 포탈 이동, 진열판에서 기본 방망이 단련 후 1→0과 공격 배율 1.15를 확인했다. docs/captures/temper-altar-open.png, temper-material.png, market-temper.png. 이후 main.py를 직접 조작할 창으로 실행했다.
