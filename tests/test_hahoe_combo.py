@@ -14,7 +14,7 @@ class HahoeComboTests(unittest.TestCase):
         self.b=Hahoe(500);self.p=Player(580,100);self.b.cooldown=0
         self.b.update(.01,self.p,self.world)
 
-    def test_two_independent_hits_and_locked_facing(self):
+    def test_second_cut_retargets_then_locks_facing(self):
         first=self.b.attack
         first.hit_targets.add(self.p)
         self.p.x=400
@@ -22,7 +22,11 @@ class HahoeComboTests(unittest.TestCase):
         self.assertEqual(self.b.combo_index,1)
         self.assertIsNot(first,self.b.attack)
         self.assertNotIn(self.p,self.b.attack.hit_targets)
-        self.assertEqual(self.b.attack.facing,1)
+        self.assertEqual(first.facing,1)
+        self.assertEqual(self.b.attack.facing,-1)
+        self.p.x=650
+        self.b.update(.1,self.p,self.world)
+        self.assertEqual(self.b.attack.facing,-1)
         self.b.update(2,self.p,self.world)
         self.assertIsNone(self.b.attack)
         self.assertEqual(self.b.cooldown,cfg.COMBO_REST)

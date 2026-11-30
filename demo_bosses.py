@@ -128,7 +128,7 @@ class Hahoe(DemoBoss):
                     self.cooldown=hahoe.SWEEP_REST if self.pattern=='SWEEP' else hahoe.DRAW_REST
                     self.draw_cooldown=hahoe.DRAW_INTERVAL
                 return
-            # 2타는 실제 ACTIVE 구간에만 짧게 전진. 방향은 연격 전체 고정.
+            # 2타는 실제 ACTIVE 구간에만 짧게 전진. 방향은 각 타격의 준비 시작 때 고정.
             a = self.attack
             if self.combo_index == 1:
                 active_dt = max(0, min(a.elapsed+dt,a.data.startup+a.data.active)
@@ -141,6 +141,8 @@ class Hahoe(DemoBoss):
             self.state = a.phase
             if a.phase == 'DONE':
                 if self.combo_index == 0:
+                    dx = player.x + player.width/2 - (self.x + self.width/2)
+                    self.facing = 1 if dx >= 0 else -1
                     self.begin_cut(1)
                 else:
                     self.attack = None
