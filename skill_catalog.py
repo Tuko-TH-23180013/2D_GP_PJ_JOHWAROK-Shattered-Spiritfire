@@ -42,9 +42,8 @@ def rush_details():
     return (
         ('S를 짧게 눌렀다 놓으면 빠르게 돌진합니다.', 'Tap and release S to rush forward.'),
         ('길게 모을수록 더 강하고 넓게 공격합니다.', 'Hold longer for a stronger, wider attack.'),
-        (f'최대로 모으면 일반 적을 {cfg.S_FULL_CHARGE_STUN:g}초 기절시킵니다.',
-         f'Full charge stuns normal enemies for {cfg.S_FULL_CHARGE_STUN:g}s.'),
-        ('완충 명중 시 보스 평타의 후속타를 끊습니다.', 'Full charge breaks a boss basic follow-up.'),
+        (f'완충 시 일반 적은 {cfg.S_FULL_CHARGE_STUN:g}초 기절하고 보스 평타 연계는 끊깁니다.',
+         'Full charge stuns foes and interrupts boss basic follow-ups.'),
         ('모으는 동안 느리게 이동하며 점프할 수 있습니다.', 'Move slowly and jump while charging.'),
         ('적은 뚫고 지나가지만 벽은 통과하지 못합니다.', 'Rush through enemies, but not walls.'),
         (f'최대 {cfg.S_MAX_CHARGES}회 저장 · {cfg.S_RECHARGE:g}초마다 1회 회복',
