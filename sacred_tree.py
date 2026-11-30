@@ -16,22 +16,29 @@ MOVES = { # windup, active, recovery, damage
 FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
 
 
+BIND_SECONDS = 3.5
+LEAD_SECONDS = .22
+MAX_LEAD = 64
+
+
 class TreeStrike(Attack):
     sled_radius = 57
     sled_height = 43
     sled_outer = 475
     sled_inner = 115
 
-    def __init__(self, boss, player, move, beat=0):
+    def __init__(self, boss, target, move, beat=0):
         wind,active,rest,damage=MOVES[move]
         if move=='QUAKE' and beat==2:
             wind+=.42
         super().__init__(boss, AttackData(move,wind,active,rest,damage,0,0,0))
         self.move,self.beat=move,beat
         self.center=boss.x+boss.width/2
-        self.target=player.x+player.width/2
+        self.target=target
+        self.hand_shift=max(-90,min(90,target-(self.center+self.facing*270)))
         self.arena=boss.arena
         self.floor=boss.y
+        self.fused=boss.phase_number==2
         # Adjacent clear lanes allow the second eruption to be reached on foot.
         self.safe=max(110,min(self.arena-110,self.target+(115 if self.target<self.arena/2 else -115)))
 
@@ -40,10 +47,10 @@ class TreeStrike(Attack):
         wind = min(1., self.elapsed / self.data.startup)
         rest = max(0., (self.elapsed-self.data.startup-self.data.active)/self.data.recovery)
         if wind < .72:
-            return 0., 80 * sin(wind/.72*pi/2)
+            return self.hand_shift*wind/.72, 80 * sin(wind/.72*pi/2)
         if wind < 1:
-            return 0., 80 - 140*((wind-.72)/.28)**2
-        return 0., -60 * (1-min(1.,max(0.,(rest-.35)/.65)))
+            return self.hand_shift, 80 - 140*((wind-.72)/.28)**2
+        return self.hand_shift*(1-min(1.,rest)), -60 * (1-min(1.,max(0.,(rest-.35)/.65)))
 
     @property
     def sled_x(self):
@@ -53,16 +60,20 @@ class TreeStrike(Attack):
 
     @property
     def sled_path(self):
-        start=self.center+self.facing*self.sled_outer
+        shift=max(-140,min(48,abs(self.target-self.center)-315))
+        start=self.center+self.facing*(self.sled_outer+shift)
         start=max(self.sled_radius,min(self.arena-self.sled_radius,start))
-        return start,self.center+self.facing*self.sled_inner
+        return start,start-self.facing*(self.sled_outer-self.sled_inner)
 
     def wrist_x(self):
         dx,_=self.wrist_offset()
-        return self.owner.x+self.owner.width/2+self.facing*(270+dx)
+        return self.center+self.facing*270+dx
 
     @property
     def warning_zones(self):
+        if self.move == 'SWING':
+            x=self.center+self.facing*270+self.hand_shift
+            return [Rect(max(0,x-67),self.floor,min(self.arena,x+67),self.floor+23)]
         if self.move == 'STEP':
             start,end=self.sled_path
             return [Rect(max(0,min(start,end)-self.sled_radius),self.floor,
@@ -90,9 +101,10 @@ class TreeStrike(Attack):
             spans=[(hand-67,hand+67)]
             height=23  # The upper bark is the rideable surface, dangerous underneath.
         elif self.move=='GRASP':
-            spans=[(t-165,t+165)];height=130
+            radius=205 if self.fused else 165
+            spans=[(t-radius,t+radius)];height=168 if self.fused else 130
         else:
-            hand=c+self.facing*self.owner.width*.40
+            hand=max(c-255,min(c+255,t))
             radius=122
             spans=[(hand-radius,hand+radius)];height=112
         return [Rect(max(0,l),self.floor,min(w,r),self.floor+height) for l,r in spans if r>0 and l<w]
@@ -122,6 +134,9 @@ class SacredTree(Guardian):
         self.last_area=None
         self.basic_due=False
         self.age=0.
+        self.last_player_x=None
+        self.player_speed=0.
+        self.binding_broken=0.
 
     def preview_stride(self,distance):
         home=(self.arena-self.width)/2
@@ -142,6 +157,8 @@ class SacredTree(Guardian):
     def on_combat_hit(self):
         super().on_combat_hit()
         if self.state=='DOWN':
+            if self.binding:
+                self.binding_broken=.6
             self.binding=0
             self.basic_due=True
         if 0<self.hp<=self.max_hp/2 and self.phase_number==1:
@@ -152,13 +169,19 @@ class SacredTree(Guardian):
             self.stagger=self.stagger_remaining=0
 
     def begin(self,player,move,beat=0):
-        self.facing=1 if player.x+player.width/2>=self.x+self.width/2 else -1
+        lead=max(-MAX_LEAD,min(MAX_LEAD,self.player_speed*LEAD_SECONDS))
+        target=max(0,min(self.arena,player.x+player.width/2+lead))
+        self.facing=1 if target>=self.x+self.width/2 else -1
         self.pattern=move
-        self.attack=TreeStrike(self,player,move,beat)
+        self.attack=TreeStrike(self,target,move,beat)
         self.state='STARTUP'
 
     def update(self,dt,player,world):
         self.age+=dt
+        if dt>0 and self.last_player_x is not None:
+            self.player_speed=(player.x-self.last_player_x)/dt
+        self.last_player_x=player.x
+        self.binding_broken=max(0,self.binding_broken-dt)
         if not self.begin_update(dt,player,world):return
         if self.scene:
             self.scene_time+=dt
@@ -200,7 +223,7 @@ class SacredTree(Guardian):
             self.basic_due=True
             self.begin(player,move)
         elif not self.basic_due and self.bind_timer<=0:
-            self.binding=3.5
+            self.binding=BIND_SECONDS
             self.bind_timer=BIND_INTERVAL
             self.basic_due=True
         else:
@@ -249,7 +272,7 @@ class SacredTree(Guardian):
                     y=self.y+level+lift*(1 if spread>200 else .4)
                     if spread==270 and self.attack and self.attack.facing==side and self.attack.move=='SWING':
                         dx,dy=self.attack.wrist_offset()
-                        x=center+side*(spread+dx)
+                        x=center+side*spread+dx
                         y=self.y+level+dy
                     limbs.append(Rect(x-half,y-9,x+half,y,True))
         for index,old in enumerate(previous):

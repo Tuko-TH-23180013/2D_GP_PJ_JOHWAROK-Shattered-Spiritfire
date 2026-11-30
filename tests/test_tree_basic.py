@@ -35,6 +35,19 @@ class SacredTreeBasicTests(unittest.TestCase):
             self.assertAlmostEqual((start-a.sled_x)*direction, 360)
             self.assertEqual(warning.right-warning.left, 474)
 
+    def test_prediction_locks_before_player_reverses(self):
+        self.boss.cooldown=10
+        self.boss.update(.05,self.player,self.world)
+        self.player.x+=15
+        self.boss.update(.05,self.player,self.world)
+        self.boss.begin(self.player,'GRASP')
+        attack=self.boss.attack
+        self.assertEqual(attack.target,self.player.x+self.player.width/2+64)
+        warning=attack.warning_zones
+        self.player.x-=120
+        self.boss.update(.05,self.player,self.world)
+        self.assertEqual(attack.zones,warning)
+
     def test_landed_wrist_can_take_one_counterhit(self):
         self.boss.begin(self.player, 'SWING')
         a = self.boss.attack
