@@ -6,7 +6,7 @@ from sdl2 import SDL_SetTextureColorMod
 SHEET=Path(__file__).resolve().parent/'Sprite_sheet/Monster/main/sacred_tree_twilight.png'
 
 
-def draw(image,arm,b,camera):
+def draw(image,arm,claw,b,camera):
     a=b.attack
     phase=b.phase_number
     pose=0
@@ -16,7 +16,7 @@ def draw(image,arm,b,camera):
         phase=1 if b.scene_time<1.3 else 2
         pose=2 if b.scene_time>1.3 else 1
     elif a:
-        pose=0 if a.move=='STEP' and a.phase=='STARTUP' else (1 if a.phase=='STARTUP' else 2)
+        pose=0 if a.move=='STEP' else (1 if a.phase=='STARTUP' else 2)
     elif b.binding or b.state=='DOWN':
         pose=1 if b.binding else 2
     c=b.x+b.width/2
@@ -25,7 +25,7 @@ def draw(image,arm,b,camera):
         height*=1-.55*min(1,b.death_age/.8)
     sx,sy=camera.screen_point(c,b.y+height*.47)
     SDL_SetTextureColorMod(image.texture,255,160 if b.hit_flash>0 else 255,150 if b.hit_flash>0 else 255)
-    flip='h' if a and a.facing>0 and phase==1 else ''
+    flip='h' if a and a.move!='STEP' and a.facing>0 and phase==1 else ''
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
                               684*camera.zoom,height*camera.zoom)
     SDL_SetTextureColorMod(arm.texture,159,155,179)
@@ -33,9 +33,35 @@ def draw(image,arm,b,camera):
         width=(ledge.right-ledge.left)*1.34
         height=width*.34
         center=(ledge.left+ledge.right)/2
+        if a and a.move=='STEP' and i==(0 if a.facing<0 else 2):
+            frame = 0 if a.elapsed<a.data.startup*.55 else 1 if a.phase=='STARTUP' else 2 if a.phase=='ACTIVE' else 3
+            cw,ch=claw.w//2,claw.h//2
+            claw.clip_composite_draw(frame%2*cw,(1-frame//2)*ch,cw,ch,0,
+                                     'h' if a.facing>0 else '',*camera.screen_point(center,ledge.top-2),
+                                     width*camera.zoom,48*camera.zoom)
+            continue
         arm.composite_draw(0,'h' if i>=2 else '',*camera.screen_point(center,ledge.top-height*.12),
                            width*camera.zoom,height*camera.zoom)
-    if a and a.phase in ('STARTUP','ACTIVE'):
+    if a and a.move=='STEP' and a.phase=='ACTIVE':
+        zone,=a.zones
+        p.draw_rectangle(*camera.screen_rect(zone.left,zone.bottom,zone.right,zone.top),
+                         235,69,71,a=75,filled=True)
+        p.draw_line(*camera.screen_point(zone.left,zone.bottom+1),
+                    *camera.screen_point(zone.right,zone.bottom+1),255,129,95)
+        tip=a.wrist_x()+a.facing*a.claw_tip
+        progress=max(0.,min(1.,(a.elapsed-a.data.startup)/a.data.active))
+        length=min(69.,174*progress)*(1-.45*progress)
+        for finger in range(3):
+            x=tip-a.facing*finger*7
+            y=a.floor+3+finger*5
+            def point(u):
+                return camera.screen_point(x-a.facing*length*u,y+12*u*u)
+            for j in range(7):
+                t=j/7
+                end=(j+1)/7
+                p.draw_line(*point(t),*point(end),*( (233,186,132) if j<2 else (158,103,103) ))
+            p.draw_line(*camera.screen_point(x,y),*camera.screen_point(x+a.facing*4,y+4),245,205,153)
+    elif a and a.phase in ('STARTUP','ACTIVE'):
         active=a.phase=='ACTIVE'
         for z in (a.zones if active else a.warning_zones):
             p.draw_rectangle(*camera.screen_rect(z.left,z.bottom,z.right,z.top),197,45,61,

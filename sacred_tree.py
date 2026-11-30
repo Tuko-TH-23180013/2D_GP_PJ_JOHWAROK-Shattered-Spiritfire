@@ -17,6 +17,9 @@ FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
 
 
 class TreeStrike(Attack):
+    claw_tip = 73
+    claw_radius = 21
+
     def __init__(self, boss, player, move, beat=0):
         wind,active,rest,damage=MOVES[move]
         if move=='QUAKE' and beat==2:
@@ -44,7 +47,7 @@ class TreeStrike(Attack):
         # Sweep draws inward and low, travels outward, then retracts.
         if wind < 1:
             return -108*wind, -60*wind
-        return (-108+174*active)*(1-min(1.,rest)), -60*(1-min(1.,rest))
+        return (-108+174*(active*active*(3-2*active)))*(1-min(1.,rest)), -60*(1-min(1.,rest))
 
     def wrist_x(self):
         dx,_=self.wrist_offset()
@@ -53,10 +56,10 @@ class TreeStrike(Attack):
     @property
     def warning_zones(self):
         if self.move == 'STEP':
-            start=self.center+self.facing*(270-108)
-            end=self.center+self.facing*(270+66)+self.owner.preview_stride(self.facing*155*self.data.active)
-            return [Rect(max(0,min(start,end)-67),self.floor,
-                         min(self.arena,max(start,end)+67),self.floor+23)]
+            start=self.center+self.facing*(270-108+self.claw_tip)
+            end=self.center+self.facing*(270+66+self.claw_tip)
+            return [Rect(max(0,min(start,end)-self.claw_radius),self.floor,
+                         min(self.arena,max(start,end)+self.claw_radius),self.floor+23)]
         return self.zones
 
     @property
@@ -73,7 +76,10 @@ class TreeStrike(Attack):
             spans=[(0,self.safe-90),(self.safe+90,w)];height=145
         elif self.move=='ROOT_TAP':
             spans=[(t-52,t+52)];height=78
-        elif self.move in ('SWING','STEP'):
+        elif self.move=='STEP':
+            tip=self.wrist_x()+self.facing*self.claw_tip
+            spans=[(tip-self.claw_radius,tip+self.claw_radius)];height=23
+        elif self.move=='SWING':
             hand=self.wrist_x()
             spans=[(hand-67,hand+67)]
             height=23  # The upper bark is the rideable surface, dangerous underneath.
@@ -165,7 +171,7 @@ class SacredTree(Guardian):
         if a:
             a.advance(dt)
             self.state=a.phase
-            if a.phase=='ACTIVE' and a.move in ('STEP','QUAKE'):
+            if a.phase=='ACTIVE' and a.move=='QUAKE':
                 self.stride(world,self.facing*155*dt)
             if a.phase=='DONE':
                 if a.move=='QUAKE' and a.beat<2:

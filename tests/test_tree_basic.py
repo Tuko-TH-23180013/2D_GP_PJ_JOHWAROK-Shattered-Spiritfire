@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 
 from attack import Attack, BASIC_COMBO
 from combat_system import CombatSystem
@@ -19,10 +19,13 @@ class SacredTreeBasicTests(unittest.TestCase):
             a = self.boss.attack
             warning, = a.warning_zones
             start = a.wrist_x()
+            trunk = self.boss.x
             for _ in range(315):
                 self.boss.update(1/240, self.player, self.world)
                 if a.phase == 'ACTIVE':
+                    self.assertEqual(self.boss.x,trunk)
                     area, = a.zones
+                    self.assertFalse(area.left <= a.wrist_x() <= area.right)
                     self.assertLessEqual(warning.left-.01, area.left)
                     self.assertLessEqual(area.right, warning.right+.01)
             self.assertGreater((a.wrist_x()-start)*direction, 50)
