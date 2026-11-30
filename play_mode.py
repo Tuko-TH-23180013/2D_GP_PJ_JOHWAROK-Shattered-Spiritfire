@@ -520,6 +520,7 @@ class MapGame(Game):
         switch_cooldown = self.player.switch_cooldown
         self.player = Player(*self.stage.start_position, weapon=weapon)
         self.player.tempered_form = self.rewards.tempered_form
+        self.player.temper_level = self.rewards.temper_level
         self.player.switch_cooldown = switch_cooldown
         if index < 0:
             self.camera.vertical_follow = False
@@ -574,6 +575,7 @@ class MapGame(Game):
         self.abilities = Abilities()
         self.rewards.reset_run()
         self.player.tempered_form = None
+        self.player.temper_level = 0
         self.saved_room = None
         self.revive_available = False
         self.retry_room = None
@@ -840,8 +842,9 @@ class MapGame(Game):
                 self.projectiles.clear()
         from market_gate import is_market
         if (self.stage.category == "normal" and self.portal_open and is_market(self.room_index + 1)
-                and not self.rewards.scrap and self.rewards.tempered_form is None):
-            self.rewards.scrap = 1
+                and self.room_index not in self.rewards.scrap_altars):
+            self.rewards.scrap += 1 if self.rewards.scrap_altars else 2
+            self.rewards.scrap_altars.add(self.room_index)
         self.portal_visual.update(dt,self.portal_open)
         gate = self.stage.boss_entrance
         self.at_boss_gate = (self.player.x + self.player.width > gate.left

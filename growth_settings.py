@@ -20,4 +20,5 @@ BLINK_DISTANCE = 220
 BLINK_COOLDOWN = 5.0
 
 
-TEMPER_ATTACK_BONUS = 0.15  # 출정 단련 시험값
+TEMPER_STAGES = ("기본", "1단", "2단", "최종")
+TEMPER_ATTACK_BONUSES = (0, .15, .25, .40)  # 출정 단련 시험값

@@ -19,6 +19,7 @@ class Player:
         if weapon not in WEAPONS:
             raise ValueError(f"알 수 없는 무기: {weapon}")
         self.tempered_form = None
+        self.temper_level = 0
         self.weapon = weapon
         self.team = "player"
         self.max_hp = self.hp = 100
@@ -65,7 +66,7 @@ class Player:
         self.hp = min(self.hp, self.max_hp)  # 장착으로 무료 회복하지 않는다.
         self.damage_multiplier = 1 + stats.attack + (cfg.GIANT_DAMAGE if giant else 0)
         if self.weapon == self.tempered_form:
-            self.damage_multiplier += cfg.TEMPER_ATTACK_BONUS
+            self.damage_multiplier += cfg.TEMPER_ATTACK_BONUSES[self.temper_level]
         self.stagger_multiplier = 1 + stats.stagger
         self.damage_reduction = min(cfg.DAMAGE_REDUCTION_CAP, stats.reduction +
                                     (cfg.GIANT_REDUCTION if giant else 0))

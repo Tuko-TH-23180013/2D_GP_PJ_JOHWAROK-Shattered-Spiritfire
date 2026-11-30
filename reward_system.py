@@ -85,12 +85,16 @@ class RewardSystem:
         self.gains = {}
         self.scrap = 0
         self.tempered_form = None
+        self.temper_level = 0
+        self.scrap_altars = set()
         self.jade = 0
         self.reset_room()
 
     def reset_run(self):
         self.scrap = 0
         self.tempered_form = None
+        self.temper_level = 0
+        self.scrap_altars = set()
         self.gains.clear()
         self.gold = 0
         self.reset_room()  # 획득한 옥석은 사망·새 판에도 유지한다.

@@ -4,6 +4,7 @@ from math import sin, pi
 from pathlib import Path
 
 import sdl2
+from growth_settings import TEMPER_STAGES, TEMPER_ATTACK_BONUSES
 from equipment import ITEMS
 from equipment import next_threshold
 from reward_system import heal
@@ -44,15 +45,19 @@ class Shop:
     def trade(self, game, stall, index=0):
         wallet = game.rewards
         if stall == 'forge':
-            if wallet.tempered_form:
-                return '이번 출정의 단련을 마쳤습니다'
+            form, name = FORMS[index]
+            if wallet.tempered_form and wallet.tempered_form != form:
+                return '이번 출정에는 한 자루만 단련할 수 있습니다'
+            if wallet.temper_level == len(TEMPER_STAGES)-1:
+                return '최종 단련을 마쳤습니다'
             if wallet.scrap < 1:
                 return '도깨비 쇳조각이 부족합니다'
-            form, name = FORMS[index]
+            wallet.temper_level += 1
+            game.player.temper_level = wallet.temper_level
             wallet.scrap -= 1
             wallet.tempered_form = game.player.tempered_form = form
             game.player.refresh_stats()
-            return name + ' 단련 완료'
+            return f'{name} {TEMPER_STAGES[wallet.temper_level]} 단련 완료'
         if stall == 'meal':
             name, price, recovery = MEALS[index]
         else:
@@ -234,7 +239,6 @@ def draw_menu(hud,game):
         return
     frame((210,140,1070,585))
     if stall == 'forge':
-        from growth_settings import TEMPER_ATTACK_BONUS
         hud.text(265,542,'장터 화로 · 방망이 단련',font=hud.title)
         hud.text(690,542,f'쇳조각  {game.rewards.scrap}')
         frame(CLOSE)
@@ -243,8 +247,16 @@ def draw_menu(hud,game):
             frame(rect)
             x = (rect[0]+rect[2])/2
             hud.text(x,395,name,centered=True,font=hud.title)
-            hud.text(x,335,f'이번 출정 공격력 +{TEMPER_ATTACK_BONUS:.0%}',centered=True)
-            label = '단련 완료' if game.rewards.tempered_form == form else '단련 종료' if game.rewards.tempered_form else '단련 · 쇳조각 1개'
+            wallet = game.rewards
+            level = wallet.temper_level if wallet.tempered_form == form else 0
+            hud.text(x,343,f'{TEMPER_STAGES[level]} · 공격력 +{TEMPER_ATTACK_BONUSES[level]:.0%}',centered=True)
+            if wallet.tempered_form and wallet.tempered_form != form:
+                label = '다른 방망이 단련 중'
+            elif level + 1 == len(TEMPER_STAGES):
+                label = '최종 단련 완료'
+            else:
+                hud.text(x,305,f'다음 {TEMPER_STAGES[level+1]} · +{TEMPER_ATTACK_BONUSES[level+1]:.0%}',centered=True)
+                label = '단련 · 쇳조각 1개'
             hud.text(x,268,label,centered=True)
         hud.text(640,178,game.shop_message or '이번 출정에 단련할 한 자루를 선택하세요',centered=True)
         return
