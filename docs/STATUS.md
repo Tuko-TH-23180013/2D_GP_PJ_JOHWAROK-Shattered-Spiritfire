@@ -1083,3 +1083,5 @@
 - 감투 비전록 화면 시안 docs/concepts/gamtu-training-ledger.png. 폼별 수련 행, 옥석, 글새 초상과 하단 효과·구매 영역. 흐린 후속 칸은 확장 예시다. 디자인 검토 단계.
 
 - 감투 비전록 시안을 실제 거점에 적용. SDL 위치·입력 주입으로 선택 시 무과금, 32→12옥석 해금, 낙관·활성 해제·잔액 부족 및 저장 재로드 확인. 전체 377개 검사 통과. docs/captures/ledger-preview.png, ledger-sealed.png.
+
+- 감투 서재에 비전록 초상을 따른 글새와 펼친 독서대, 책장·붓통, 황동 등잔을 배치했다. 실제 SDL 위치·입력 주입으로 대화와 독서대 열기를 확인했다. docs/captures/keeper-study-field.png. 전체 377개 검사 통과.

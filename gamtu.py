@@ -32,8 +32,12 @@ class Resident:
 
 SPIRIT = Resident('spirit', 410, 270, 145)
 TRAVELER = Resident('traveler', 916, 145, 102)
-KEEPER = Resident("keeper",1080,140,76)
+KEEPER = Resident("keeper",1080,151,60)
 RESIDENTS = (SPIRIT, TRAVELER, KEEPER)
+STUDY_CELLS = {  # left, bottom, width, height in the transparent atlas
+    'keeper': (145,636,351,605), 'desk': (706,645,467,496),
+    'cabinet': (58,33,512,512), 'lantern': (814,31,249,568),
+}
 
 
 def nearby_resident(game):
@@ -44,13 +48,18 @@ def nearby_resident(game):
 
 def draw_residents(game, images):
     for npc in RESIDENTS:
-        if npc.asset not in images:
-            images[npc.asset] = p2d.load_image(str(ROOT / (npc.asset + '.png')))
-        sprite = images[npc.asset]
+        if npc.asset == 'keeper':
+            sprite = images['archive_study']
+            src = STUDY_CELLS['keeper']
+        else:
+            if npc.asset not in images:
+                images[npc.asset] = p2d.load_image(str(ROOT / (npc.asset + '.png')))
+            sprite = images[npc.asset]
+            src = (0,0,sprite.w,sprite.h)
         width = npc.width * game.camera.zoom
         x,y = game.camera.screen_point(npc.x,npc.center_y)
-        height = width*sprite.h/sprite.w
-        npc_idle.draw(game,npc.asset,sprite,(0,0,sprite.w,sprite.h),x,y-height/2,width,height)
+        height = width*src[3]/src[2]
+        npc_idle.draw(game,npc.asset,sprite,src,x,y-height/2,width,height)
         npc_idle.labels(game,npc.asset,x,y+height/2,
                         '대화' if npc is nearby_resident(game) else None)
 
@@ -117,10 +126,13 @@ def draw(game):
                                 width, WINDOW_HEIGHT)
     if home:
         from archive_menu import DESK_X
-        if "archive" not in images:
-            images["archive"]=p2d.load_image(str(ROOT/"archive.png"))
+        if 'archive_study' not in images:
+            images['archive_study']=p2d.load_image(str(ROOT/'archive_study.png'))
+        for key,wx,floor,h in (('cabinet',1152,105,52),('lantern',1315,102,116),('desk',DESK_X,100,76)):
+            src=STUDY_CELLS[key]
+            cx,cy=camera.screen_point(wx,floor+h/2)
+            images['archive_study'].clip_draw(*src,cx,cy,h*src[2]/src[3]*camera.zoom,h*camera.zoom)
         x,y=camera.screen_point(DESK_X,100)
-        images["archive"].draw(x,y+35*camera.zoom,70*camera.zoom,70*camera.zoom)
         if not game.archive_open and abs(game.player.x+game.player.width/2-DESK_X)<60 and game.player.y<145:
             visuals.hud.interact(x,y+90*camera.zoom,"비전록","Archive")
         draw_residents(game, images)
