@@ -28,6 +28,32 @@ def chest_markers(game):
             for chest in game.gear.chests if not chest.opened and not chest.claimed]
 
 
+SHOP_ICONS = {
+    'cook':     ('0110110','1111111','1111111','0111110','0101010','0111110','0000000'),
+    'meal':     ('0010100','0101000','0000000','1111111','0111110','0011100','0011100'),
+    'items':    ('1111111','1000001','1010101','1111111','1000001','1101101','1111111'),
+    'merchant': ('0111110','1100011','1000001','1010101','1100011','0111100','0100000'),
+    'draw':     ('0011100','0110110','1101011','1011101','1101011','0110110','0011100'),
+}
+
+
+def draw_shop_icons(stage):
+    from pico2d import pico2d as p
+    from shop import STALLS, VOICES
+    from .play import CYAN,GOLD
+    for key,(position,_) in STALLS.items():
+        x,y=project(position,100,stage)
+        color=CYAN if key in VOICES else GOLD
+        top=y+30
+        p.draw_line(x,y+2,x,top-16,*color)
+        p.draw_rectangle(x-9,top-16,x+9,top+2,12,17,29,filled=True)
+        for row,line in enumerate(SHOP_ICONS[key]):
+            for col,pixel in enumerate(line):
+                if pixel=='1':
+                    l,b=round(x-7+2*col),round(top-2*row-2)
+                    p.draw_rectangle(l,b,l+1,b+1,*color,filled=True)
+
+
 def draw(hud,game):
     from pico2d import pico2d as p2d
     from .play import frame,CYAN,GOLD
@@ -55,6 +81,8 @@ def draw(hud,game):
         p2d.draw_rectangle(x-4,y-3,x+4,y+3,*color)
         p2d.draw_line(x-4,y+1,x+4,y+1,*color)
         p2d.draw_rectangle(x,y-1,x+1,y+1,*color,filled=True)
+    if stage.category in ('save','shop'):
+        draw_shop_icons(stage)
     x,y=project(game.player.x+game.player.width/2,game.player.y+game.player.height/2,stage)
     p2d.draw_rectangle(x-4,y-4,x+4,y+4,8,15,24,filled=True)
     p2d.draw_rectangle(x-2,y-2,x+2,y+2,*CYAN,filled=True)

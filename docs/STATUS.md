@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 상점 다섯 상호작용 지점을 실제 좌표에 청색 NPC·금색 거래 아이콘으로 표시했다. SDL 시연 캡처 docs/captures/market-minimap.png.
+
 - 유물 뽑기 후 0.65초 등장 연출과 이름·각인·효과를 확인할 수 있다. 결과창 재결제 방지 검사 및 실제 SDL 상태·입력 주입 시연. docs/captures/market-relic-result.png 보관.
 
 - 플레이 상태·입력·게임 루프를 play_mode.py로 이동하고 main.py는 실행 진입점과 기존 import 호환만 담당한다. 전체 검사 375개 통과. tools/show_startup.py에서 실제 SDL 입력 주입으로 타이틀→로딩→거점 진입 및 Q 종료 확인.
