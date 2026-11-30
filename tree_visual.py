@@ -80,14 +80,23 @@ def draw_bite(attack, camera):
         return
     middle = (zone.bottom + zone.top) / 2
     height = (zone.top - zone.bottom) / 2
+    if elapsed < 0:
+        pulse = .5 + .5 * sin(attack.elapsed * 15)
+        for x in (zone.left, zone.right):
+            p.draw_rectangle(*camera.screen_rect(x-2, zone.bottom, x+2, zone.top),
+                             255, 105, 96, a=int(150+85*pulse), filled=True)
     for side in (-1, 1):
         edge = middle + side * height * gap
         for index in range(9):
             x = zone.left + (index + .5) * (zone.right-zone.left) / 9
-            tip = edge - side * min(12 * fade, height * gap)
-            for dx in (-5, 5):
-                p.draw_line(*camera.screen_point(x+dx, edge),
-                            *camera.screen_point(x, tip), 210, int(145*fade), 108)
+            depth = min(18 * fade, height * gap)
+            for step, width in enumerate((8, 6, 4, 2)):
+                y1 = edge - side * depth * step / 4
+                y2 = edge - side * depth * (step+1) / 4
+                p.draw_rectangle(*camera.screen_rect(x-width, min(y1,y2), x+width, max(y1,y2)),
+                                 255, 107, 91, a=int(245*fade), filled=True)
+                p.draw_rectangle(*camera.screen_rect(x-1, min(y1,y2), x+1, max(y1,y2)),
+                                 255, 226, 179, a=int(245*fade), filled=True)
 
 
 def draw(image,arm,sled,rope,b,camera):
