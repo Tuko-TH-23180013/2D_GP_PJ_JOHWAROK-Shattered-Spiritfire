@@ -40,9 +40,12 @@ def main():
                     assert not game.gear.open and game.gear.pending is None
                     assert game.gear.equipment.slots[game.gear.menu.selected]
                 if tick==82 and (game.gear.open or game.shop_menu):
-                    game.inputs.pressed.add(sdl2.SDLK_TAB if game.gear.open else sdl2.SDLK_ESCAPE)
+                    game.inputs.pressed.add(sdl2.SDLK_ESCAPE if game.shop_menu else sdl2.SDLK_TAB)
                 game.update(1/60)
                 game.draw()
+                if key=='draw' and tick==81:
+                    assert game.shop_menu=='draw_result'
+                    capture('market-relic-result.png')
                 if tick==29 and key in ('cook','merchant'):
                     assert game.shops[4].chat_turn[key]==1
                     capture(f'gamtu-shop-chat-{key}.png')

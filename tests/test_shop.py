@@ -67,6 +67,25 @@ class ShopTests(unittest.TestCase):
         g.gear.bank_drops(g.rewards)
         self.assertEqual(g.rewards.gold,200-shop.ITEM_PRICE+CONVERT_GOLD)
 
+    def test_reveal_waits_for_dismissal_and_never_buys_again(self):
+        import sdl2
+        g,m=self.game,self.market
+        g.shop_menu='draw'
+        g.inputs.clicks=[(640,350),(640,350)]
+        g.update(.01)
+        self.assertEqual(g.shop_menu,'draw_result')
+        self.assertEqual(g.gear.equipment.slots[0],m.draw_key)
+        g.inputs.pressed={sdl2.SDLK_ESCAPE}
+        g.update(.1)
+        self.assertEqual(g.shop_menu,'draw_result')
+        g.inputs.pressed.clear()
+        g.update(2)
+        self.assertEqual(g.shop_menu,'draw_result')
+        g.inputs.clicks=[(974,543)]
+        g.update(.01)
+        self.assertIsNone(g.shop_menu)
+        self.assertEqual((m.draws,g.rewards.gold),(1,200-shop.DRAW_PRICE))
+
     def test_draw_limit_independent_of_refresh(self):
         g,m = self.game,self.market
         for _ in range(shop.DRAW_LIMIT):

@@ -1,5 +1,6 @@
 """쉼터 장터. 가격과 회복량은 밸런스 시험값이다."""
 import random
+from math import sin, pi
 from pathlib import Path
 
 import sdl2
@@ -15,6 +16,7 @@ REROLL_BASE = 10
 REROLL_STEP = 5
 DRAW_PRICE = 15
 DRAW_LIMIT = 2
+REVEAL_SECONDS = .65
 STALLS = {'cook': (235, '요리사와 대화'), 'meal': (400, '식탁'),
           'items': (655, '유물 진열판'), 'merchant': (810, '상인과 대화'), 'draw': (980, '유물 뽑기')}
 REFRESH = (475, 521, 674, 565)
@@ -28,6 +30,8 @@ class Shop:
         self.sold = set()
         self.rolls = 0
         self.draws = 0
+        self.draw_key = None
+        self.reveal_age = 0.0
         self.chat_turn = dict.fromkeys(VOICES,0)
         self.meal_sold = False
 
@@ -60,6 +64,9 @@ class Shop:
                 self.sold.add(index)
             else:
                 self.draws += 1
+                self.draw_key = key
+                self.reveal_age = 0.0
+                game.shop_menu = 'draw_result'
                 result = ITEMS[key].name + ' · ' + result
         elif stall == 'meal':
             amount = heal(game.player, recovery)
@@ -87,8 +94,15 @@ def cards(stall):
     return [(440, 220, 840, 482)]
 
 
-def update_menu(game):
+def update_menu(game,dt):
     inputs = game.inputs
+    if game.shop_menu=='draw_result':
+        shop = game.shops[game.room_index]
+        shop.reveal_age += dt
+        if shop.reveal_age >= REVEAL_SECONDS and (inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}
+                or any(inside(point,CLOSE) for point in inputs.clicks)):
+            game.shop_menu = None
+        return
     if game.shop_menu in VOICES:
         if inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}:
             game.shop_menu = None
@@ -178,6 +192,20 @@ def draw_menu(hud,game):
     from reward_icons import draw as draw_item
     stall = game.shop_menu
     shop = game.shops[game.room_index]
+    if stall=='draw_result':
+        frame((340,175,1040,585))
+        hud.text(690,543,'유물 보따리',centered=True,font=hud.title)
+        t=min(1,shop.reveal_age/REVEAL_SECONDS)
+        prop(game,'draw',690+10*sin(6*pi*t)*(1-t),246,100)
+        draw_item(game.visuals.reward_items,shop.draw_key,690,316+142*t,18+74*t)
+        if t>=1:
+            item=ITEMS[shop.draw_key]
+            hud.text(690,387,item.name,centered=True,font=hud.title)
+            hud.text(690,354,item.inscription+' · '+item_effect(item.stats),centered=True)
+            hud.text(690,210,'닫은 뒤 교체할 칸을 선택하세요' if game.gear.pending else '빈칸에 장착했습니다',centered=True)
+            frame(CLOSE)
+            hud.text(974,543,'닫기',centered=True)
+        return
     if stall in VOICES:
         from npc_dialogue import speaker
         name = speaker(stall)

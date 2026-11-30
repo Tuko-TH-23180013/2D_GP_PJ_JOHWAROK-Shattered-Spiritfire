@@ -668,7 +668,7 @@ class MapGame(Game):
             return
         if self.shop_menu:
             from shop import update_menu
-            update_menu(self)
+            update_menu(self,dt)
             return
         if self.pause.update(self.inputs, self.return_home):
             if self.visuals is not None:
