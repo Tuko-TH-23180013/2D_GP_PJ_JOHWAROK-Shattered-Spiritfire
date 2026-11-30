@@ -165,7 +165,15 @@ class HUD:
         life = getattr(game,'life',None)
         if life and life.state == 'dead':
             from .death_report import draw
-            draw(self,game,life,play_time(game.play_seconds))
+            draw(self,game,life.items,life.inscriptions,play_time(game.play_seconds))
+            return
+        if game.victory and hasattr(game, 'room_index'):
+            from .death_report import draw
+            from pause_menu import draw as draw_pause
+            equipment = game.gear.equipment
+            draw(self, game, tuple(filter(None, equipment.slots)), equipment.counts().items(),
+                 play_time(game.play_seconds), victory=True)
+            draw_pause(self, game)
             return
         if getattr(game,'intro',None) is not None:
             from hahoe_intro import draw_overlay

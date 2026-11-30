@@ -427,7 +427,7 @@ class Game:
             draw_world(player.x, player.y + player.height + 14,
                               player.x + player.width, player.y + player.height + 20,
                               *phase_color, filled=True)
-        if self.victory:
+        if self.victory and not hasattr(self, "room_index"):
             p2d.draw_rectangle(410, 290, 870, 430, 20, 65, 50, filled=True)
             p2d.draw_rectangle(410, 290, 870, 430, 100, 245, 180)
         elif player.hp <= 0 and not hasattr(self,'room_index'):

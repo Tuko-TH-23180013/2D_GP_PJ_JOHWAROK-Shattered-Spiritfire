@@ -8,24 +8,25 @@ from growth_settings import INSCRIPTION_TIERS
 from reward_icons import draw as icon
 
 
-def draw(hud,game,life,time_label):
+def draw(hud,game,items,inscriptions,time_label,*,victory=False):
     sdl2.SDL_SetRenderDrawBlendMode(p.renderer,sdl2.SDL_BLENDMODE_BLEND)
     p.draw_rectangle(0,0,1279,719,8,9,21,a=160,filled=True)
     frame((182,115,1098,615),color=GOLD)
-    hud.text(640,567,'혼불이 꺼졌습니다','Your spiritfire faded',font=hud.title,centered=True)
+    title = ('장승마을 수호신 격파', 'Jangseung Village cleared') if victory else ('혼불이 꺼졌습니다', 'Your spiritfire faded')
+    hud.text(640,567,*title,font=hud.title,centered=True,color=CYAN if victory else (243,228,207))
     hud.text(640,526,'플레이 시간  '+time_label,'Play time  '+time_label,centered=True,color=GOLD)
     p.draw_line(226,498,1054,498,*GOLD)
     hud.text(235,464,'장착한 유물','Equipped relics',color=GOLD)
     hud.text(728,464,'발동한 각인','Active inscriptions',color=GOLD)
-    for i,(key,count) in enumerate(Counter(life.items).items()):
+    for i,(key,count) in enumerate(Counter(items).items()):
         x,y=246+(i//5)*237,420-(i%5)*47
         icon(game.visuals.reward_items,key,x,y,33)
         suffix=f' ×{count}' if count>1 else ''
         hud.text(x+26,y,ITEMS[key].name+suffix,key+suffix,font=hud.small)
-    if not life.items:
+    if not items:
         hud.text(235,420,'장착한 유물 없음','No relics equipped',font=hud.small)
     row=0
-    for name,count in life.inscriptions:
+    for name,count in inscriptions:
         if count < INSCRIPTION_TIERS[0][0]:
             continue
         stage=sum(count>=need for need,_ in INSCRIPTION_TIERS)
@@ -39,4 +40,7 @@ def draw(hud,game,life,time_label):
     if not row:
         hud.text(728,420,'발동한 각인 없음','No active inscriptions',font=hud.small)
     p.draw_line(226,200,1054,200,*GOLD)
+    if victory:
+        hud.text(640,156,'옥석을 챙겨 감투로 돌아갑니다','Returning to the Gamtu with your jade',centered=True)
+        return
     hud.text(640,156,'아무 키나 눌러 감투로 돌아가기','Press any key to return to the Gamtu',centered=True)
