@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 거점·상점 NPC 말풍선은 머리 바로 위에 고정하고 F 안내판을 옆으로 옮겼다. SDL 위치·입력 주입으로 네 NPC의 혼잣말·대화 전환을 확인했다. docs/captures/npc-prompt-spacing.png, 전체 377개 검사 통과.
+
 - F 안내에 어두운 바탕과 금색 키캡을 적용했다. 네 NPC의 대기·대화 장면을 실제 SDL 입력 주입으로 시연했다. docs/captures/interaction-prompt.png, 전체 377개 검사 통과.
 
 - 감투 거점과 출정 통로에서도 같은 미니맵을 표시한다. SDL 이동·상호작용 입력 주입으로 거점 기상부터 출정 및 첫 전투방까지 시연했다. docs/captures/home-minimap.png 및 passage-minimap.png 보관. 전체 377개 검사 통과.

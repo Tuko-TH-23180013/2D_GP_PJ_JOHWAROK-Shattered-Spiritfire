@@ -25,19 +25,16 @@ def labels(game,key,x,head,prompt=None):
     line = idle_line(key,game.elapsed-game.room_started_at)
     from pico2d import pico2d as p
     hud = game.visuals.hud
-    # F 안내의 실측 높이 + 여백 + 말풍선 꼬리까지 한 묶음으로 배치한다.
-    y = round(head+25)
+    y = min(650,round(head+22))
     if prompt:
-        gap = 18 + 10 + 15  # 말풍선 꼬리, 여백, 키 안내판의 반높이
-        prompt_y = min(y,650-gap)
-        hud.interact(x,prompt_y,prompt,"Talk")
-        y = round(prompt_y+gap)
+        # 화면 안쪽의 어깨 옆에 키를 두어 대사 표시 여부와 관계없이 위치를 유지한다.
+        side = 1 if x < WINDOW_WIDTH/2 else -1
+        hud.interact(x+side*112,y-39,prompt,"Talk")
     if not line:
         return
     glyphs = hud.text_cache.get(hud.small,line)
     half = glyphs.w / (2*hud.small.raster_scale) + 10
     center = max(half+3,min(WINDOW_WIDTH-half-3,x))
-    y = min(650,y)
     border = (164,139,106)
     p.draw_rectangle(center-half,y-13,center+half,y+13,25,25,38,filled=True)
     p.draw_rectangle(center-half,y-13,center+half,y+13,*border)
