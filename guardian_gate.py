@@ -1,14 +1,14 @@
-"""Paired wooden doors at the root market and the guardian's threshold."""
+"""Wooden double door at the guardian's threshold."""
 from math import cos, pi
 
 from hahoe_precinct import OPEN_SECONDS
 
 
-def draw(game, gate, shrine):
+def draw(game, gate):
     from pico2d import pico2d as p
 
     center = (gate.left + gate.right) / 2
-    size = 1.28 if shrine else 1
+    size = 1.28
     def block(x1, y1, x2, y2, color):
         rect = game.camera.screen_rect(center+x1*size, gate.bottom+y1*size,
                                        center+x2*size, gate.bottom+y2*size)
