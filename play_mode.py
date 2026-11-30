@@ -606,6 +606,9 @@ class MapGame(Game):
         self.abilities.effects.clear()
         self.projectiles.clear()
         for actor in self.enemies+([self.boss] if self.boss else []):
+            if getattr(actor, "spirit", None) and actor.spirit.mode:
+                actor.spirit.stop(actor)
+                actor.state = "NORMAL"
             actor.attack = None
         self.gear.open = False
         self.gear.menu.progress = 0
