@@ -45,7 +45,7 @@ class CameraZoomTests(unittest.TestCase):
             self.assertEqual(game.camera.zoom, 1.5)
             game.enter_room(12)
             self.assertEqual(game.camera.zoom, .75)
-            self.assertEqual(game.boss.hp, 500)
+            self.assertEqual(game.boss.hp, ROOMS[12].create_boss().max_hp)
             self.assertEqual(game.player.width, 36)
 
     def test_invalid_zoom_rejected(self):

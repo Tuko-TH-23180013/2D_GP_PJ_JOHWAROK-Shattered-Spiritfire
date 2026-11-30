@@ -1,0 +1,190 @@
+"""Sacred tree encounter. All distances are world units, timers are trial seconds."""
+from math import sin, pi
+from random import choice
+from attack import Attack, AttackData
+from world import Rect
+from combat_system import overlaps
+from demo_bosses import Guardian
+
+MOVES = { # windup, active, recovery, damage
+    'SWING': (.80,.20,.85,19), 'STEP': (.85,.45,.75,21),
+    'BITE': (.85,.30,.85,23), 'GRASP': (1.05,.35,1.1,31),
+    'ROOTS': (1.45,.42,.55,27), 'QUAKE': (.85,1.15,.30,25),
+    'SHADOW': (1.5,.45,1.15,32),
+}
+FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
+
+
+class TreeStrike(Attack):
+    def __init__(self, boss, player, move, beat=0):
+        wind,active,rest,damage=MOVES[move]
+        if move=='QUAKE' and beat==2:
+            wind+=.42
+        super().__init__(boss, AttackData(move,wind,active,rest,damage,0,0,0))
+        self.move,self.beat=move,beat
+        self.center=boss.x+boss.width/2
+        self.target=player.x+player.width/2
+        self.arena=boss.arena
+        self.floor=boss.y
+        # Adjacent clear lanes allow the second eruption to be reached on foot.
+        self.safe=max(110,min(self.arena-110,self.target+(115 if self.target<self.arena/2 else -115)))
+
+    @property
+    def zones(self):
+        c,t,w=self.center,self.target,self.arena
+        progress=max(0,min(1,(self.elapsed-self.data.startup)/self.data.active))
+        if self.move=='ROOTS':
+            spans=[(0,self.safe-102),(self.safe+102,w)];height=270
+        elif self.move=='QUAKE':
+            radius=progress*w
+            spans=[(c-radius-28,c-radius+28),(c+radius-28,c+radius+28)];height=32
+        elif self.move=='SHADOW':
+            # The planted wrist is the shelter, within running distance at the cue.
+            spans=[(0,self.safe-90),(self.safe+90,w)];height=145
+        elif self.move=='GRASP':
+            spans=[(t-165,t+165)];height=130
+        else:
+            hand=c+self.facing*self.owner.width*.40
+            radius={'SWING':75,'STEP':110,'BITE':122}[self.move]
+            spans=[(hand-radius,hand+radius)];height=42 if self.move=='STEP' else 112
+        return [Rect(max(0,l),self.floor,min(w,r),self.floor+height) for l,r in spans if r>0 and l<w]
+
+    @property
+    def bounds(self):
+        return Rect(0,self.floor,self.arena,self.floor+300)
+
+    def overlaps_target(self,target):
+        return any(overlaps(z,target) for z in self.zones)
+
+
+class SacredTree(Guardian):
+    width,height=390,340
+
+    def __init__(self,x,arena):
+        super().__init__(x)
+        self.arena=arena
+        self.hp=self.max_hp=2300
+        self.stagger_limit=250
+        self.phase_number=1
+        self.scene=None
+        self.scene_time=0.
+        self.area_timer,self.bind_timer=FIRST_AREA,FIRST_BIND
+        self.binding=0.
+        self.last_area=None
+        self.basic_due=False
+        self.age=0.
+
+    def start_scene(self,scene):
+        self.scene,self.scene_time=scene,0.
+        self.attack=None
+        self.binding=0
+        self.invulnerable=True
+        self.state='NORMAL'
+        self.projectiles.clear()
+
+    def on_combat_hit(self):
+        super().on_combat_hit()
+        if self.state=='DOWN':
+            self.binding=0
+            self.basic_due=True
+        if 0<self.hp<=self.max_hp/2 and self.phase_number==1:
+            self.phase_number=2
+            self.start_scene('fusion')
+            self.last_area=None
+            self.area_timer=6.
+            self.stagger=self.stagger_remaining=0
+
+    def begin(self,player,move,beat=0):
+        self.facing=1 if player.x+player.width/2>=self.x+self.width/2 else -1
+        self.pattern=move
+        self.attack=TreeStrike(self,player,move,beat)
+        self.state='STARTUP'
+
+    def update(self,dt,player,world):
+        self.age+=dt
+        if not self.begin_update(dt,player,world):return
+        if self.scene:
+            self.scene_time+=dt
+            if self.scene_time >= (3.4 if self.scene=='fusion' else 2.5):
+                self.scene=None
+                self.invulnerable=False
+                self.cooldown=.7
+            return
+        self.area_timer-=dt
+        self.bind_timer-=dt
+        if self.binding>0:
+            self.binding=max(0,self.binding-dt)
+            if not self.binding:self.begin(player,'GRASP')
+            return
+        a=self.attack
+        if a:
+            a.advance(dt)
+            self.state=a.phase
+            if a.phase=='ACTIVE' and a.move in ('STEP','QUAKE'):
+                world.move_x(self,self.facing*155*dt)
+            if a.phase=='DONE':
+                if a.move=='QUAKE' and a.beat<2:
+                    self.begin(player,'QUAKE',a.beat+1)
+                elif a.move=='ROOTS' and self.phase_number==2 and not a.beat:
+                    self.begin(player,'ROOTS',1)
+                    self.attack.safe=a.safe+(210 if a.safe<self.arena/2 else -210)
+                else:
+                    self.attack=None
+                    self.state='NORMAL'
+                    self.cooldown=.55
+            return
+        self.cooldown=max(0,self.cooldown-dt)
+        if self.cooldown:return
+        if not self.basic_due and self.area_timer<=0:
+            options=['ROOTS','QUAKE']+(['SHADOW'] if self.phase_number==2 else [])
+            move=choice([m for m in options if m!=self.last_area]) if self.last_area else options[-1] if self.phase_number==2 else 'ROOTS'
+            self.last_area=move
+            self.area_timer=AREA_INTERVAL
+            self.basic_due=True
+            self.begin(player,move)
+        elif not self.basic_due and self.bind_timer<=0:
+            self.binding=3.5
+            self.bind_timer=BIND_INTERVAL
+            self.basic_due=True
+        else:
+            dx=player.x+player.width/2-self.x-self.width/2
+            if abs(dx)>self.width*.5+55:
+                self.facing=1 if dx>0 else -1
+                world.move_x(self,self.facing*150*dt)
+                return
+            moves=('SWING','STEP','BITE') if self.phase_number==2 else ('SWING','STEP')
+            self.begin(player,moves[self.pattern_index%len(moves)])
+            self.pattern_index+=1
+            self.basic_due=False
+
+    @property
+    def death_done(self):
+        return self.hp<=0 and self.death_age>=1.55
+
+    def sync_limbs(self,world,player):
+        """Replace only this actor's moving supports, preserving rider and drop-through."""
+        previous=getattr(self,'limbs',())
+        center=self.x+self.width/2
+        limbs=[]
+        if self.hp>0:
+            for side in (-1,1):
+                lift=0.
+                if self.attack and self.attack.facing==side:
+                    a=self.attack
+                    lift=sin(pi*min(1,a.elapsed/a.data.startup))*42 if a.phase=='STARTUP' else 0.
+                for spread,level,half in ((236,83,63),(145,174,57)):
+                    x=center+side*(spread+lift*.14)
+                    y=self.y+level+lift*(1 if spread>200 else .4)
+                    limbs.append(Rect(x-half,y-9,x+half,y,True))
+        for index,old in enumerate(previous):
+            world.solids.remove(old)
+            if index>=len(limbs):continue
+            new=limbs[index]
+            if old in player.drop_platforms:
+                player.drop_platforms.discard(old)
+                player.drop_platforms.add(new)
+            elif player.grounded and abs(player.y-old.top)<.001 and player.x<old.right and player.x+player.width>old.left:
+                world.move_x(player,new.left-old.left)
+                player.y=new.top
+        world.solids.extend(limbs)
+        self.limbs=limbs

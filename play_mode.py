@@ -544,6 +544,10 @@ class MapGame(Game):
         self.enemies = self.stage.create_enemies()
         self.encounters = EncounterFlow(self.stage.encounters, self.enemies)
         self.boss = self.stage.create_boss()
+        if hasattr(self.boss,'phase_number'):
+            self.boss.sync_limbs(self.world,self.player)
+            if play_intro:
+                self.boss.start_scene('entrance')
         self.boss_active = self.boss is not None
         self.intro = None
         if play_intro and getattr(self.boss,'kind',None)=='hahoe':
@@ -784,6 +788,15 @@ class MapGame(Game):
                 return
         if self.gear.open or self.gear.chest_open is not None:
             return
+        if getattr(self.boss,'scene',None) and self.boss.hp>0:
+            self.player.skills.cancel(self.player)
+            self.player.attack=None
+            self.projectiles.clear()
+            self.boss.update(dt,self.player,self.world)
+            self.boss.sync_limbs(self.world,self.player)
+            focus=self.boss.x+self.boss.width/2-self.camera.visible_width/2
+            self.camera.x=max(0,min(self.stage.width-self.camera.visible_width,focus))
+            return
         self.play_seconds += dt
         self.elapsed += dt
         previous_x = self.player.x
@@ -818,6 +831,8 @@ class MapGame(Game):
             for actor in actors:
                 self.combat.update_target(actor, step)
                 actor.update(step, self.player, self.world)
+                if hasattr(actor,'sync_limbs'):
+                    actor.sync_limbs(self.world,self.player)
                 self.projectiles.extend(actor.projectiles)
                 actor.projectiles.clear()
             if self.player.attack:

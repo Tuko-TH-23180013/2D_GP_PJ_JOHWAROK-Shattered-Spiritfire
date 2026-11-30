@@ -73,6 +73,9 @@ class HUD:
         names = {'hahoe': ('하회탈 수호 무사', 'Hahoe guardian'),
                  'guardian': ('타락한 도깨비 수호신', 'Corrupted guardian')}
         ko, en = names.get(getattr(boss, 'kind', ''), ('오래된 도깨비', 'Old Dokkaebi'))
+        if hasattr(boss,'phase_number'):
+            ko = f'장승 신수목 · {boss.phase_number}페이즈'
+            en = f'Sacred Tree · Phase {boss.phase_number}'
         self.asset('boss_panel', 640, 658, 650, 83)
         self.text(640, 704, ko, en, font=self.title, centered=True)
         self.meter('meter_boss', 346, 663, 586, 10, ratio(boss.hp, boss.max_hp))
@@ -85,6 +88,8 @@ class HUD:
         if resist>0:
             state=(f"강인도 보호 {resist:.1f}초",f"Stagger guard {resist:.1f}s")
         self.text(640, 613, state[0], state[1], font=self.small, centered=True, color=GOLD)
+        if getattr(boss,'binding',0)>0:
+            self.text(640,589,'금줄 조이기 · 강인도를 무너뜨리세요','Break its guard',centered=True,color=GOLD)
         spirit=getattr(boss,'spirit',None)
         if spirit and spirit.mode=='CHARGE':
             self.text(640,589,f'혼기 축적 {spirit.remaining:.1f}초 · 공격해 강인도를 무너뜨리세요',

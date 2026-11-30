@@ -10,6 +10,9 @@ class DemoSprites:
         self.dummy = p2d.load_image(str(ASSET_ROOT / "dummy.png"))
         self.font = p2d.load_font(str(ASSET_ROOT / "font.ttf"), 18)
         self.monster_images = {}
+        from tree_visual import SHEET
+        self.tree_sheet = p2d.load_image(str(SHEET))
+        self.tree_arm = p2d.load_image(str(SHEET.with_name("tree_arm.png")))
         import json
         from hahoe_intro import ROOT as INTRO_ROOT, IntroAudio
         self.hahoe_intro_image=p2d.load_image(str(INTRO_ROOT/'intro.png'))
@@ -93,6 +96,10 @@ class DemoSprites:
         import sdl2
         if monster.death_done:
             return
+        if hasattr(monster,'phase_number'):
+            from tree_visual import draw
+            draw(self.tree_sheet,self.tree_arm,monster,camera)
+            return
         if monster.kind == 'hahoe':
             from hahoe_visual import draw
             draw(self,monster,camera)
@@ -167,6 +174,8 @@ class DemoSprites:
                 return
             from hahoe_visual import draw_cut
             draw_cut(actor,camera)
+        if hasattr(actor,'phase_number'):
+            return
         cue = attack_telegraph(actor)
         from normal_monster_visual import ATLAS
         if getattr(actor,'kind','') in ATLAS:

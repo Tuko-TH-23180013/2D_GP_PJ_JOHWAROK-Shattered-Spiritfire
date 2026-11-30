@@ -1,8 +1,9 @@
-"""4전투→상점→중간보스→4전투→메인보스. 배치는 시험값."""
+﻿"""4전투→상점→중간보스→4전투→메인보스. 배치는 시험값."""
 from dataclasses import dataclass
 from world import World, Rect
 from monsters import Monster
-from demo_bosses import Hahoe, Guardian
+from demo_bosses import Hahoe
+from sacred_tree import SacredTree
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ class Room:
         if self.category == 'mid':
             return Hahoe(1000)
         if self.category == 'main':
-            return Guardian(1100)
+            return SacredTree(self.width * .53, self.width)
         return None
 
 
@@ -89,3 +90,4 @@ ROOMS = tuple(load_room(name) for name in (
     '04_sanctuary.json','12_hahoe_approach.json','03_hahoe_courtyard.json',
     '05_granary_lofts.json','11_ruined_cloister.json','06_forest_canopy.json','09_shrine_approach.json',
     '13_root_market.json','07_guardian_shrine.json'))
+
