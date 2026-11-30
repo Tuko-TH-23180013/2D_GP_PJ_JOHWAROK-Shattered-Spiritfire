@@ -69,6 +69,27 @@ def draw_area(attack,camera):
             p.draw_line(*camera.screen_point(edge,attack.floor),*camera.screen_point(edge,attack.floor+12),149,203,183)
 
 
+def draw_bite(attack, camera):
+    zone, = attack.zones
+    elapsed = attack.elapsed - attack.data.startup
+    rest = elapsed - attack.data.active
+    # The two tooth rows meet exactly when the damaging interval ends.
+    gap = 1 - max(0, min(1, elapsed / attack.data.active))
+    fade = 1 - max(0, rest) / .22
+    if fade <= 0:
+        return
+    middle = (zone.bottom + zone.top) / 2
+    height = (zone.top - zone.bottom) / 2
+    for side in (-1, 1):
+        edge = middle + side * height * gap
+        for index in range(9):
+            x = zone.left + (index + .5) * (zone.right-zone.left) / 9
+            tip = edge - side * min(12 * fade, height * gap)
+            for dx in (-5, 5):
+                p.draw_line(*camera.screen_point(x+dx, edge),
+                            *camera.screen_point(x, tip), 210, int(145*fade), 108)
+
+
 def draw(image,arm,sled,rope,b,camera):
     a=b.attack
     phase=b.phase_number
@@ -80,6 +101,8 @@ def draw(image,arm,sled,rope,b,camera):
         pose=2 if b.scene_time>1.3 else 1
     elif a:
         pose=0 if a.move=='STEP' else (1 if a.phase=='STARTUP' else 2)
+        if a.move=='BITE' and a.phase=='RECOVERY':
+            pose=0
     elif b.binding or b.state=='DOWN':
         pose=1 if b.binding else 2
     c=b.x+b.width/2
@@ -126,6 +149,8 @@ def draw(image,arm,sled,rope,b,camera):
             p.draw_rectangle(*camera.screen_rect(z.left,z.bottom,z.right,z.bottom+4),244,96,78,filled=True)
     if a and a.move=='STEP':
         draw_sled(sled,rope,a,camera)
+    elif a and a.move=='BITE':
+        draw_bite(a,camera)
     if b.hp<=0:
         t=min(1,b.death_age/1.55)
         x,y=camera.screen_point(c+140*t,b.y+200-105*t+15*sin(t*pi))
