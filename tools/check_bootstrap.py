@@ -30,8 +30,21 @@ def check(exit_type):
             assert sdl2.SDL_GetDisplayBounds(display, ctypes.byref(bounds)) == 0
             assert (width.value, height.value) == (bounds.w, bounds.h)
             print(f"Borderless desktop: {width.value}x{height.value}")
-            sdl2.SDL_RenderGetLogicalSize(p2d.renderer, ctypes.byref(width), ctypes.byref(height))
-            assert (width.value, height.value) == (WINDOW_WIDTH, WINDOW_HEIGHT)
+            sx,sy=ctypes.c_float(),ctypes.c_float()
+            sdl2.SDL_RenderGetScale(p2d.renderer,ctypes.byref(sx),ctypes.byref(sy))
+            assert sdl2.SDL_GetRendererOutputSize(p2d.renderer,ctypes.byref(width),ctypes.byref(height))==0
+            assert round(WINDOW_WIDTH*sx.value)==width.value
+            assert round(WINDOW_HEIGHT*sy.value)==height.value
+            viewport=sdl2.SDL_Rect()
+            sdl2.SDL_RenderGetViewport(p2d.renderer,ctypes.byref(viewport))
+            assert (viewport.x,viewport.y)==(0,0)
+            from play_mode import desktop_events
+            click=sdl2.SDL_Event()
+            click.type=sdl2.SDL_MOUSEBUTTONDOWN
+            click.button.x,click.button.y=bounds.w//2,bounds.h//2
+            assert sdl2.SDL_PushEvent(ctypes.byref(click))==1
+            positions=[(e.button.x,e.button.y) for e in desktop_events() if e.type==sdl2.SDL_MOUSEBUTTONDOWN]
+            assert (WINDOW_WIDTH//2,WINDOW_HEIGHT//2) in positions
         if frame > 120:
             raise AssertionError("종료 이벤트 처리 실패")
         if frame == 60:
