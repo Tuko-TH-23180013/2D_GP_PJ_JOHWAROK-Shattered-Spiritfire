@@ -12,6 +12,7 @@ class DemoSprites:
         self.monster_images = {}
         from tree_visual import SHEET
         self.tree_sheet = p2d.load_image(str(SHEET))
+        self.tree_rope = p2d.load_image(str(SHEET.with_name("tree_geumjul.png")))
         self.tree_sled = p2d.load_image(str(SHEET.with_name("mask_sled.png")))
         self.tree_arm = p2d.load_image(str(SHEET.with_name("tree_arm.png")))
         import json
@@ -99,7 +100,7 @@ class DemoSprites:
             return
         if hasattr(monster,'phase_number'):
             from tree_visual import draw
-            draw(self.tree_sheet,self.tree_arm,self.tree_sled,monster,camera)
+            draw(self.tree_sheet,self.tree_arm,self.tree_sled,self.tree_rope,monster,camera)
             return
         if monster.kind == 'hahoe':
             from hahoe_visual import draw
