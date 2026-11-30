@@ -126,6 +126,8 @@ def draw(game):
             x, y = camera.screen_point(game.stage.boss_entrance.left + 45, 210)
             visuals.hud.text(x, y, 'F  출정 지도' if home else 'F  장승마을 입장',
                              'F  Depart' if home else 'F  Enter village', centered=True)
+    from Ui.HUD.minimap import draw as draw_minimap
+    draw_minimap(visuals.hud,game)
     if home:
         from Ui.HUD.play import currency_row
         currency_row(visuals.hud,game.rewards,'jade')

@@ -1,5 +1,7 @@
 # 현재 작업 상태
 
+- 감투 거점과 출정 통로에서도 같은 미니맵을 표시한다. SDL 이동·상호작용 입력 주입으로 거점 기상부터 출정 및 첫 전투방까지 시연했다. docs/captures/home-minimap.png 및 passage-minimap.png 보관. 전체 377개 검사 통과.
+
 - 미니맵의 플레이어·NPC를 바닥에 닿는 같은 사각 표식으로 그리고 겹치면 수평으로 분리한다. 화살표·연결선·범례를 제거하고 거래처 아이콘 세 종류를 유지했다. SDL 위치 주입 시연 docs/captures/market-minimap.png.
 
 - 중간보스 기상 후 5초간 강인도 축적을 막는다. 보호 중 체력 피해와 종료 후 다운 검증. SDL 시연 docs/captures/hahoe-stagger-guard.png. 전체 377개 통과. 직접 전투 체감은 후속 조정.
