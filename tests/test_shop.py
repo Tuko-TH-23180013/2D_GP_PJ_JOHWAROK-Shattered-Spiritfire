@@ -75,16 +75,39 @@ class ShopTests(unittest.TestCase):
         g.update(.01)
         self.assertEqual(g.shop_menu,'draw_result')
         self.assertEqual(g.gear.equipment.slots[0],m.draw_key)
-        g.inputs.pressed={sdl2.SDLK_ESCAPE}
-        g.update(.1)
-        self.assertEqual(g.shop_menu,'draw_result')
-        g.inputs.pressed.clear()
+        g.inputs.clicks.clear()
         g.update(2)
         self.assertEqual(g.shop_menu,'draw_result')
-        g.inputs.clicks=[(974,543)]
+        g.inputs.clicks=[(640,350)]  # Same position as the underlying purchase card.
+        g.update(.01)
+        self.assertEqual(g.shop_menu,'draw')
+        self.assertEqual((m.draws,g.rewards.gold),(1,200-shop.DRAW_PRICE))
+        g.update(.01)  # A second, intentional click draws again.
+        g.inputs.clicks.clear()
+        g.inputs.pressed={sdl2.SDLK_ESCAPE}
+        g.update(.01)
+        self.assertEqual(g.shop_menu,'draw')
+        self.assertEqual(m.draws,2)
+
+    def test_return_keeps_full_inventory_reward_pending(self):
+        import sdl2
+        g,m=self.game,self.market
+        g.gear.equipment.slots[:]=['fang']*len(g.gear.equipment.slots)
+        m.trade(g,'draw')
+        pending=g.gear.pending
+        g.inputs.pressed={sdl2.SDLK_ESCAPE}
+        g.update(.01)
+        self.assertEqual(g.shop_menu,'draw')
+        g.inputs.pressed.clear()
+        g.inputs.clicks=[(640,350)]
+        g.update(.01)
+        self.assertIs(g.gear.pending,pending)
+        self.assertEqual((g.rewards.gold,m.draws),(200-shop.DRAW_PRICE,1))
+        g.inputs.clicks.clear()
+        g.inputs.pressed={sdl2.SDLK_ESCAPE}
         g.update(.01)
         self.assertIsNone(g.shop_menu)
-        self.assertEqual((m.draws,g.rewards.gold),(1,200-shop.DRAW_PRICE))
+        self.assertTrue(g.gear.open)
 
     def test_draw_limit_independent_of_refresh(self):
         g,m = self.game,self.market

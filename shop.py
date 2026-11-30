@@ -76,6 +76,8 @@ class Shop:
             price = {'items': ITEM_PRICE, 'reroll': self.reroll_price, 'draw': DRAW_PRICE}[stall]
         if stall == 'draw' and self.draws >= DRAW_LIMIT:
             return '이곳의 뽑기 기회를 모두 사용했습니다'
+        if stall == 'draw' and game.gear.pending:
+            return '좌판을 닫고 이전 유물을 먼저 정리하세요'
         if stall == 'items' and index in self.sold or stall == 'meal' and self.meal_sold:
             return '이미 품절되었습니다'
         if stall == 'meal' and game.player.hp >= game.player.max_hp:
@@ -130,9 +132,9 @@ def update_menu(game,dt):
     if game.shop_menu=='draw_result':
         shop = game.shops[game.room_index]
         shop.reveal_age += dt
-        if shop.reveal_age >= REVEAL_SECONDS and (inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}
-                or any(inside(point,CLOSE) for point in inputs.clicks)):
-            game.shop_menu = None
+        if inputs.clicks or inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}:
+            game.shop_menu = 'draw'
+            game.shop_message = '좌판을 닫으면 교체할 칸을 선택할 수 있습니다' if game.gear.pending else ''
         return
     if game.shop_menu in VOICES:
         if inputs.pressed & {sdl2.SDLK_ESCAPE,sdl2.SDLK_f}:
@@ -271,9 +273,9 @@ def draw_menu(hud,game):
             item=ITEMS[shop.draw_key]
             hud.text(690,387,item.name,centered=True,font=hud.title)
             hud.text(690,354,item.inscription+' · '+item_effect(item.stats),centered=True)
-            hud.text(690,210,'닫은 뒤 교체할 칸을 선택하세요' if game.gear.pending else '빈칸에 장착했습니다',centered=True)
+            hud.text(690,210,'화면 클릭 / ESC · 뽑기 화면으로',centered=True)
             frame(CLOSE)
-            hud.text(974,543,'닫기',centered=True)
+            hud.text(974,543,'돌아가기',centered=True)
         return
     if stall in VOICES:
         from npc_dialogue import speaker
