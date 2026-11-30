@@ -33,6 +33,42 @@ def draw_sled(image,rope,a,camera):
         image.opacify(1)
 
 
+def draw_area(attack,camera):
+    active=attack.phase=='ACTIVE'
+    zones=attack.zones if active else attack.warning_zones
+    wind=min(1.,attack.elapsed/attack.data.startup)
+    for zone in zones:
+        l,r,y,top=zone.left,zone.right,zone.bottom,zone.top
+        p.draw_rectangle(*camera.screen_rect(l,y,r,top),166,43,65,a=57 if active else 28,filled=True)
+        p.draw_rectangle(*camera.screen_rect(l,y,r,y+3),223,99,94,filled=True)
+        if attack.move=='ROOTS':
+            # Forked silhouettes stay inside each damaging patch.
+            for x in range(int(l)+8,int(r)-8,36):
+                tip=y+(top-y)*(.68+.28*abs(sin(x))) if active else y+7+5*wind
+                bend=min(r-2,x+7)
+                p.draw_line(*camera.screen_point(x,y),*camera.screen_point(bend,tip),157,99,111)
+                p.draw_line(*camera.screen_point(x+2,y+(tip-y)*.48),*camera.screen_point(x-6,y+(tip-y)*.73),121,88,103)
+        elif attack.move=='QUAKE':
+            if active:
+                mid=(l+r)/2
+                p.draw_line(*camera.screen_point(l,y+3),*camera.screen_point(mid,top),230,175,133)
+                p.draw_line(*camera.screen_point(mid,top),*camera.screen_point(r,y+3),193,131,117)
+            else:
+                # Three descending heel marks indicate the current footfall.
+                for j in range(attack.beat+1):
+                    x=attack.center+(j-attack.beat/2)*15
+                    p.draw_rectangle(*camera.screen_rect(x-4,y+8,x+4,y+11+18*(1-wind)),221,166,127,filled=True)
+        else:
+            for x in range(int(l)+10,int(r)-10,38):
+                depth=32 if active else 8+8*wind
+                p.draw_line(*camera.screen_point(x-8,top),*camera.screen_point(x,top-depth),159,153,193)
+                p.draw_line(*camera.screen_point(x,top-depth),*camera.screen_point(x+5,top),121,137,181)
+    if attack.move in ('ROOTS','SHADOW'):
+        half=102 if attack.move=='ROOTS' else 90
+        for edge in (attack.safe-half,attack.safe+half):
+            p.draw_line(*camera.screen_point(edge,attack.floor),*camera.screen_point(edge,attack.floor+12),149,203,183)
+
+
 def draw(image,arm,sled,rope,b,camera):
     a=b.attack
     phase=b.phase_number
@@ -80,6 +116,8 @@ def draw(image,arm,sled,rope,b,camera):
                          235,69,71,a=75,filled=True)
         p.draw_line(*camera.screen_point(zone.left,zone.bottom+1),
                     *camera.screen_point(zone.right,zone.bottom+1),255,129,95)
+    elif a and a.move in ('ROOTS','QUAKE','SHADOW') and a.phase in ('STARTUP','ACTIVE'):
+        draw_area(a,camera)
     elif a and a.phase in ('STARTUP','ACTIVE'):
         active=a.phase=='ACTIVE'
         for z in (a.zones if active else a.warning_zones):

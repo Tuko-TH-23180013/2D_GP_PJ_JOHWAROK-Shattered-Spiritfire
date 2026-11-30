@@ -40,7 +40,11 @@ class TreeStrike(Attack):
         self.floor=boss.y
         self.fused=boss.phase_number==2
         # Adjacent clear lanes allow the second eruption to be reached on foot.
-        self.safe=max(110,min(self.arena-110,self.target+(115 if self.target<self.arena/2 else -115)))
+        if move=='SHADOW':
+            # Inside the planted wrist on the player's side, fixed at windup.
+            self.safe=self.center+self.facing*(270-65)
+        else:
+            self.safe=max(110,min(self.arena-110,self.target+(115 if self.target<self.arena/2 else -115)))
 
     def wrist_offset(self):
         """Offset from the resting wrist; damage and riding share this trajectory."""
@@ -71,6 +75,8 @@ class TreeStrike(Attack):
 
     @property
     def warning_zones(self):
+        if self.move == 'QUAKE':
+            return [Rect(0,self.floor,self.arena,self.floor+32)]
         if self.move == 'SWING':
             x=self.center+self.facing*270+self.hand_shift
             return [Rect(max(0,x-67),self.floor,min(self.arena,x+67),self.floor+23)]
