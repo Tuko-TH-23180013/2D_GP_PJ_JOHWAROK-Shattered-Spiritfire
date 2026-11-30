@@ -20,14 +20,14 @@ def draw(image,arm,b,camera):
     elif b.binding or b.state=='DOWN':
         pose=1 if b.binding else 2
     c=b.x+b.width/2
-    height=398+2*sin(b.age*2)
+    height=416+2*sin(b.age*2)
     if b.hp<=0:
         height*=1-.55*min(1,b.death_age/.8)
     sx,sy=camera.screen_point(c,b.y+height*.47)
     SDL_SetTextureColorMod(image.texture,255,160 if b.hit_flash>0 else 255,150 if b.hit_flash>0 else 255)
     flip='h' if a and a.facing>0 and phase==1 else ''
     image.clip_composite_draw(pose*512,(2-phase)*512,512,512,0,flip,sx,sy,
-                              580*camera.zoom,height*camera.zoom)
+                              684*camera.zoom,height*camera.zoom)
     for i,ledge in enumerate(b.limbs):
         width=(ledge.right-ledge.left)*1.34
         height=width*.34

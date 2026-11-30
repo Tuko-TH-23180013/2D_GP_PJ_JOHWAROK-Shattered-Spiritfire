@@ -10,6 +10,7 @@ MOVES = { # windup, active, recovery, damage
     'SWING': (.80,.20,.85,19), 'STEP': (.85,.45,.75,21),
     'BITE': (.85,.30,.85,23), 'GRASP': (1.05,.35,1.1,31),
     'ROOTS': (1.45,.42,.55,27), 'QUAKE': (.85,1.15,.30,25),
+    'ROOT_TAP': (.92,.18,.65,15),
     'SHADOW': (1.5,.45,1.15,32),
 }
 FIRST_AREA, AREA_INTERVAL, FIRST_BIND, BIND_INTERVAL = 30.,35.,18.,26.
@@ -41,6 +42,8 @@ class TreeStrike(Attack):
         elif self.move=='SHADOW':
             # The planted wrist is the shelter, within running distance at the cue.
             spans=[(0,self.safe-90),(self.safe+90,w)];height=145
+        elif self.move=='ROOT_TAP':
+            spans=[(t-52,t+52)];height=78
         elif self.move=='GRASP':
             spans=[(t-165,t+165)];height=130
         else:
@@ -58,7 +61,8 @@ class TreeStrike(Attack):
 
 
 class SacredTree(Guardian):
-    width,height=390,340
+    width,height=450,350
+    center_travel=64
 
     def __init__(self,x,arena):
         super().__init__(x)
@@ -73,6 +77,11 @@ class SacredTree(Guardian):
         self.last_area=None
         self.basic_due=False
         self.age=0.
+
+    def stride(self,world,distance):
+        home=(self.arena-self.width)/2
+        destination=max(home-self.center_travel,min(home+self.center_travel,self.x+distance))
+        world.move_x(self,destination-self.x)
 
     def start_scene(self,scene):
         self.scene,self.scene_time=scene,0.
@@ -121,7 +130,7 @@ class SacredTree(Guardian):
             a.advance(dt)
             self.state=a.phase
             if a.phase=='ACTIVE' and a.move in ('STEP','QUAKE'):
-                world.move_x(self,self.facing*155*dt)
+                self.stride(world,self.facing*155*dt)
             if a.phase=='DONE':
                 if a.move=='QUAKE' and a.beat<2:
                     self.begin(player,'QUAKE',a.beat+1)
@@ -150,7 +159,12 @@ class SacredTree(Guardian):
             dx=player.x+player.width/2-self.x-self.width/2
             if abs(dx)>self.width*.5+55:
                 self.facing=1 if dx>0 else -1
-                world.move_x(self,self.facing*150*dt)
+                old_x=self.x
+                self.stride(world,self.facing*150*dt)
+                if abs(self.x-old_x)>.001:
+                    return
+                self.begin(player,'ROOT_TAP')
+                self.basic_due=False
                 return
             moves=('SWING','STEP','BITE') if self.phase_number==2 else ('SWING','STEP')
             self.begin(player,moves[self.pattern_index%len(moves)])
@@ -172,7 +186,7 @@ class SacredTree(Guardian):
                 if self.attack and self.attack.facing==side:
                     a=self.attack
                     lift=sin(pi*min(1,a.elapsed/a.data.startup))*42 if a.phase=='STARTUP' else 0.
-                for spread,level,half in ((236,83,63),(145,174,57)):
+                for spread,level,half in ((270,83,67),(165,174,62)):
                     x=center+side*(spread+lift*.14)
                     y=self.y+level+lift*(1 if spread>200 else .4)
                     limbs.append(Rect(x-half,y-9,x+half,y,True))

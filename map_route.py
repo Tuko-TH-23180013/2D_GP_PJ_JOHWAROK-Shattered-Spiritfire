@@ -1,4 +1,4 @@
-﻿"""4전투→상점→중간보스→4전투→메인보스. 배치는 시험값."""
+"""4전투→상점→중간보스→4전투→메인보스. 배치는 시험값."""
 from dataclasses import dataclass
 from world import World, Rect
 from monsters import Monster
@@ -62,7 +62,7 @@ class Room:
         if self.category == 'mid':
             return Hahoe(1000)
         if self.category == 'main':
-            return SacredTree(self.width * .53, self.width)
+            return SacredTree((self.width - SacredTree.width) / 2, self.width)
         return None
 
 
